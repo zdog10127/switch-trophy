@@ -15,7 +15,7 @@
     "emblem": "escudo",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "notes": "Lista própria do projeto. Regras de texto (rascunho) em inglês: Ultrahand, Korok (\"You found me\"), Star Fragment e o Heart Container/voto do sábio do primeiro templo. Entram como candidatas (confirm) e voltam a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
   "identify": {
     "texts": [
       "The Legend of Zelda: Tears of the Kingdom",
@@ -44,7 +44,25 @@
       "glyph": "chave",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "Ultrahand"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -56,7 +74,29 @@
       "glyph": "portal",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "Heart Container",
+          "Tulin's Vow",
+          "Sidon's Vow",
+          "Riju's Vow",
+          "Yunobo's Vow"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -200,7 +240,26 @@
       "glyph": "semente",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "You found me",
+          "Korok Seed"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -284,7 +343,25 @@
       "glyph": "estrela",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "Star Fragment"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {

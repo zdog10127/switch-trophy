@@ -15,7 +15,7 @@
     "emblem": "ocarina",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "notes": "Lista própria do projeto. Regras de texto (rascunho) em inglês, lidas nas caixas de texto de item e de canção (\"You got the Hookshot!\"…). Entram como candidatas (confirm) e voltam a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
   "identify": {
     "texts": [
       "The Legend of Zelda: Ocarina of Time",
@@ -44,7 +44,27 @@
       "glyph": "gema",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "Kokiri's Emerald",
+          "Goron's Ruby",
+          "Zora's Sapphire"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -104,7 +124,26 @@
       "glyph": "ocarina",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "Zelda's Lullaby",
+          "Saria's Song"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -176,7 +215,25 @@
       "glyph": "gancho",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "Hookshot"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -188,7 +245,25 @@
       "glyph": "arco",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "Fairy Bow"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -200,7 +275,25 @@
       "glyph": "bomba",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "Bomb Bag"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -248,7 +341,25 @@
       "glyph": "bota",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "Iron Boots"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {

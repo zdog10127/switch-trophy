@@ -15,7 +15,7 @@
     "emblem": "bandeira",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "notes": "Lista própria do projeto. Regra de texto (rascunho) para a primeira corrida: lê o letreiro FINISH no fim da corrida, entra como candidata (confirm) e volta a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
   "identify": {
     "texts": [
       "Mario Kart World"
@@ -31,7 +31,25 @@
       "glyph": "bandeira",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          360,
+          280,
+          1200,
+          420
+        ],
+        "texts": [
+          "FINISH"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {

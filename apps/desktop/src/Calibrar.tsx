@@ -3,6 +3,7 @@ import { RARITY_LABEL, type DetectionType, type GameDetail, type GameSummary } f
 import { api, Icon, Selo, type GithubSession } from '@trofeus/ui';
 import { ShareRules } from './ShareRules';
 import { MenuIdentify } from './MenuIdentify';
+import { VideoFrames } from './VideoFrames';
 
 type Box = [number, number, number, number];
 type Mode = 'ref' | 'region';
@@ -105,6 +106,15 @@ export function Calibrar({
       resetMarks();
     });
 
+  const sendImage = async (image: string) => {
+    const f = await api<{ frame: string; url: string }>('/calibrate/upload', {
+      method: 'POST',
+      body: { image },
+    });
+    setFrame({ name: f.frame, url: f.url });
+    resetMarks();
+  };
+
   const upload = (file: File) =>
     run('carregar', async () => {
       const image = await new Promise<string>((resolve, reject) => {
@@ -113,12 +123,13 @@ export function Calibrar({
         r.onerror = () => reject(new Error('não deu para ler o arquivo'));
         r.readAsDataURL(file);
       });
-      const f = await api<{ frame: string; url: string }>('/calibrate/upload', {
-        method: 'POST',
-        body: { image },
-      });
-      setFrame({ name: f.frame, url: f.url });
-      resetMarks();
+      await sendImage(image);
+    });
+
+  const fromVideo = (image: string, label: string) =>
+    run('video', async () => {
+      await sendImage(image);
+      setNotice({ ok: true, text: `Quadro de ${label} pronto. Marque o recorte no passo 3.` });
     });
 
   const test = (live: number) =>
@@ -229,6 +240,8 @@ export function Calibrar({
         </h2>
         <p className="muted" style={{ margin: 0 }}>
           Pause o jogo no momento em que o selo acontece (a tela de “pegou”, o ícone que aparece…) e capture.
+          Ou abra um vídeo de uma live gravada e escolha o quadro: dá para montar as regras de um jogo inteiro
+          assistindo a gravação.
         </p>
         <div className="row">
           <button type="button" className="btn primary" onClick={capture} disabled={!!busy}>
@@ -251,6 +264,7 @@ export function Calibrar({
             }}
           />
         </div>
+        <VideoFrames busy={!!busy} onFrame={fromVideo} onError={(text) => setNotice({ ok: false, text })} />
       </section>
 
       {frame && (

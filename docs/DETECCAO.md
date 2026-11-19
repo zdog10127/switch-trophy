@@ -61,6 +61,8 @@ Ferramenta para montar as regras sem editar JSON à mão:
 2. Arrasta um retângulo sobre a região: o calibrador salva o recorte em `packs/<id>/refs/<selo>.png` e a região no pack.
 3. Testa a regra ao vivo e mostra a confiança medida, para escolher o limite.
 
+**Com vídeo:** no passo 2, "Abrir vídeo da gameplay" abre uma gravação deste PC (uma live, um clipe do Switch) no próprio hub. Os botões andam ±5 s, ±1 s e ±1 quadro; "Usar este quadro" manda só aquele quadro (PNG, no máximo 1920 px de largura) para o servidor local, pelo mesmo caminho do "Carregar print". O vídeo fica aberto para o próximo selo, então dá para montar as regras de um jogo assistindo a gravação. Formatos: MP4 (H.264) ou WebM; MKV do OBS precisa de Remux para MP4.
+
 As imagens em `refs/` são do usuário, ficam no `.gitignore` e nunca são distribuídas com o projeto.
 
 ## Regras de texto (compartilháveis)
@@ -70,6 +72,10 @@ Uma regra `ocr` com `texts` não guarda nenhuma imagem do jogo: só a região e 
 - O texto lido e as frases são normalizados (sem acento, minúsculas, só letras e números) e comparados por semelhança (`TEXT_SIMILARITY` = 0,78), então "LUA 0BTIDA" ainda bate com "Lua obtida".
 - A pontuação é a confiança do OCR × a semelhança. Regiões lisas (sem variação) nem passam pelo OCR, e cada região é lida uma vez por quadro.
 - No Calibrar, o modo **Texto** lê a área marcada ("Ler texto da área"), deixa editar as frases (uma por linha) e salva a regra.
+
+### Rascunhos no pack
+
+Um pack pode trazer regras de texto prontas, escritas sem imagem do jogo, marcadas com `confirm: true` e `learned.from = "pack:rascunho"`. Elas só geram candidatos no painel e seguem a mesma regra das aprendidas: 3 recusas → voltam a manual. O Metroid Dread traz três (primeiro upgrade, bombas e gancho), lendo o nome do item em inglês na caixa central da tela. O Mario Kart World traz uma (primeira corrida), lendo o letreiro FINISH no meio da tela. O Donkey Kong Bananza traz três (primeira camada, núcleo e primeira transformação), lendo nomes em inglês no centro da tela. O Super Mario Odyssey traz cinco (primeira lua e chegada aos reinos Cascade, Sand, Mushroom e Dark Side), lendo o letreiro no centro da tela. Os reinos usam `pattern` (nome exato) em vez de `texts`, porque todos terminam em "Kingdom" e a comparação tolerante confundiria "Sand" com "Snow"; por isso essas quatro não viajam no Compartilhar regras. O Tears of the Kingdom traz quatro (Ultrahand, primeira Korok, Star Fragment e o Heart Container/voto do primeiro templo), lendo nomes de item e de poder em inglês. O Breath of the Wild traz cinco (Great Plateau, Paraglider, Spirit Orb, primeira Korok e o Heart Container/poder do campeão da primeira Besta Divina). O Ocarina of Time traz seis (primeira pedra espiritual, primeira canção, Hookshot, Fairy Bow, Bomb Bag e Iron Boots), lidas nas caixas de texto dentro da imagem 4:3. A regra da Navi saiu: o nome dela aparece em quase toda fala, e no uso real ela foi recusada 3 vezes e voltou a manual sozinha. Nome de personagem que fala o jogo todo não serve de gatilho. O Skyward Sword traz cinco (Sailcloth, Goddess Sword, primeiro Heart Container, Master Sword e a primeira área da superfície). O Super Mario 64 traz uma (primeira estrela), lendo a pergunta de salvar ("SAVE & CONTINUE") que aparece depois de cada estrela. O Link's Awakening traz quatro (primeira fala da Marin, a espada, o primeiro instrumento e o Hookshot). Bombas e arco ficaram de fora: o nome deles aparece na loja antes da compra, e "bow" ainda bate com "BowWow". O Animal Crossing fica sem rascunho: os eventos são falas que mudam de contexto, então ele depende de quadros reais ou do "Aprender colando".
 
 ## Aprender colando
 

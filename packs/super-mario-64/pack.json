@@ -15,7 +15,7 @@
     "emblem": "estrela",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "notes": "Lista própria do projeto. Regra de texto (rascunho) em inglês para a primeira estrela: a pergunta de salvar (\"SAVE & CONTINUE\") que aparece depois de cada estrela. Entra como candidata (confirm) e volta a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
   "identify": {
     "texts": [
       "Super Mario 64"
@@ -31,7 +31,26 @@
       "glyph": "estrela",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          240,
+          60,
+          1440,
+          960
+        ],
+        "texts": [
+          "SAVE & CONTINUE",
+          "SAVE & QUIT"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {

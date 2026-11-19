@@ -15,7 +15,7 @@
     "emblem": "concha",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "notes": "Lista própria do projeto. Regras de texto (rascunho) em inglês: a primeira fala da Marin, a espada na praia, o nome dos oito instrumentos e o Hookshot. Entram como candidatas (confirm) e voltam a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
   "identify": {
     "texts": [
       "The Legend of Zelda: Link's Awakening",
@@ -32,7 +32,25 @@
       "glyph": "casa",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "I thought you'd never wake up"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -44,7 +62,26 @@
       "glyph": "espada",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "You got your sword",
+          "You found your sword"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -56,7 +93,32 @@
       "glyph": "ocarina",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "Full Moon Cello",
+          "Conch Horn",
+          "Sea Lily's Bell",
+          "Surf Harp",
+          "Wind Marimba",
+          "Coral Triangle",
+          "Organ of Evening Calm",
+          "Thunder Drum"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -224,7 +286,25 @@
       "glyph": "gancho",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          240,
+          1520,
+          800
+        ],
+        "texts": [
+          "Hookshot"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {

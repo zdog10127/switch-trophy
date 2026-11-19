@@ -15,7 +15,7 @@
     "emblem": "planeta",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "notes": "Lista própria do projeto. Regras de texto (rascunho) para itens obtidos, com os nomes em inglês: entram como candidatas (confirm) e voltam a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
   "identify": {
     "texts": [
       "Metroid Dread"
@@ -175,7 +175,29 @@
       "glyph": "bateria",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          320,
+          260,
+          1280,
+          560
+        ],
+        "texts": [
+          "Charge Beam",
+          "Spider Magnet",
+          "Phantom Cloak",
+          "Missile Tank",
+          "Energy Tank"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -223,7 +245,25 @@
       "glyph": "bomba",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          320,
+          260,
+          1280,
+          560
+        ],
+        "texts": [
+          "Bomb"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {
@@ -235,7 +275,25 @@
       "glyph": "gancho",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          320,
+          260,
+          1280,
+          560
+        ],
+        "texts": [
+          "Grapple Beam"
+        ],
+        "confidence": 0.8,
+        "confirm": true,
+        "cooldownSec": 30,
+        "stableFrames": 2,
+        "learned": {
+          "from": "pack:rascunho",
+          "confirmations": 0,
+          "rejections": 0
+        }
       }
     },
     {

@@ -73,11 +73,12 @@ afterEach(async () => {
   rmSync(work, { recursive: true, force: true });
 });
 
-async function make() {
+async function make(prepare?: () => void) {
   work = mkdtempSync(join(tmpdir(), 'trofeus-cal-'));
   // A private copy of packs/ and schema/ so the real files are never touched.
   cpSync(join(repo, 'packs'), join(work, 'packs'), { recursive: true });
   cpSync(join(repo, 'schema'), join(work, 'schema'), { recursive: true });
+  prepare?.();
   app = await buildApp({
     packsDir: join(work, 'packs'),
     dataDir: join(work, 'data'),
@@ -154,7 +155,9 @@ describe('calibrator', () => {
       expect(existsSync(join(work, 'packs/zelda-breath-of-the-wild/refs/escalador.png'))).toBe(true);
 
       const game = (await app!.inject('/api/games/botw')).json();
-      expect(game.automatic).toBe(1);
+      // the pack's draft text rules count too; the calibrated one is added on top
+      const drafts = pack.selos.filter((x: { rule: { type: string } }) => x.rule.type === 'ocr').length;
+      expect(game.automatic).toBe(drafts + 1);
       expect(game.selos.find((x: { id: string }) => x.id === 'escalador').detection).toBe('template');
     },
     60_000,
@@ -240,6 +243,13 @@ describe('local selo art', () => {
   });
 });
 
+/** These tests use Ocarina of Time as a blank pack: drop its shipped draft rules first. */
+const manualOnly = (file: string) => {
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  for (const s of data.selos) s.rule = { type: 'manual' };
+  writeFileSync(file, JSON.stringify(data, null, 2));
+};
+
 describe('learning by marking', () => {
   const frame = 'data:image/jpeg;base64,' + Buffer.from('f').toString('base64');
   const packFile = () => join(work, 'packs/zelda-ocarina-of-time/pack.json');
@@ -259,7 +269,7 @@ describe('learning by marking', () => {
   };
 
   it('queues manual unlocks while the detector runs, then promotes or disables the learned rule', async () => {
-    await make();
+    await make(() => manualOnly(packFile()));
     const selos = (await app!.inject('/api/games/oot')).json().selos;
     const [a, b] = [selos[0].id, selos[1].id];
 
@@ -326,6 +336,7 @@ describe('sharing rules', () => {
     colors: Array(9).fill('#336699'),
   };
   const setRules = (rules: Record<number, object>) => {
+    manualOnly(packFile());
     const data = JSON.parse(readFileSync(packFile(), 'utf8'));
     for (const [i, rule] of Object.entries(rules)) data.selos[Number(i)].rule = rule;
     writeFileSync(packFile(), JSON.stringify(data, null, 2));
