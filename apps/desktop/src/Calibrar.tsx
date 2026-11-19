@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointer
 import { RARITY_LABEL, type DetectionType, type GameDetail, type GameSummary } from '@trofeus/shared';
 import { api, Icon, Selo, type GithubSession } from '@trofeus/ui';
 import { ShareRules } from './ShareRules';
+import { MenuIdentify } from './MenuIdentify';
 
 type Box = [number, number, number, number];
 type Mode = 'ref' | 'region';
@@ -169,13 +170,14 @@ export function Calibrar({
 
   return (
     <div className="scroll page">
-      <div>
+      <header className="page-head">
+        <p className="eyebrow">Ferramentas</p>
         <h1>Calibrar</h1>
         <p className="lead">
           Ensine o detector a reconhecer um selo: capture o momento, marque o que aparece na tela, teste e
           salve. Os recortes ficam só neste PC.
         </p>
-      </div>
+      </header>
 
       <section className="card step">
         <h2>
@@ -209,7 +211,7 @@ export function Calibrar({
           </select>
         </div>
         {selo && game && (
-          <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
+          <div className="selo-pick">
             <Selo tier={selo.rarity} glyph={selo.glyph} theme={game.theme} size={56} />
             <div>
               <div style={{ fontWeight: 700 }}>{selo.name}</div>
@@ -256,7 +258,7 @@ export function Calibrar({
           <h2>
             <span className="step-n">3</span> Marque na imagem
           </h2>
-          <div className="row" role="group" aria-label="O que marcar">
+          <div className="segmented" role="group" aria-label="O que marcar">
             <button
               type="button"
               className="btn"
@@ -314,7 +316,7 @@ export function Calibrar({
           <h2>
             <span className="step-n">4</span> Testar e salvar
           </h2>
-          <div className="row" role="group" aria-label="Tipo de regra">
+          <div className="segmented" role="group" aria-label="Tipo de regra">
             <button
               type="button"
               className="btn"
@@ -355,7 +357,7 @@ export function Calibrar({
             <>
               <div className="form-grid">
                 <label htmlFor="cal-conf">Confiança mínima</label>
-                <div className="row" style={{ flexWrap: 'nowrap' }}>
+                <div className="range-row">
                   <input
                     id="cal-conf"
                     type="range"
@@ -364,9 +366,9 @@ export function Calibrar({
                     step={0.01}
                     value={confidence}
                     onChange={(e) => setConfidence(Number(e.target.value))}
-                    style={{ flex: 1, accentColor: '#8db4ff' }}
+                    style={{ flex: 1 }}
                   />
-                  <strong style={{ width: 48, textAlign: 'right' }}>{Math.round(confidence * 100)}%</strong>
+                  <strong>{Math.round(confidence * 100)}%</strong>
                 </div>
                 <label htmlFor="cal-stable">Quadros seguidos</label>
                 <select
@@ -449,6 +451,17 @@ export function Calibrar({
             </>
           )}
         </section>
+      )}
+
+      {game && (
+        <MenuIdentify
+          gameId={game.id}
+          gameTitle={game.title}
+          frame={frame}
+          box={ref}
+          onSaved={(text) => setNotice({ ok: true, text })}
+          onError={(text) => setNotice({ ok: false, text })}
+        />
       )}
 
       {game && (
@@ -663,14 +676,13 @@ function TextRuleForm({
           </span>
         )}
       </div>
-      <label htmlFor="cal-texts" style={{ fontSize: 14, color: '#c9d1da' }}>
+      <label htmlFor="cal-texts" className="field-label">
         Frases esperadas (uma por linha; pode pôr em português e em inglês)
       </label>
       <textarea
         id="cal-texts"
         className="input"
         rows={3}
-        style={{ padding: 10, minHeight: 84, resize: 'vertical' }}
         value={texts}
         onChange={(e) => setTexts(e.target.value)}
         placeholder={'Você obteve a Ocarina\nYou got the Ocarina'}

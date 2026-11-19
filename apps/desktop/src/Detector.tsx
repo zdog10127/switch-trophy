@@ -21,6 +21,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
     fps: '3',
     autostart: false,
     learn: true,
+    autoGame: true,
   });
   const [password, setPassword] = useState('');
   const [clearPassword, setClearPassword] = useState(false);
@@ -40,6 +41,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
       fps: String(c.fps),
       autostart: c.autostart,
       learn: c.learn,
+      autoGame: c.autoGame,
     });
   }, []);
 
@@ -74,6 +76,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
         fps: Number(form.fps),
         autostart: form.autostart,
         learn: form.learn,
+        autoGame: form.autoGame,
       };
       if (password) body.password = password;
       else if (clearPassword) body.password = null;
@@ -115,21 +118,20 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
 
   return (
     <div className="scroll page">
-      <div>
+      <header className="page-head">
+        <p className="eyebrow">Ferramentas</p>
         <h1>Detector</h1>
         <p className="lead">
           Lê a placa de captura pelo OBS e cola os selos sozinho. Nenhum frame sai deste PC.
         </p>
-      </div>
+      </header>
 
-      <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+      <div className="cards wide">
         <section className="card" aria-live="polite">
           <h2>Estado</h2>
           <div className="row" style={{ gap: 10 }}>
-            <span className="dot-lg" style={{ background: st ? TONE_COLOR[st.tone] : '#9AA4B2' }} />
-            <span className="big" style={{ fontSize: 30 }}>
-              {st?.label ?? '…'}
-            </span>
+            <span className="dot-lg" style={{ background: st ? TONE_COLOR[st.tone] : 'var(--c-muted)' }} />
+            <span className="big md">{st?.label ?? '…'}</span>
           </div>
           <p style={{ margin: 0, lineHeight: 1.5 }}>{status?.message}</p>
           <dl className="facts-dark">
@@ -247,13 +249,21 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
             />
             Aprender sozinho quando eu colar um selo à mão (cria uma regra de texto)
           </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.autoGame}
+              onChange={(e) => setForm({ ...form, autoGame: e.target.checked })}
+            />
+            Reconhecer o jogo pelo menu e trocar o álbum ativo sozinho
+          </label>
           <div className="row">
             <button type="submit" className="btn primary" disabled={saving}>
               {saving ? 'Salvando…' : 'Salvar'}
             </button>
           </div>
           {notice && (
-            <p role="status" style={{ margin: 0, color: notice.ok ? '#33D18A' : '#FF7A85', fontWeight: 600 }}>
+            <p role="status" className={`notice ${notice.ok ? 'ok' : 'bad'}`}>
               {notice.text}
             </p>
           )}

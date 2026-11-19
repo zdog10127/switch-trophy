@@ -17,6 +17,7 @@ import { createCalibration } from './calibration';
 import { createSharing } from './sharing';
 import { createLocalArt } from './localArt';
 import { createLearning } from './learning';
+import { createIdentify } from './identify';
 
 export interface AppOptions {
   packsDir: string;
@@ -95,6 +96,7 @@ const detectorConfigBody = z.object({
   fps: z.number().int().min(1).max(6).optional(),
   autostart: z.boolean().optional(),
   learn: z.boolean().optional(),
+  autoGame: z.boolean().optional(),
   password: z.string().nullable().optional(),
 });
 
@@ -167,6 +169,16 @@ export async function buildApp(opts: AppOptions) {
     detectorDir: opts.detector?.dir ?? join(opts.dataDir, '__no_detector__'),
     serverUrl: opts.detector?.serverUrl ?? '',
     now: opts.now,
+  });
+
+  const identify = createIdentify({
+    packsDir: opts.packsDir,
+    packs,
+    dirs,
+    emit,
+    enabled: () => detector.config().autoGame,
+    getSession: () => service.getSession(),
+    setSession: (id) => service.setSession(id),
   });
 
   const sharing = createSharing({
@@ -295,6 +307,43 @@ export async function buildApp(opts: AppOptions) {
     const r = candidates.reject(Number(req.params.id));
     if (c) learning!.onAnswer(c.gameId, c.seloId, false);
     return r;
+  });
+
+  // Identifying the game from its menu (docs/DETECCAO.md): the detector reports, the server switches.
+  app.post('/api/session/detected', async (req) => {
+    localOnly(req);
+    return identify.detected(
+      z
+        .object({
+          gameId: z.string(),
+          how: z.enum(['texto', 'imagem']),
+          confidence: z.number().min(0).max(1),
+          detail: z.string().max(200).optional(),
+        })
+        .parse(req.body),
+    );
+  });
+  app.get<{ Params: { id: string } }>('/api/games/:id/identify', async (req) => {
+    localOnly(req);
+    return identify.view(req.params.id);
+  });
+  app.put<{ Params: { id: string } }>('/api/games/:id/identify/texts', async (req) => {
+    localOnly(req);
+    const { texts } = z.object({ texts: z.array(z.string().max(80)).max(6) }).parse(req.body);
+    return identify.setTexts(req.params.id, texts);
+  });
+  app.delete<{ Params: { id: string; index: string } }>(
+    '/api/games/:id/identify/marks/:index',
+    async (req) => {
+      localOnly(req);
+      return identify.removeMark(req.params.id, Number(req.params.index));
+    },
+  );
+  app.post('/api/calibrate/save-menu', async (req) => {
+    localOnly(req);
+    const body = z.object({ gameId: z.string(), frame: z.string(), box: boxSchema }).parse(req.body);
+    await calibration.saveMenuMark(body);
+    return identify.view(body.gameId);
   });
 
   // Learning by marking: the detector takes the requests and reports what it learned.

@@ -114,6 +114,8 @@ class FakeServer:
         self.already: set[str] = set()
         self.learn_items: list[dict[str, Any]] = []
         self.learn_results: list[dict[str, Any]] = []
+        self.detections: list[tuple[str, str]] = []
+        self.auto_game = True
 
     def config(self) -> dict[str, Any]:
         return self.cfg
@@ -123,6 +125,13 @@ class FakeServer:
 
     def unlocked(self, game_id: str) -> set[str]:
         return set(self.already)
+
+    def detected(self, game_id: str, how: str, confidence: float, detail: str = "") -> dict[str, Any]:
+        self.detections.append((game_id, how))
+        if not self.auto_game:
+            return {"switched": False, "reason": "desligado"}
+        self.game_id = game_id
+        return {"switched": True}
 
     def report(self, state: str, message: str, **extra: Any) -> None:
         self.reports.append((state, message))

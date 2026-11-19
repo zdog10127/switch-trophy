@@ -67,15 +67,17 @@ export function ShareRules({
   const importRules = () =>
     run('importar', async () => {
       const file = await fetchRules(source, gameId, github?.token ?? null);
-      const r = await api<{ imported: string[]; skipped: { seloId: string; reason: string }[] }>(
-        `/games/${gameId}/rules/import`,
-        { method: 'POST', body: file },
-      );
+      const r = await api<{
+        imported: string[];
+        skipped: { seloId: string; reason: string }[];
+        menuMarks?: number;
+      }>(`/games/${gameId}/rules/import`, { method: 'POST', body: file });
       const who = file.owner ? ` de @${file.owner}` : '';
       const parts = [
         r.imported.length === 1 ? '1 regra importada' : `${r.imported.length} regras importadas`,
       ];
       if (r.skipped.length) parts.push(`${r.skipped.length} ignoradas (selos que já têm regra sua)`);
+      if (r.menuMarks) parts.push('o menu do jogo, para reconhecê-lo sozinho');
       await onImported(
         `${parts.join(', ')}${who}. Elas pedem confirmação no celular até você aceitar 2 vezes cada uma.`,
       );
@@ -117,7 +119,7 @@ export function ShareRules({
           </a>
         </p>
       )}
-      <label htmlFor="share-src" style={{ fontSize: 14, color: '#c9d1da' }}>
+      <label htmlFor="share-src" className="field-label">
         Importar de: usuário do GitHub, link de gist ou link “raw” de um repositório
       </label>
       <div className="row">

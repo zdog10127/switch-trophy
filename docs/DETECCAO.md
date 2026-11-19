@@ -109,6 +109,19 @@ No Calibrar, a seção **Compartilhar regras** de cada jogo:
 - Só viajam regras sem arte do jogo: texto (sem `pattern`, porque uma expressão regular de terceiros poderia travar o detector) e imagem só com `fingerprint` (sem `ref`).
 - A importação só preenche selos que ainda estão `manual`; nunca substitui uma regra feita no PC. As regras importadas entram com `confirm: true` e `learned.from = "github:<usuário>"`, e seguem a mesma promoção das aprendidas: 2 aceites → automática, 3 recusas → volta a manual.
 
+## Identificar o jogo
+
+O detector descobre sozinho qual jogo está rodando e troca o álbum ativo, sem ninguém escolher no hub. Cada pack declara como é reconhecido no campo `identify`, e o motor continua sem conhecer jogo nenhum:
+
+- **`identify.texts`**: nomes escritos na tela. O menu HOME do Switch escreve o nome do jogo selecionado, e muitas telas-título também. O OCR local lê o quadro inteiro a cada 3 s, numa thread separada. O nome mais específico vence: "Tears of the Kingdom" aponta para um Zelda, mas "The Legend of Zelda" sozinho não aponta para nenhum. Se dois packs empatam, nada acontece. Sem esse campo, vale o `title` do pack.
+- **`identify.marks`**: até 4 recortes do menu do próprio jogo, ensinados no Calibrar com a seção "Reconhecer sozinho". O recorte fica em `refs/_menu-N.png`, só neste PC; a impressão digital vai no pack e pode ser compartilhada. As marcas são conferidas a cada 1 s, com o mesmo recorte robusto das regras de imagem.
+
+Um jogo só conta como identificado depois de aparecer em 2 checagens seguidas. O detector avisa uma vez por aparição (`POST /api/session/detected`) e o servidor troca a sessão, a não ser que a opção "Reconhecer o jogo pelo menu" esteja desligada na tela Detector. O hub mostra "Reconheci …".
+
+Se você escolhe outro jogo à mão enquanto o menu ainda está na tela, a sua escolha vale. O menu só é aceito de novo depois de sair da tela e voltar. Sem jogo ativo, o detector continua lendo quadros só para procurar o menu: nenhum selo é avaliado.
+
+Ao compartilhar regras, o arquivo leva os nomes e as impressões digitais das marcas, nunca o recorte. Na importação, as marcas de outra pessoa só entram se este PC ainda não tem marcas próprias.
+
 ## Estado atual dos packs
 
 Os 11 packs vêm com regra `manual` em todos os selos. Eles já funcionam pelo painel do celular desde a Fase 1, e as regras automáticas entram com o calibrador nas Fases 3 e 4.

@@ -3,25 +3,39 @@ import {
   CATEGORIES,
   CATEGORY_LABEL,
   POINTS,
+  RARITIES,
   RARITY_LABEL,
   type GameDetail,
+  type Rarity,
   type SeloView,
   type UnlockSource,
 } from '@trofeus/shared';
 import { api, Icon, Selo, THEME_UI, themeVars } from '@trofeus/ui';
 import type { DataVersion } from './App';
 
-type Filter = 'todos' | 'faltando' | 'obtidos';
+type Status = 'todos' | 'faltando' | 'obtidos';
+type RarityFilter = Rarity | 'todas';
 
 const SOURCE_LABEL: Record<UnlockSource, string> = {
-  manual: 'manual (painel)',
-  auto: 'automático (detector)',
-  confirmed: 'confirmado no painel',
+  manual: 'Manual (painel)',
+  auto: 'Automático (detector)',
+  confirmed: 'Confirmado no painel',
 };
+
+const RARITY_PLURAL: Record<Rarity, string> = { comum: 'Comuns', rara: 'Raras', lendaria: 'Lendárias' };
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const isSecret = (s: SeloView) => s.hidden && !s.unlock;
+
+/**
+ * Game album: hero with progress and the crown, a toolbar to find selos, one chapter per category with
+ * sticker slots (empty slots are dashed outlines until the selo is stuck in). Keeps the game's own theme.
+ */
 export function Album({
   id,
   version,
@@ -37,8 +51,11 @@ export function Album({
 }) {
   const [game, setGame] = useState<GameDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Filter>('todos');
+  const [status, setStatus] = useState<Status>('todos');
+  const [rarity, setRarity] = useState<RarityFilter>('todas');
+  const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -53,95 +70,176 @@ export function Album({
     load();
   }, [load, version.n]);
 
+  // a new album starts with clean filters
+  useEffect(() => {
+    setStatus('todos');
+    setRarity('todas');
+    setQuery('');
+    setOpenId(null);
+  }, [id]);
+
   // The 10-minute undo window moves on its own; keep the dialog buttons honest.
   useEffect(() => {
     const t = setInterval(load, 30_000);
     return () => clearInterval(t);
   }, [load]);
 
-  const groups = useMemo(() => {
+  const stats = useMemo(() => {
+    if (!game) return null;
+    const got = game.selos.filter((s) => s.unlock);
+    const byRarity = RARITIES.map((r) => ({
+      r,
+      got: got.filter((s) => s.rarity === r).length,
+      total: game.selos.filter((s) => s.rarity === r).length,
+    })).filter((x) => x.total > 0);
+    const points = got.reduce((n, s) => n + POINTS[s.rarity], 0);
+    const maxPoints = game.selos.reduce((n, s) => n + POINTS[s.rarity], 0);
+    const recent = [...got]
+      .sort((a, b) => b.unlock!.unlockedAt.localeCompare(a.unlock!.unlockedAt))
+      .slice(0, 4);
+    return { got: got.length, total: game.selos.length, byRarity, points, maxPoints, recent };
+  }, [game]);
+
+  const chapters = useMemo(() => {
     if (!game) return [];
-    const shown = game.selos.filter((s) =>
-      filter === 'todos' ? true : filter === 'obtidos' ? !!s.unlock : !s.unlock,
-    );
+    const q = norm(query.trim());
+    const match = (s: SeloView) => {
+      if (status === 'obtidos' && !s.unlock) return false;
+      if (status === 'faltando' && s.unlock) return false;
+      if (rarity !== 'todas' && s.rarity !== rarity) return false;
+      if (!q) return true;
+      const text = isSecret(s) ? 'selo oculto' : `${s.name} ${s.description}`;
+      return norm(text).includes(q);
+    };
     return CATEGORIES.map((c) => {
-      const inCat = game.selos.filter((s) => s.category === c);
+      const all = game.selos.filter((s) => s.category === c);
       return {
         id: c,
         label: CATEGORY_LABEL[c],
-        count: `${inCat.filter((s) => s.unlock).length}/${inCat.length}`,
-        items: shown.filter((s) => s.category === c),
+        got: all.filter((s) => s.unlock).length,
+        total: all.length,
+        items: all.filter(match),
       };
-    }).filter((g) => g.items.length > 0);
-  }, [game, filter]);
+    }).filter((ch) => ch.total > 0);
+  }, [game, status, rarity, query]);
 
   if (error) {
     return (
       <div className="scroll page">
-        <h1>Álbum indisponível</h1>
+        <header className="page-head">
+          <p className="eyebrow">Álbum</p>
+          <h1>Álbum indisponível</h1>
+        </header>
         <p className="lead">{error}</p>
       </div>
     );
   }
-  if (!game) return <div className="scroll page" aria-busy="true" />;
+  if (!game || !stats) return <div className="scroll page" aria-busy="true" />;
 
-  const t = THEME_UI[game.theme]!;
-  const got = game.selos.filter((s) => s.unlock).length;
-  const total = game.selos.length;
-  const pct = total ? Math.round((got / total) * 100) : 0;
+  const theme = THEME_UI[game.theme]!;
+  const pct = stats.total ? Math.round((stats.got / stats.total) * 100) : 0;
   const open = game.selos.find((s) => s.id === openId) ?? null;
+  const shown = chapters.reduce((n, ch) => n + ch.items.length, 0);
+  const filtered = status !== 'todos' || rarity !== 'todas' || query.trim() !== '';
   let index = 0;
+
+  const playLive = async () => {
+    setStarting(true);
+    try {
+      await onPlayLive();
+    } finally {
+      setStarting(false);
+    }
+  };
 
   return (
     <div className="scroll album" style={themeVars(game.theme)}>
-      <header className="album-head">
-        <div className="info">
-          <p className="kicker">
-            {game.platform} · tema {t.name}
+      {/* ---------- hero ---------- */}
+      <header className="alb-hero">
+        <div className="alb-hero-main">
+          <p className="alb-kicker">
+            <span>{game.platform}</span>
+            <span aria-hidden="true">·</span>
+            <span>Álbum {theme.name}</span>
           </p>
           <h1>{game.title}</h1>
-          <div className="progress">
-            <div
-              className="bar"
-              role="progressbar"
-              aria-label="Rumo à coroa"
-              aria-valuemin={0}
-              aria-valuemax={total}
-              aria-valuenow={got}
-            >
-              <div style={{ width: `${pct}%` }} />
-            </div>
-            <span className="count" aria-live="polite" aria-atomic="true">
-              {got} de {total} selos
+
+          <div className="alb-meter">
+            <span className="alb-pct" aria-hidden="true">
+              {pct}
+              <small>%</small>
             </span>
+            <div className="alb-meter-body">
+              <div
+                className="alb-bar"
+                role="progressbar"
+                aria-label="Rumo à coroa"
+                aria-valuemin={0}
+                aria-valuemax={stats.total}
+                aria-valuenow={stats.got}
+                aria-valuetext={`${stats.got} de ${stats.total} selos`}
+              >
+                <div style={{ width: `${pct}%` }} />
+              </div>
+              <span className="alb-meter-text" aria-live="polite" aria-atomic="true">
+                <strong>
+                  {stats.got} de {stats.total} selos
+                </strong>{' '}
+                · {stats.points} de {stats.maxPoints} pts
+              </span>
+            </div>
           </div>
-          <div className="row" style={{ paddingTop: 4 }}>
+
+          <ul className="alb-stats" aria-label="Selos por raridade">
+            {stats.byRarity.map((x) => (
+              <li key={x.r} className={`rar-${x.r}`}>
+                <span className="alb-stat-n">
+                  {x.got}
+                  <small>/{x.total}</small>
+                </span>
+                <span className="alb-stat-l">{RARITY_PLURAL[x.r]}</span>
+              </li>
+            ))}
+            <li>
+              <span className="alb-stat-n">{game.automatic}</span>
+              <span className="alb-stat-l">Automáticos</span>
+            </li>
+          </ul>
+
+          <div className="alb-actions">
             {live ? (
-              <span className="pill primary" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                <Icon name="ao_vivo" size={18} />
+              <span className="alb-live">
+                <span className="alb-live-dot" aria-hidden="true" />
                 Ao vivo na live
               </span>
             ) : (
-              <button type="button" className="pill" onClick={onPlayLive}>
-                <Icon name="play" size={16} />
-                Jogar este na live
+              <button type="button" className="alb-btn primary" onClick={playLive} disabled={starting}>
+                <Icon name="play" size={18} />
+                {starting ? 'Trocando…' : 'Jogar este na live'}
               </button>
             )}
           </div>
         </div>
-        <div className="crown-box">
-          <Selo
-            tier="coroa"
-            glyph="trofeu"
-            theme={game.theme}
-            emblem={game.crown.emblem}
-            art={game.crownArt}
-            state={game.crownAt ? 'obtido' : 'bloqueado'}
-            size={128}
-          />
-          <span className="name">{game.crown.name}</span>
-          <span className="sub">
-            {game.crownAt ? `Coroa conquistada em ${fmtDate(game.crownAt)}` : 'Coroa: complete o álbum'}
+
+        <aside className={`alb-crown${game.crownAt ? ' won' : ''}`} aria-label="Coroa do álbum">
+          <span className="alb-crown-medal">
+            <Selo
+              tier="coroa"
+              glyph="trofeu"
+              theme={game.theme}
+              emblem={game.crown.emblem}
+              art={game.crownArt}
+              state={game.crownAt ? 'obtido' : 'bloqueado'}
+              size={136}
+            />
+          </span>
+          <span className="alb-crown-name">{game.crown.name}</span>
+          <span className="alb-crown-sub">
+            {game.crownAt
+              ? `Conquistada em ${fmtDate(game.crownAt)}`
+              : stats.total - stats.got === 1
+                ? 'Falta 1 selo para a coroa'
+                : `Faltam ${stats.total - stats.got} selos para a coroa`}
           </span>
           <ArtControls
             gameId={game.id}
@@ -152,79 +250,184 @@ export function Album({
               onArtChanged?.();
             }}
           />
-        </div>
+        </aside>
       </header>
 
-      <div className="row" role="group" aria-label="Filtrar selos">
-        {(
-          [
-            ['todos', `Todos · ${total}`],
-            ['faltando', `Faltando · ${total - got}`],
-            ['obtidos', `Obtidos · ${got}`],
-          ] as const
-        ).map(([f, label]) => (
-          <button
-            key={f}
-            type="button"
-            className="pill"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* ---------- last stuck ---------- */}
+      {stats.recent.length > 0 && (
+        <section className="alb-recent" aria-labelledby="alb-recent-h">
+          <h2 id="alb-recent-h">Colados por último</h2>
+          <ul>
+            {stats.recent.map((s) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => setOpenId(s.id)}>
+                  <Selo
+                    tier={s.rarity}
+                    glyph={s.glyph}
+                    theme={game.theme}
+                    state="obtido"
+                    art={s.art}
+                    size={44}
+                  />
+                  <span>
+                    <span className="alb-recent-name">{s.name}</span>
+                    <span className="alb-recent-when">{fmtDay(s.unlock!.unlockedAt)}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <div className="sheet" key={filter}>
-        {groups.length === 0 && (
-          <p className="empty">
-            {filter === 'obtidos'
-              ? 'Nenhum selo pego ainda. Toque em Faltando e comece a colar.'
-              : 'Álbum completo: todos os selos estão colados.'}
-          </p>
-        )}
-        {groups.map((g) => (
-          <section key={g.id}>
-            <h2>
-              {g.label} <span>{g.count}</span>
-            </h2>
-            <div className="grid">
-              {g.items.map((s) => {
-                const secret = s.hidden && !s.unlock;
-                const just = version.last?.gameId === game.id && version.last.seloId === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className="selo"
-                    style={{ animationDelay: `${Math.min(index++, 24) * 40}ms` }}
-                    onClick={() => setOpenId(s.id)}
-                  >
-                    <span className={`art${just ? ' just' : ''}`}>
-                      <Selo
-                        tier={s.rarity}
-                        glyph={s.glyph}
-                        theme={game.theme}
-                        state={s.unlock ? 'obtido' : secret ? 'oculto' : 'bloqueado'}
-                        art={secret ? null : s.art}
-                        size={80}
-                      />
-                    </span>
-                    <span className="t">
-                      <span className="name">{secret ? 'Selo oculto' : s.name}</span>
-                      <span className="desc">{secret ? 'Descubra jogando.' : s.description}</span>
-                      <span className="meta">
-                        {RARITY_LABEL[s.rarity]} · {POINTS[s.rarity]} pts
-                        {s.detection !== 'manual' && ' · automático'}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+      {/* ---------- toolbar ---------- */}
+      <div className="alb-toolbar">
+        <div className="alb-seg" role="group" aria-label="Mostrar">
+          {(
+            [
+              ['todos', 'Todos', stats.total],
+              ['faltando', 'Faltando', stats.total - stats.got],
+              ['obtidos', 'Colados', stats.got],
+            ] as const
+          ).map(([v, label, n]) => (
+            <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}>
+              {label} <span className="alb-seg-n">{n}</span>
+            </button>
+          ))}
+        </div>
+        <div className="alb-seg" role="group" aria-label="Raridade">
+          <button type="button" aria-pressed={rarity === 'todas'} onClick={() => setRarity('todas')}>
+            Todas
+          </button>
+          {stats.byRarity.map((x) => (
+            <button
+              key={x.r}
+              type="button"
+              aria-pressed={rarity === x.r}
+              onClick={() => setRarity(x.r)}
+              className={`rar-${x.r}`}
+            >
+              <span className="alb-gem" aria-hidden="true" />
+              {RARITY_LABEL[x.r]}
+            </button>
+          ))}
+        </div>
+        <div className="alb-search">
+          <label htmlFor="alb-q" className="sr-only">
+            Buscar selo neste álbum
+          </label>
+          <input
+            id="alb-q"
+            type="search"
+            placeholder="Buscar selo…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
       </div>
+      <p className="sr-only" aria-live="polite">
+        {filtered ? `${shown} selos mostrados` : ''}
+      </p>
+
+      {/* ---------- chapters ---------- */}
+      {shown === 0 ? (
+        <div className="alb-empty">
+          <p>
+            {status === 'faltando' && !query && rarity === 'todas'
+              ? 'Álbum completo: todos os selos estão colados.'
+              : status === 'obtidos' && !query && rarity === 'todas'
+                ? 'Nenhum selo colado ainda. Jogue com o detector ligado ou cole à mão pelo painel.'
+                : 'Nenhum selo combina com esses filtros.'}
+          </p>
+          {filtered && (
+            <button
+              type="button"
+              className="alb-btn"
+              onClick={() => {
+                setStatus('todos');
+                setRarity('todas');
+                setQuery('');
+              }}
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
+      ) : (
+        chapters
+          .filter((ch) => ch.items.length > 0)
+          .map((ch) => {
+            const chPct = ch.total ? Math.round((ch.got / ch.total) * 100) : 0;
+            return (
+              <section key={ch.id} className="alb-chapter" aria-labelledby={`ch-${ch.id}`}>
+                <header className="alb-chapter-head">
+                  <h2 id={`ch-${ch.id}`}>{ch.label}</h2>
+                  <span className="alb-chapter-count">
+                    {ch.got}/{ch.total}
+                    {ch.got === ch.total && (
+                      <span className="alb-done">
+                        <Icon name="check" size={14} /> completo
+                      </span>
+                    )}
+                  </span>
+                  <span className="alb-chapter-bar" aria-hidden="true">
+                    <span style={{ width: `${chPct}%` }} />
+                  </span>
+                </header>
+                <ul className="alb-grid">
+                  {ch.items.map((s) => {
+                    const secret = isSecret(s);
+                    const just = version.last?.gameId === game.id && version.last.seloId === s.id;
+                    const state = s.unlock ? 'got' : secret ? 'secret' : 'missing';
+                    return (
+                      <li key={s.id}>
+                        <button
+                          type="button"
+                          className={`slot is-${state} rar-${s.rarity}${just ? ' just' : ''}`}
+                          style={{ animationDelay: `${Math.min(index++, 24) * 35}ms` }}
+                          onClick={() => setOpenId(s.id)}
+                          aria-label={`${secret ? 'Selo oculto' : s.name}, ${RARITY_LABEL[s.rarity]}, ${
+                            s.unlock ? 'colado' : 'faltando'
+                          }`}
+                        >
+                          {s.unlock && (
+                            <span className="slot-check" aria-hidden="true">
+                              <Icon name="check" size={14} />
+                            </span>
+                          )}
+                          <span className="slot-art">
+                            <Selo
+                              tier={s.rarity}
+                              glyph={s.glyph}
+                              theme={game.theme}
+                              state={s.unlock ? 'obtido' : secret ? 'oculto' : 'bloqueado'}
+                              art={secret ? null : s.art}
+                              size={84}
+                            />
+                          </span>
+                          <span className="slot-name">{secret ? 'Selo oculto' : s.name}</span>
+                          <span className="slot-desc">{secret ? 'Descubra jogando.' : s.description}</span>
+                          <span className="slot-foot">
+                            <span className="slot-tag">
+                              <span className="alb-gem" aria-hidden="true" />
+                              {RARITY_LABEL[s.rarity]} · {POINTS[s.rarity]}
+                            </span>
+                            {s.detection !== 'manual' && (
+                              <span className="slot-auto" title="O detector cola este selo sozinho">
+                                <Icon name="detector" size={14} />
+                                <span className="sr-only">automático</span>
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })
+      )}
 
       {open && <SeloDialog selo={open} game={game} onClose={() => setOpenId(null)} onChanged={load} />}
     </div>
@@ -278,73 +481,102 @@ function SeloDialog({
   return (
     <dialog
       ref={ref}
-      className="detail"
+      className={`alb-dialog rar-${selo.rarity}`}
       style={themeVars(game.theme)}
       aria-labelledby="selo-title"
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
     >
-      <div className="top">
+      <button type="button" className="alb-dialog-x" onClick={onClose} aria-label="Fechar">
+        <Icon name="fechar" size={18} />
+      </button>
+      <div className="alb-dialog-hero">
         <Selo
           tier={selo.rarity}
           glyph={selo.glyph}
           theme={game.theme}
           state={selo.unlock ? 'obtido' : secret ? 'oculto' : 'bloqueado'}
           art={secret ? null : selo.art}
-          size={120}
+          size={148}
         />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h2 id="selo-title">{secret ? 'Selo oculto' : selo.name}</h2>
-          <p style={{ color: 'var(--sub)' }}>
-            {secret ? 'Este selo é surpresa até você pegar.' : selo.description}
-          </p>
-        </div>
+        <span className="slot-tag">
+          <span className="alb-gem" aria-hidden="true" />
+          {RARITY_LABEL[selo.rarity]} · {POINTS[selo.rarity]} pts
+        </span>
+        <h2 id="selo-title">{secret ? 'Selo oculto' : selo.name}</h2>
+        <p>{secret ? 'Este selo é surpresa até você pegar.' : selo.description}</p>
       </div>
-      <div className="body">
-        <dl className="facts">
-          <dt>Raridade</dt>
-          <dd>
-            {RARITY_LABEL[selo.rarity]} · {POINTS[selo.rarity]} pts
-          </dd>
-          <dt>Categoria</dt>
-          <dd>{CATEGORY_LABEL[selo.category]}</dd>
-          <dt>Estado</dt>
-          <dd>{selo.unlock ? `Colado em ${fmtDate(selo.unlock.unlockedAt)}` : 'Faltando'}</dd>
-          {selo.unlock && (
-            <>
-              <dt>Origem</dt>
-              <dd>{SOURCE_LABEL[selo.unlock.source]}</dd>
-            </>
-          )}
+
+      <div className="alb-dialog-body">
+        <dl className="alb-facts">
+          <div>
+            <dt>Capítulo</dt>
+            <dd>{CATEGORY_LABEL[selo.category]}</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd>{selo.unlock ? `Colado em ${fmtDate(selo.unlock.unlockedAt)}` : 'Faltando'}</dd>
+          </div>
+          <div>
+            <dt>Como pega</dt>
+            <dd>
+              {selo.unlock
+                ? SOURCE_LABEL[selo.unlock.source]
+                : selo.detection === 'manual'
+                  ? 'Só pelo painel'
+                  : 'O detector cola sozinho'}
+            </dd>
+          </div>
         </dl>
+
         {selo.unlock?.proofPath ? (
-          <figure style={{ margin: 0 }}>
+          <figure className="alb-proof">
             <img src={`/${selo.unlock.proofPath}`} alt={`Frame da gameplay que desbloqueou ${selo.name}`} />
+            <figcaption>Print de prova tirado pelo detector</figcaption>
           </figure>
         ) : selo.unlock ? (
-          <p className="muted" style={{ color: 'var(--sub)', fontSize: 13 }}>
-            Sem print de prova: colado à mão.
-          </p>
+          <p className="alb-note">Sem print de prova: colado à mão.</p>
         ) : null}
+
         {!secret && (
-          <div className="dialog-art">
-            <span>Arte deste selo:</span>
+          <div className="alb-dialog-art">
+            <span>Arte deste selo</span>
             <ArtControls gameId={game.id} name={selo.id} hasArt={!!selo.art} onChanged={onChanged} />
           </div>
         )}
-        {error && <p style={{ color: '#E5484D', fontWeight: 600 }}>{error}</p>}
-        <div className="actions">
+
+        {error && (
+          <p className="alb-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="alb-dialog-actions">
           {secret && (
-            <button type="button" className="pill" onClick={() => setReveal(true)}>
+            <button type="button" className="alb-btn" onClick={() => setReveal(true)}>
               Revelar
             </button>
           )}
-          {!selo.unlock && (
+          {selo.unlock?.revertible && (
             <button
               type="button"
-              className="pill primary"
+              className="alb-btn"
               disabled={busy}
+              onClick={() =>
+                act(() => api(`/unlocks/${selo.unlock!.id}/revert`, { method: 'POST', body: {} }))
+              }
+            >
+              <Icon name="desfazer" size={16} />
+              Desfazer
+            </button>
+          )}
+          {!selo.unlock ? (
+            <button
+              type="button"
+              className="alb-btn primary"
+              disabled={busy}
+              autoFocus
               onClick={() =>
                 act(() =>
                   api('/unlocks', {
@@ -354,24 +586,14 @@ function SeloDialog({
                 )
               }
             >
-              Colar selo
+              <Icon name="check" size={16} />
+              {busy ? 'Colando…' : 'Colar selo'}
+            </button>
+          ) : (
+            <button type="button" className="alb-btn primary" onClick={onClose} autoFocus>
+              Fechar
             </button>
           )}
-          {selo.unlock?.revertible && (
-            <button
-              type="button"
-              className="pill"
-              disabled={busy}
-              onClick={() =>
-                act(() => api(`/unlocks/${selo.unlock!.id}/revert`, { method: 'POST', body: {} }))
-              }
-            >
-              Desfazer
-            </button>
-          )}
-          <button type="button" className="pill" onClick={onClose} autoFocus>
-            Fechar
-          </button>
         </div>
       </div>
     </dialog>
@@ -398,10 +620,21 @@ function ArtControls({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const upload = async (file: File) => {
+  const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
     try {
+      await fn();
+      await onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const upload = (file: File) =>
+    run(async () => {
       const image = await new Promise<string>((resolve, reject) => {
         const r = new FileReader();
         r.onload = () => resolve(String(r.result));
@@ -409,35 +642,21 @@ function ArtControls({
         r.readAsDataURL(file);
       });
       await api(`/games/${gameId}/art/${name}`, { method: 'PUT', body: { image } });
-      await onChanged();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const remove = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await api(`/games/${gameId}/art/${name}`, { method: 'DELETE' });
-      await onChanged();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
 
   return (
-    <div className="crown-art">
-      <button type="button" className="link-btn" disabled={busy} onClick={() => input.current?.click()}>
+    <div className="alb-art">
+      <button type="button" className="alb-link" disabled={busy} onClick={() => input.current?.click()}>
         <Icon name="upload" size={14} />
         {hasArt ? 'Trocar arte' : 'Usar arte própria'}
       </button>
       {hasArt && (
-        <button type="button" className="link-btn" disabled={busy} onClick={remove}>
+        <button
+          type="button"
+          className="alb-link"
+          disabled={busy}
+          onClick={() => run(() => api(`/games/${gameId}/art/${name}`, { method: 'DELETE' }))}
+        >
           <Icon name="desfazer" size={14} />
           {name === 'coroa' ? 'Voltar ao emblema' : 'Voltar ao desenho'}
         </button>
@@ -454,7 +673,7 @@ function ArtControls({
         }}
       />
       {error && (
-        <span role="alert" className="crown-art-error">
+        <span role="alert" className="alb-error small">
           {error}
         </span>
       )}

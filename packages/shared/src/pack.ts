@@ -165,6 +165,29 @@ export const seloSchema = z
   })
   .strict();
 
+/** One mark of the game's own menu, taught in the calibrator (docs/DETECCAO.md, "Identificar o jogo"). */
+export const menuMarkSchema = z
+  .object({
+    ref: z.string().optional(),
+    region,
+    fingerprint: fingerprintSchema.optional(),
+    at: z.string().optional(),
+    from: z.string().max(80).optional(),
+  })
+  .strict()
+  .refine((m) => m.ref !== undefined || m.fingerprint !== undefined, {
+    message: 'marca do menu precisa de ref ou fingerprint',
+  });
+
+/** How the detector recognises that this game is running and switches the active game by itself. */
+export const identifySchema = z
+  .object({
+    /** Names written on the Switch HOME menu or the title screen. Without it, the pack title is used. */
+    texts: z.array(z.string().min(4).max(80)).min(1).max(6).optional(),
+    marks: z.array(menuMarkSchema).max(4).optional(),
+  })
+  .strict();
+
 export const packSchema = z
   .object({
     $schema: z.string().optional(),
@@ -183,6 +206,7 @@ export const packSchema = z
       })
       .strict(),
     notes: z.string().optional(),
+    identify: identifySchema.optional(),
     selos: z.array(seloSchema).min(1),
   })
   .strict()

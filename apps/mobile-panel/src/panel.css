@@ -1,13 +1,28 @@
+/* Same tokens as the hub (apps/desktop/src/hub.css); the album area keeps the game theme. */
+:root {
+  --c-bg: #0d0c1d;
+  --c-surface: #17152f;
+  --c-surface-2: #1f1c3c;
+  --c-line: #2b2752;
+  --c-line-strong: #3f3a74;
+  --c-text: #eceaf8;
+  --c-text-2: #c7c3e0;
+  --c-link: #c4b0ff;
+  --c-ring: #c4b5fd;
+  --c-ok: #34d399;
+  --f-display: 'Russo One', 'Chakra Petch', system-ui, sans-serif;
+  --f-ui: 'Chakra Petch', system-ui, sans-serif;
+}
 * {
   box-sizing: border-box;
 }
 html,
 body {
   margin: 0;
-  background: #0e1116;
+  background: var(--c-bg);
 }
 body {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--f-ui);
   -webkit-tap-highlight-color: transparent;
 }
 button,
@@ -16,7 +31,7 @@ select {
   font: inherit;
 }
 :focus-visible {
-  outline: 3px solid #8db4ff;
+  outline: 3px solid var(--c-ring);
   outline-offset: 2px;
 }
 
@@ -142,7 +157,7 @@ h1 {
   font-size: 18px;
 }
 .list h2 span {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--f-ui);
   font-size: 13px;
   color: var(--sub);
 }
@@ -226,8 +241,9 @@ h1 {
   max-width: calc(100% - 32px);
   padding: 12px 18px;
   border-radius: 14px;
-  background: #11151b;
-  color: #f2f4f7;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-line-strong);
+  color: var(--c-text);
   font-size: 14px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   display: flex;
@@ -237,9 +253,9 @@ h1 {
 .snack button {
   border: none;
   background: transparent;
-  color: #8db4ff;
+  color: var(--c-link);
   font-weight: 700;
-  min-height: 36px;
+  min-height: 44px;
   cursor: pointer;
 }
 .error {
@@ -255,22 +271,25 @@ h1 {
   gap: 12px;
   padding: 14px;
   border-radius: 18px;
-  background: #11151b;
-  color: #f2f4f7;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
 }
 .candidates h2 {
   margin: 0;
-  font-size: 16px;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 17px;
 }
 .candidates .status {
-  color: #c9d1da;
+  color: var(--c-text-2);
 }
 .candidate {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid #232b38;
+  border-top: 1px solid var(--c-line);
 }
 .candidate:first-of-type {
   border-top: none;
@@ -288,12 +307,12 @@ h1 {
 }
 .candidate .btn {
   flex: 1;
-  color: #f2f4f7;
-  border-color: #3a4658;
+  color: var(--c-text);
+  border-color: var(--c-line-strong);
 }
 .candidate .btn.primary {
-  background: #33d18a;
-  border-color: #33d18a;
+  background: var(--c-ok);
+  border-color: var(--c-ok);
   color: #04160d;
 }
 

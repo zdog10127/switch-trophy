@@ -57,6 +57,12 @@ class ServerClient:
     def session(self) -> str | None:
         return self._call("GET", "/session").get("gameId")
 
+    def detected(self, game_id: str, how: str, confidence: float, detail: str = "") -> dict[str, Any]:
+        """Tells the server which game is on screen; it switches the active game if allowed."""
+        return self._call(
+            "POST", "/session/detected", {"gameId": game_id, "how": how, "confidence": confidence, "detail": detail[:120]}
+        ) or {}
+
     def unlocked(self, game_id: str) -> set[str]:
         game = self._call("GET", f"/games/{game_id}")
         return {s["id"] for s in game["selos"] if s.get("unlock")}

@@ -11,6 +11,7 @@ from typing import Callable
 
 from .client import ServerClient, ServerError
 from .engine import Engine
+from .identify import GameIdentifier, Identified
 from .obs import ANALYSIS_SIZE, ObsApi, ObsError, SourceGuard
 from .packs import find_pack
 from .calibrate import CalibrationError, save_text_rule
@@ -74,6 +75,10 @@ class Runner:
         self._learner: threading.Thread | None = None
         self._learn_reader: OcrReader | None = None
         self._learn_reader_tried = False
+        # identify the game from its menu (docs/DETECCAO.md, "Identificar o jogo")
+        self.identifier: GameIdentifier | None = None
+        if self.config.get("autoGame", True):
+            self.identifier = GameIdentifier(packs_dir, ocr_factory, clock=clock, inline=learn_inline)
 
     # ---- status ----
     def _report(self, st: Status, force: bool = False) -> None:
@@ -164,6 +169,23 @@ class Runner:
         if self.game_id and now >= self._next["unlocked"]:
             self._next["unlocked"] = now + UNLOCKED_EVERY_S
             self.unlocked = self.server.unlocked(self.game_id)
+
+    def _identify(self, frame) -> None:
+        if self.identifier is None:
+            return
+        hit: Identified | None = self.identifier.observe(frame)
+        if hit is None or hit.game_id == self.game_id:
+            return
+        try:
+            r = self.server.detected(hit.game_id, hit.how, hit.score, hit.detail)
+        except ServerError as e:
+            log.warning("não deu para avisar que o jogo é %s: %s", hit.title, e)
+            return
+        if r.get("switched"):
+            log.info("jogo identificado: %s (%s, %.2f, %s)", hit.title, hit.how, hit.score, hit.detail)
+            self._next["session"] = 0.0  # pick the new pack up on the next tick
+        else:
+            log.info("vi o menu de %s, mas o jogo não foi trocado: %s", hit.title, r.get("reason", ""))
 
     # ---- learning by marking ----
     def _poll_learn(self) -> None:
@@ -258,12 +280,17 @@ class Runner:
                 # Wrong source: no frames are read and nothing unlocks. Manual keeps working.
                 self._report(self._guard_status)
                 return
-            if not self.game_id:
+            if not self.game_id and self.identifier is None:
                 self._report(Status("no_game", "Escolha o jogo ativo no hub ou no painel", self._guard_status.kind, self._guard_status.device))
                 return
             frame = self.obs.screenshot(self.guard.source, *ANALYSIS_SIZE)  # type: ignore[union-attr]
         except ObsError as e:
             self._drop_obs(str(e))
+            return
+        self._identify(frame)
+        if not self.game_id:
+            msg = "Abra o jogo ou o menu do Switch: eu reconheço o jogo sozinho (ou escolha no hub)"
+            self._report(Status("no_game", msg, self._guard_status.kind, self._guard_status.device))
             return
         if self.learn_enabled:
             self.buffer.add(frame)

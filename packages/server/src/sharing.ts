@@ -58,8 +58,12 @@ export function createSharing({
     if (!dir) throw new HttpError(404, `jogo não encontrado: ${gameId}`);
     return join(packsDir, dir, 'pack.json');
   };
+  type RawMark = { ref?: string; region: number[]; fingerprint?: unknown; at?: string; from?: string };
   const read = (gameId: string) =>
-    JSON.parse(readFileSync(packFile(gameId), 'utf8')) as { selos: { id: string; rule: RawRule }[] };
+    JSON.parse(readFileSync(packFile(gameId), 'utf8')) as {
+      selos: { id: string; rule: RawRule }[];
+      identify?: { texts?: string[]; marks?: RawMark[] };
+    };
 
   return {
     async exportRules(gameId: string, owner?: string): Promise<SharedRules & { skipped: number }> {
@@ -80,6 +84,14 @@ export function createSharing({
         if (r) rules.push({ seloId: s.id, rule: r });
         else skipped++;
       }
+      const marks = (data.identify?.marks ?? [])
+        .filter((m) => m.fingerprint)
+        .map((m) => ({ region: m.region, fingerprint: m.fingerprint }));
+      const texts = data.identify?.texts;
+      const identify =
+        marks.length || texts?.length
+          ? { ...(texts?.length ? { texts } : {}), ...(marks.length ? { marks } : {}) }
+          : undefined;
       const file = sharedRulesSchema.parse({
         schema: RULES_SCHEMA_ID,
         version: 1,
@@ -87,6 +99,7 @@ export function createSharing({
         owner,
         exportedAt: now().toISOString(),
         rules,
+        ...(identify ? { identify } : {}),
       });
       return { ...file, skipped };
     },
@@ -118,13 +131,25 @@ export function createSharing({
           imported.push(seloId);
         }
       }
-      if (imported.length > 0) {
+      // The menu marks of someone else only fill in when this PC has none of its own.
+      let menuMarks = 0;
+      const theirs = file.identify;
+      if (theirs?.marks?.length && !data.identify?.marks?.length) {
+        data.identify = {
+          ...data.identify,
+          marks: theirs.marks.map((m) => ({ ...m, at: now().toISOString(), from })),
+        };
+        menuMarks = theirs.marks.length;
+      }
+      const textsAdded = !!theirs?.texts?.length && !data.identify?.texts?.length;
+      if (textsAdded) data.identify = { ...data.identify, texts: theirs!.texts };
+      if (imported.length > 0 || menuMarks > 0 || textsAdded) {
         packSchema.parse(data);
         writeFileSync(path, JSON.stringify(data, null, 2) + '\n', 'utf8');
         const fresh = loadPacks(packsDir).packs.get(gameId);
         if (fresh) packs.set(gameId, fresh);
       }
-      return { imported, skipped };
+      return { imported, skipped, menuMarks };
     },
   };
 }

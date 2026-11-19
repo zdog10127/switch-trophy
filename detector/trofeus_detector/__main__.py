@@ -212,6 +212,15 @@ def cmd_save_text_rule(args: argparse.Namespace) -> int:
     return _emit({"ok": True, "rule": rule})
 
 
+def cmd_save_menu_mark(args: argparse.Namespace) -> int:
+    from .calibrate import CalibrationError, parse_box, save_menu_mark
+
+    try:
+        return _emit({"ok": True, **save_menu_mark(Path(args.packs), args.game, Path(args.frame), parse_box(args.box))})
+    except CalibrationError as e:
+        return _emit({"error": str(e)})
+
+
 def cmd_fingerprint_pack(args: argparse.Namespace) -> int:
     from .calibrate import CalibrationError, fingerprint_pack
 
@@ -325,6 +334,13 @@ def main(argv: list[str] | None = None) -> int:
     fp.add_argument("--packs", required=True)
     fp.add_argument("--game", required=True)
     fp.set_defaults(fn=cmd_fingerprint_pack)
+
+    mm = sub.add_parser("save-menu-mark", help="ensina como é o menu do jogo, para reconhecê-lo sozinho (calibrador)")
+    mm.add_argument("--packs", required=True)
+    mm.add_argument("--game", required=True)
+    mm.add_argument("--frame", required=True)
+    mm.add_argument("--box", required=True, help="x,y,w,h do recorte do menu na resolução do pack")
+    mm.set_defaults(fn=cmd_save_menu_mark)
 
     sp = sub.add_parser("store-password", help="guarda a senha do obs-websocket (stdin) no cofre do sistema")
     sp.set_defaults(fn=cmd_store_password)

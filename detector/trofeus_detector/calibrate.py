@@ -280,3 +280,62 @@ def fingerprint_pack(packs_dir: Path, game_id: str) -> dict[str, Any]:
             jsonschema.validate(data, schema)
         pack_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
     return {"added": added}
+
+
+MENU_MARGIN = 60  # pack px searched around a menu mark (cards crop and shift a little)
+MAX_MARKS = 4
+
+
+def save_menu_mark(packs_dir: Path, game_id: str, frame_path: Path, box: Box) -> dict[str, Any]:
+    """Teaches what the game's own menu looks like: refs/_menu-N.png (git-ignored) + its fingerprint.
+
+    Keeps the newest MAX_MARKS marks. The detector uses them to switch the active game by itself.
+    """
+    import datetime
+
+    pack_file = find_pack_file(packs_dir, game_id)
+    data = json.loads(pack_file.read_text("utf-8"))
+    res = (int(data["resolution"][0]), int(data["resolution"][1]))
+    box = clamp_box(box, res)
+    if box[2] < 24 or box[3] < 24:
+        raise CalibrationError("recorte pequeno demais: marque uma parte maior do menu")
+    frame = load_frame(frame_path, res)
+    img = crop(frame, box)
+    try:
+        fingerprint = make_fingerprint(img, box)
+    except ValueError as e:
+        raise CalibrationError("esse recorte é liso demais: escolha uma parte com desenho ou texto") from e
+    identify = data.setdefault("identify", {})
+    marks = identify.setdefault("marks", [])
+    # the next free file name, so older marks keep theirs
+    used = {m.get("ref") for m in marks}
+    n = next(i for i in range(1, 100) if f"refs/_menu-{i}.png" not in used)
+    ref_rel = f"refs/_menu-{n}.png"
+    (pack_file.parent / "refs").mkdir(exist_ok=True)
+    if not cv2.imwrite(str(pack_file.parent / ref_rel), img):
+        raise CalibrationError("não deu para gravar a referência")
+    x, y, w, h = box
+    region = clamp_box((x - MENU_MARGIN, y - MENU_MARGIN, w + 2 * MENU_MARGIN, h + 2 * MENU_MARGIN), res)
+    mark = {
+        "ref": ref_rel,
+        "region": list(region),
+        "fingerprint": fingerprint,
+        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+    }
+    marks.append(mark)
+    dropped = marks[:-MAX_MARKS]
+    identify["marks"] = marks[-MAX_MARKS:]
+    schema = _schema(packs_dir)
+    if schema is not None:
+        import jsonschema
+
+        try:
+            jsonschema.validate(data, schema)
+        except jsonschema.ValidationError as e:
+            raise CalibrationError(f"marca inválida: {e.message}") from e
+    pack_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    for m in dropped:
+        if m.get("ref"):
+            (pack_file.parent / m["ref"]).unlink(missing_ok=True)
+    load_pack(pack_file, schema)
+    return {"mark": mark, "marks": len(identify["marks"])}

@@ -98,11 +98,22 @@ def test_obs_down_reports_and_reconnects(pack_dir):
 
 
 def test_no_active_game(pack_dir):
+    """With game identification off, no game means no frames are read at all."""
     packs = pack_dir([selo("evento", TEMPLATE_RULE)])
     server, obs, t = FakeServer(game_id=None), FakeObs(), [0.0]
+    server.cfg["autoGame"] = False
     obs.frames = [make_frame(True)]
     run(make_runner(packs, server, obs, t), t, 3)
     assert server.reports[-1][0] == "no_game" and obs.screenshots == 0
+
+
+def test_no_active_game_still_looks_for_the_menu(pack_dir):
+    packs = pack_dir([selo("evento", TEMPLATE_RULE)])
+    server, obs, t = FakeServer(game_id=None), FakeObs(), [0.0]
+    obs.frames = [make_frame(False)]
+    run(make_runner(packs, server, obs, t), t, 3)
+    assert server.reports[-1][0] == "no_game" and obs.screenshots == 3
+    assert server.unlocks == [] and server.candidates == []
 
 
 def test_already_unlocked_selo_is_skipped(pack_dir):

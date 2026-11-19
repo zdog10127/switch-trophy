@@ -108,6 +108,11 @@ export type ServerEvent =
     }
   | { type: 'progress.updated'; data: { gameId: string; progress: Progress } }
   | { type: 'game.changed'; data: { gameId: string | null } }
+  | {
+      /** The detector recognised the game's menu and switched the active game. */
+      type: 'game.detected';
+      data: { gameId: string; title: string; how: 'texto' | 'imagem'; confidence: number };
+    }
   | { type: 'candidate.created'; data: CandidateView }
   | { type: 'candidate.resolved'; data: { id: number; status: CandidateStatus } }
   | { type: 'detector.status'; data: DetectorStatus }
@@ -182,6 +187,17 @@ export interface DetectorConfig {
   autostart: boolean;
   /** Learn a text rule when a selo is marked by hand (docs/DETECCAO.md). */
   learn: boolean;
+  /** Switch the active game by itself when the game's menu shows up (docs/DETECCAO.md). */
+  autoGame: boolean;
   /** The password itself lives in the OS keychain, never in the database. */
   hasPassword: boolean;
+}
+
+/** How a game is recognised on screen (GET /api/games/:id/identify). */
+export interface GameIdentify {
+  gameId: string;
+  /** Names looked for on the HOME menu / title screen (the pack title when none were set). */
+  texts: string[];
+  customTexts: boolean;
+  marks: { index: number; at: string | null; from: string | null; local: boolean }[];
 }

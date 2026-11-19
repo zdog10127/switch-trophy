@@ -93,6 +93,105 @@
     "notes": {
       "type": "string"
     },
+    "identify": {
+      "type": "object",
+      "description": "como reconhecer que este jogo está rodando (menu do Switch ou tela-título); o detector troca o jogo ativo sozinho",
+      "properties": {
+        "texts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 80
+          },
+          "description": "nomes que aparecem escritos no menu do Switch ou na tela-título (sem o título, usa o title do pack)"
+        },
+        "marks": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "marcas do menu do jogo ensinadas no calibrador (a imagem fica só no PC; a impressão digital pode ser compartilhada)",
+          "items": {
+            "type": "object",
+            "required": [
+              "region"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "description": "recorte gerado pelo calibrador, fora do git"
+              },
+              "region": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "[x, y, largura, altura] em pixels na resolução do pack"
+              },
+              "fingerprint": {
+                "type": "object",
+                "description": "impressão digital do recorte (hash perceptual + cores médias 3x3): reconhece o elemento sem guardar a imagem, por isso pode ser compartilhada",
+                "required": [
+                  "box",
+                  "hash"
+                ],
+                "properties": {
+                  "box": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "description": "[x, y, largura, altura] onde o recorte fica, na resolução do pack"
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "colors": {
+                    "type": "array",
+                    "minItems": 9,
+                    "maxItems": 9,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-f]{6}$"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "at": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "ref"
+                ]
+              },
+              {
+                "required": [
+                  "fingerprint"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "selos": {
       "type": "array",
       "minItems": 1,

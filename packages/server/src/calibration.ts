@@ -166,6 +166,25 @@ export function createCalibration({
       return r;
     },
 
+    /** Teaches what the game's own menu looks like, so the detector switches to it by itself. */
+    async saveMenuMark(input: { gameId: string; frame: string; box: Box }) {
+      pack(input.gameId);
+      const r = await runCli(detectorDir, [
+        'save-menu-mark',
+        '--packs',
+        packsDir,
+        '--game',
+        input.gameId,
+        '--frame',
+        framePath(input.frame),
+        '--box',
+        box(input.box),
+      ]);
+      const fresh = loadPacks(packsDir).packs.get(input.gameId);
+      if (fresh) packs.set(input.gameId, fresh);
+      return r;
+    },
+
     /** Adds fingerprints to old image rules so they can be shared. */
     async fingerprintPack(gameId: string) {
       pack(gameId);

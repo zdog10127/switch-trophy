@@ -44,14 +44,15 @@ export function Pairing() {
 
   return (
     <div className="scroll page">
-      <div>
+      <header className="page-head">
+        <p className="eyebrow">Painel da live</p>
         <h1>Celular</h1>
         <p className="lead">Use o painel no celular para colar e desfazer selos durante a live.</p>
-      </div>
+      </header>
       {error && <p className="lead">Não deu para carregar: {error}</p>}
 
       {info && !info.lan && (
-        <section className="card" style={{ maxWidth: 640 }}>
+        <section className="card narrow">
           <h2>Rede local desligada</h2>
           <p style={{ margin: 0, lineHeight: 1.5 }}>
             Por segurança, o servidor só aceita conexões deste PC. Para usar o celular, feche o servidor e
@@ -68,8 +69,8 @@ export function Pairing() {
       )}
 
       {info?.lan && (
-        <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-          <section className="card" style={{ alignItems: 'center', textAlign: 'center' }}>
+        <div className="cards wide">
+          <section className="card center">
             <h2>Aponte a câmera do celular</h2>
             {qr ? (
               <div

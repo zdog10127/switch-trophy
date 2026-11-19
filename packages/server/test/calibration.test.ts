@@ -385,6 +385,7 @@ describe('sharing rules', () => {
         { seloId: ids[1], reason: 'já tem uma regra sua' },
         { seloId: 'nao-existe', reason: 'selo não existe neste pack' },
       ],
+      menuMarks: 0,
     });
     const selos = JSON.parse(readFileSync(packFile(), 'utf8')).selos;
     expect(selos[0].rule).toMatchObject({
@@ -421,4 +422,109 @@ describe('sharing rules', () => {
       ).statusCode,
     ).toBe(403);
   });
+});
+
+describe('identifying the game', () => {
+  const packFile = () => join(work, 'packs/zelda-ocarina-of-time/pack.json');
+  const fingerprint = {
+    box: [700, 300, 520, 200],
+    hash: 'fedcba9876543210fedcba9876543210',
+    colors: Array(9).fill('#224466'),
+  };
+  const detected = (gameId: string, how = 'texto') =>
+    post('/api/session/detected', { gameId, how, confidence: 0.93, detail: 'leu "Ocarina of Time"' });
+
+  it('switches the active game when the detector recognises the menu', async () => {
+    await make();
+    const r = await detected('oot');
+    expect(r.json()).toEqual({ switched: true });
+    expect((await app!.inject('/api/session')).json()).toEqual({ gameId: 'oot' });
+    expect((await detected('oot')).json()).toMatchObject({ switched: false, reason: 'já é o jogo ativo' });
+    expect((await detected('botw', 'imagem')).json()).toEqual({ switched: true });
+    expect((await app!.inject('/api/session')).json()).toEqual({ gameId: 'botw' });
+    expect((await detected('nao-existe')).statusCode).toBe(404);
+  });
+
+  it('can be switched off in the detector settings', async () => {
+    await make();
+    await app!.inject({ method: 'PUT', url: '/api/detector/config', payload: { autoGame: false } });
+    expect((await app!.inject('/api/detector/config')).json().autoGame).toBe(false);
+    expect((await detected('oot')).json()).toMatchObject({ switched: false });
+    expect((await app!.inject('/api/session')).json()).toEqual({ gameId: null });
+  });
+
+  it('edits the names and removes menu marks', async () => {
+    await make();
+    const v = (await app!.inject('/api/games/oot/identify')).json();
+    expect(v).toMatchObject({ gameId: 'oot', customTexts: true, marks: [] });
+    expect(v.texts).toContain('Ocarina of Time');
+    const put = await app!.inject({
+      method: 'PUT',
+      url: '/api/games/oot/identify/texts',
+      payload: { texts: ['  Ocarina of Time ', 'oi', 'Ocarina of Time', 'Zelda OoT'] },
+    });
+    expect(put.json().texts).toEqual(['Ocarina of Time', 'Zelda OoT']);
+    const cleared = await app!.inject({
+      method: 'PUT',
+      url: '/api/games/oot/identify/texts',
+      payload: { texts: [] },
+    });
+    expect(cleared.json()).toMatchObject({
+      texts: ['The Legend of Zelda: Ocarina of Time'],
+      customTexts: false,
+    });
+
+    const data = JSON.parse(readFileSync(packFile(), 'utf8'));
+    data.identify = { marks: [{ region: [640, 240, 640, 320], fingerprint, from: 'github:alguem' }] };
+    writeFileSync(packFile(), JSON.stringify(data, null, 2));
+    expect((await app!.inject('/api/games/oot/identify')).json().marks).toEqual([
+      { index: 0, at: null, from: 'github:alguem', local: false },
+    ]);
+    const del = await app!.inject({ method: 'DELETE', url: '/api/games/oot/identify/marks/0' });
+    expect(del.json().marks).toEqual([]);
+    expect(JSON.parse(readFileSync(packFile(), 'utf8')).identify).toBeUndefined();
+    expect((await app!.inject({ method: 'DELETE', url: '/api/games/oot/identify/marks/0' })).statusCode).toBe(
+      404,
+    );
+  });
+
+  it('shares menu marks without the crop and imports them only when there are none', async () => {
+    await make();
+    const data = JSON.parse(readFileSync(packFile(), 'utf8'));
+    data.identify.marks = [{ ref: 'refs/_menu-1.png', region: [640, 240, 640, 320], fingerprint }];
+    writeFileSync(packFile(), JSON.stringify(data, null, 2));
+    const exported = (await app!.inject('/api/games/oot/rules/export')).json();
+    delete exported.skipped;
+    const file = exported;
+    expect(file.identify.marks).toEqual([{ region: [640, 240, 640, 320], fingerprint }]);
+    expect(JSON.stringify(file)).not.toContain('refs/');
+
+    // already has its own mark: theirs is not added
+    const again = await post('/api/games/oot/rules/import', { ...file, owner: 'alguem' });
+    expect(again.json().menuMarks).toBe(0);
+    data.identify = { texts: ['Ocarina of Time'] };
+    writeFileSync(packFile(), JSON.stringify(data, null, 2));
+    const r = await post('/api/games/oot/rules/import', { ...file, owner: 'alguem' });
+    expect(r.json().menuMarks).toBe(1);
+    const marks = JSON.parse(readFileSync(packFile(), 'utf8')).identify.marks;
+    expect(marks[0]).toMatchObject({ fingerprint, from: 'github:alguem' });
+    expect((await app!.inject('/api/games/oot/identify')).json().marks[0].local).toBe(false);
+  });
+
+  it.skipIf(!hasPython)(
+    'teaches the menu from a captured frame',
+    async () => {
+      await make();
+      const up = (await post('/api/calibrate/upload', { image: testPng() })).json();
+      const r = await post('/api/calibrate/save-menu', {
+        gameId: 'oot',
+        frame: up.frame,
+        box: [190, 790, 200, 110],
+      });
+      expect(r.statusCode).toBe(200);
+      expect(r.json().marks).toEqual([expect.objectContaining({ index: 0, local: true })]);
+      expect(existsSync(join(work, 'packs/zelda-ocarina-of-time/refs/_menu-1.png'))).toBe(true);
+    },
+    30_000,
+  );
 });

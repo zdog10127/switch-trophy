@@ -182,15 +182,16 @@ export function Conta({
 
   return (
     <div className="scroll page">
-      <div>
+      <header className="page-head">
+        <p className="eyebrow">Publicar</p>
         <h1>Conta</h1>
         <p className="lead">
           Entre com o GitHub para publicar seus troféus. Eles ficam num Gist da sua conta, em JSON, e o site
           mostra o perfil com álbuns e gráficos. Os prints de prova não saem deste PC.
         </p>
-      </div>
+      </header>
 
-      <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+      <div className="cards wide">
         <section className="card">
           <h2>GitHub</h2>
           {!session ? (
@@ -262,7 +263,7 @@ export function Conta({
                 <dd>{fmt(gist.updated)}</dd>
                 <dt>Arquivo</dt>
                 <dd>
-                  <a href={gist.url} target="_blank" rel="noreferrer" style={{ color: '#8db4ff' }}>
+                  <a href={gist.url} target="_blank" rel="noreferrer">
                     ver o JSON no GitHub
                   </a>
                 </dd>
@@ -339,7 +340,7 @@ export function Conta({
         </section>
       </div>
 
-      <section className="card" style={{ maxWidth: 760 }}>
+      <section className="card narrow">
         <h2>Arquivo do perfil</h2>
         <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
           O mesmo JSON que vai para o Gist. Dá para abrir no site sem GitHub (botão “abra um arquivo” na
@@ -353,7 +354,7 @@ export function Conta({
         </div>
       </section>
 
-      <form className="card" onSubmit={saveConfig} style={{ maxWidth: 760 }}>
+      <form className="card narrow" onSubmit={saveConfig}>
         <h2>Endereços</h2>
         <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
           O site (pasta <code>apps/site</code>) e o login (pasta <code>apps/site/api</code>) ficam juntos na

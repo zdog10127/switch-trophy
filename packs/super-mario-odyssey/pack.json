@@ -16,6 +16,11 @@
     "description": "Complete o álbum com todos os outros selos"
   },
   "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "identify": {
+    "texts": [
+      "Super Mario Odyssey"
+    ]
+  },
   "selos": [
     {
       "id": "partida",

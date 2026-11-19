@@ -44,10 +44,11 @@ export function Profile({
 
   return (
     <div className="scroll page">
-      <div>
+      <header className="page-head">
+        <p className="eyebrow">Seu progresso</p>
         <h1>Perfil</h1>
         <p className="lead">Tudo que você colou nos álbuns, guardado neste PC.</p>
-      </div>
+      </header>
 
       <div className="cards">
         <div className="card">
@@ -78,7 +79,7 @@ export function Profile({
           <h2>Selos</h2>
           <span className="big">
             {gotSelos}
-            <span style={{ fontSize: 20, color: '#9AA4B2' }}> / {totalSelos}</span>
+            <span className="big-sub"> / {totalSelos}</span>
           </span>
           <div className="row" style={{ gap: 14 }}>
             {(['comum', 'rara', 'lendaria'] as const).map((r) => (
@@ -95,13 +96,13 @@ export function Profile({
           <h2>Coroas</h2>
           <span className="big">
             {p.crowns.length}
-            <span style={{ fontSize: 20, color: '#9AA4B2' }}> / {games.length}</span>
+            <span className="big-sub"> / {games.length}</span>
           </span>
           <span className="muted">Uma por álbum completo</span>
         </div>
       </div>
 
-      <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+      <div className="cards wide">
         <section className="card">
           <h2>Últimos selos</h2>
           {p.recent.length === 0 && (
@@ -167,7 +168,7 @@ export function Profile({
                 />
                 <span className="t">
                   <span className="name">{g.title}</span>
-                  <div className="bar neutral" style={{ height: 8 }} aria-hidden="true">
+                  <div className="bar neutral thin" aria-hidden="true">
                     <div style={{ width: `${(g.got / g.total) * 100}%` }} />
                   </div>
                 </span>

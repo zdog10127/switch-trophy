@@ -39,6 +39,17 @@ export const sharedImageRuleSchema = z
 export const sharedRuleSchema = z.discriminatedUnion('type', [sharedTextRuleSchema, sharedImageRuleSchema]);
 export type SharedRule = z.infer<typeof sharedRuleSchema>;
 
+/** How to recognise the game's menu: names and fingerprints only, never the crop itself. */
+export const sharedIdentifySchema = z
+  .object({
+    texts: z.array(z.string().min(4).max(80)).min(1).max(6).optional(),
+    marks: z
+      .array(z.object({ region: regionSchema, fingerprint: fingerprintSchema }).strict())
+      .max(4)
+      .optional(),
+  })
+  .strict();
+
 export const sharedRulesSchema = z
   .object({
     schema: z.literal(RULES_SCHEMA_ID),
@@ -49,6 +60,7 @@ export const sharedRulesSchema = z
     rules: z
       .array(z.object({ seloId: z.string().regex(/^[a-z0-9-]{1,60}$/), rule: sharedRuleSchema }).strict())
       .max(100),
+    identify: sharedIdentifySchema.optional(),
   })
   .strict();
 export type SharedRules = z.infer<typeof sharedRulesSchema>;
