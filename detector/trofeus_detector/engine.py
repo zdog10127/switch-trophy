@@ -10,7 +10,7 @@ from typing import Callable
 import numpy as np
 
 from .packs import Pack
-from .rules import Evaluator, OcrReader, build_evaluator
+from .rules import Evaluator, OcrCache, OcrReader, build_evaluator
 
 log = logging.getLogger("trofeus.engine")
 
@@ -45,11 +45,12 @@ class Engine:
         self.clock = clock
         self.problems: list[str] = []
         self.runs: dict[str, _SeloRun] = {}
+        self.ocr_cache = OcrCache()
         for s in pack.selos:
             rule = s["rule"]
             try:
                 ev = evaluators[s["id"]] if evaluators and s["id"] in evaluators else build_evaluator(
-                    rule, pack.dir, pack.resolution, ocr
+                    rule, pack.dir, pack.resolution, ocr, self.ocr_cache
                 )
             except Exception as e:  # noqa: BLE001 - one broken rule must not stop the others
                 self.problems.append(f'{s["id"]}: {e}')

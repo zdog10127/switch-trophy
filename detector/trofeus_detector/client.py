@@ -71,6 +71,13 @@ class ServerClient:
             {"gameId": game_id, "seloId": selo_id, "source": "auto", "confidence": confidence, "proof": encode_frame(frame)},
         )
 
+    def learn_queue(self) -> list[dict[str, Any]]:
+        """Selos unlocked by hand that the detector should try to learn."""
+        return self._call("GET", "/detector/learn") or []
+
+    def learn_result(self, item_id: int, ok: bool, **extra: Any) -> None:
+        self._call("POST", f"/detector/learn/{item_id}", {"ok": ok, **extra})
+
     def candidate(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
         self._call(
             "POST",

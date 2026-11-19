@@ -11,6 +11,8 @@ from typing import Any, Protocol
 import cv2
 import numpy as np
 
+from .vision import FINGERPRINT_FLOOR, FINGERPRINT_STRONG, FingerprintMatcher, RobustMatcher
+
 log = logging.getLogger("trofeus.rules")
 
 # Below this a template score is noise. Between this and the rule's confidence the hit becomes a
@@ -43,7 +45,7 @@ class Evaluator(Protocol):
 
 
 class TemplateEvaluator:
-    """OpenCV matchTemplate (TM_CCOEFF_NORMED) of a user-made reference crop inside a region."""
+    """Robust match (colour, edges, nearby scales, ORB) of a user-made reference crop inside a region."""
 
     def __init__(self, rule: dict[str, Any], pack_dir: Path, pack_res: tuple[int, int]):
         self.region = rule["region"]
@@ -54,32 +56,48 @@ class TemplateEvaluator:
         if ref is None:
             raise FileNotFoundError(f"referência não encontrada: {path} (gere com o calibrador)")
         self.ref = ref
-        self._scaled: dict[tuple[int, int], np.ndarray] = {}
+        self._matchers: dict[tuple[int, int], RobustMatcher] = {}
 
-    def _ref_for(self, frame_shape: tuple[int, ...]) -> np.ndarray:
+    def _matcher_for(self, frame_shape: tuple[int, ...]) -> RobustMatcher:
         """The reference was cut at pack resolution; scale it like the frame was scaled."""
         key = (frame_shape[1], frame_shape[0])
-        if key not in self._scaled:
+        if key not in self._matchers:
             s = frame_shape[1] / self.pack_res[0]
             h, w = self.ref.shape[:2]
             size = (max(1, round(w * s)), max(1, round(h * s)))
-            self._scaled[key] = self.ref if size == (w, h) else cv2.resize(self.ref, size, interpolation=cv2.INTER_AREA)
-        return self._scaled[key]
+            ref = self.ref if size == (w, h) else cv2.resize(self.ref, size, interpolation=cv2.INTER_AREA)
+            self._matchers[key] = RobustMatcher(ref)
+        return self._matchers[key]
 
     def evaluate(self, frame: np.ndarray) -> Evaluation:
         x0, y0, x1, y1 = scale_region(self.region, self.pack_res, frame.shape)
         crop = frame[y0:y1, x0:x1]
-        ref = self._ref_for(frame.shape)
-        if crop.shape[0] < ref.shape[0] or crop.shape[1] < ref.shape[1]:
+        m = self._matcher_for(frame.shape)
+        if crop.shape[0] < m.ref.shape[0] or crop.shape[1] < m.ref.shape[1]:
             return Evaluation(0.0, "região menor que a referência")
-        res = cv2.matchTemplate(crop, ref, cv2.TM_CCOEFF_NORMED)
-        _, best, _, _ = cv2.minMaxLoc(res)
-        score = float(best) if np.isfinite(best) else 0.0
-        return Evaluation(score if score >= CANDIDATE_FLOOR else 0.0, f"match {score:.3f}")
+        score, how = m.match(crop, self.strong_at)
+        return Evaluation(score if score >= CANDIDATE_FLOOR else 0.0, f"match {score:.3f} ({how})")
+
+
+class FingerprintEvaluator:
+    """A shared image rule: no picture, only the fingerprint (hash + colours) of where the element shows."""
+
+    def __init__(self, rule: dict[str, Any], pack_res: tuple[int, int]):
+        self.matcher = FingerprintMatcher(rule["fingerprint"], pack_res)
+        self.strong_at = FINGERPRINT_STRONG
+
+    def evaluate(self, frame: np.ndarray) -> Evaluation:
+        score, (dx, dy, s) = self.matcher.match(frame)
+        if score < FINGERPRINT_FLOOR:
+            return Evaluation(0.0, f"impressão {score:.3f}")
+        return Evaluation(round(score, 4), f"impressão {score:.3f} (desvio {dx},{dy} escala {s:.2f})")
 
 
 class OcrReader(Protocol):
     def read(self, image: np.ndarray) -> tuple[str, float]: ...
+
+
+OcrLine = tuple[tuple[int, int, int, int], str, float]  # (x, y, w, h) on the given image, text, confidence
 
 
 class RapidOcrReader:
@@ -99,6 +117,106 @@ class RapidOcrReader:
         texts = [r[1] for r in result]
         confs = [float(r[2]) for r in result]
         return " ".join(texts), min(confs)
+
+    def read_lines(self, image: np.ndarray) -> list[OcrLine]:
+        """Every text line on the image with its bounding box (used by the learner)."""
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        result, _ = self._ocr(gray)
+        out: list[OcrLine] = []
+        for box, text, conf in result or []:
+            xs = [pt[0] for pt in box]
+            ys = [pt[1] for pt in box]
+            x0, y0 = int(min(xs)), int(min(ys))
+            out.append(((x0, y0, int(max(xs)) - x0, int(max(ys)) - y0), str(text), float(conf)))
+        return out
+
+
+# ---------------- text rules ----------------
+
+
+def normalize_text(text: str) -> str:
+    """Lower-case, no accents, letters/digits only, single spaces: what rules are compared against."""
+    import unicodedata
+
+    t = unicodedata.normalize("NFD", text)
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
+    t = re.sub(r"[^a-z0-9]+", " ", t)
+    return t.strip()
+
+
+def fuzzy_contains(needle: str, haystack: str) -> float:
+    """Similarity (0..1) of `needle` to the best-matching stretch of `haystack`, tolerating OCR errors."""
+    from difflib import SequenceMatcher
+
+    n, h = normalize_text(needle), normalize_text(haystack)
+    if not n or not h:
+        return 0.0
+    if n in h:
+        return 1.0
+    words = h.split()
+    k = len(n.split())
+    best = 0.0
+    for size in (k - 1, k, k + 1):
+        if size < 1:
+            continue
+        for i in range(0, max(1, len(words) - size + 1)):
+            chunk = " ".join(words[i : i + size])
+            best = max(best, SequenceMatcher(None, n, chunk).ratio())
+    return best
+
+
+# A text rule matches when the phrase is at least this similar to what was read.
+TEXT_SIMILARITY = 0.78
+
+
+class OcrCache:
+    """OCR result per (frame, region): several rules over the same area read it only once per frame."""
+
+    def __init__(self) -> None:
+        self._frame: object | None = None
+        self._results: dict[tuple[int, int, int, int], tuple[str, float]] = {}
+
+    def read(self, ocr: OcrReader, frame: np.ndarray, box: tuple[int, int, int, int]) -> tuple[str, float]:
+        if frame is not self._frame:
+            self._frame = frame
+            self._results = {}
+        if box not in self._results:
+            x0, y0, x1, y1 = box
+            crop = frame[y0:y1, x0:x1]
+            # a flat area has no text: skip the (slow) OCR call
+            if crop.size == 0 or float(cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY).std()) < 6.0:
+                self._results[box] = ("", 0.0)
+            else:
+                self._results[box] = ocr.read(crop)
+        return self._results[box]
+
+
+class OcrEvaluator:
+    """Reads text in a region and matches it against expected phrases (tolerant) or a regex."""
+
+    def __init__(self, rule: dict[str, Any], pack_res: tuple[int, int], ocr: OcrReader, cache: OcrCache | None = None):
+        if not rule.get("texts") and not rule.get("pattern"):
+            raise ValueError("regra ocr precisa de texts ou pattern")
+        self.region = rule["region"]
+        self.pack_res = pack_res
+        self.texts = [t for t in rule.get("texts") or [] if normalize_text(t)]
+        self.pattern = re.compile(rule["pattern"]) if rule.get("pattern") else None
+        self.strong_at = float(rule.get("confidence", 0.8))
+        self.ocr = ocr
+        self.cache = cache or OcrCache()
+
+    def evaluate(self, frame: np.ndarray) -> Evaluation:
+        box = scale_region(self.region, self.pack_res, frame.shape)
+        text, conf = self.cache.read(self.ocr, frame, box)
+        if not text:
+            return Evaluation(0.0, "sem texto")
+        norm = normalize_text(text)
+        if self.pattern is not None and self.pattern.search(norm):
+            return Evaluation(conf, f'leu "{text[:40]}" (padrão)')
+        sim = max((fuzzy_contains(t, text) for t in self.texts), default=0.0)
+        if sim >= TEXT_SIMILARITY:
+            return Evaluation(round(conf * sim, 4), f'leu "{text[:40]}" (semelhança {sim:.2f})')
+        return Evaluation(0.0, f'leu "{text[:40]}"')
 
 
 NUMBER = re.compile(r"\d[\d.,\s]*")
@@ -139,15 +257,30 @@ class CounterEvaluator:
         return Evaluation(conf if ok else 0.0, f"leu {value} (conf {conf:.2f})")
 
 
-def build_evaluator(rule: dict[str, Any], pack_dir: Path, pack_res: tuple[int, int], ocr: OcrReader | None) -> Evaluator | None:
-    """Returns None for rules the detector does not run (manual, or types that arrive in Phase 5)."""
+def build_evaluator(
+    rule: dict[str, Any],
+    pack_dir: Path,
+    pack_res: tuple[int, int],
+    ocr: OcrReader | None,
+    cache: OcrCache | None = None,
+) -> Evaluator | None:
+    """Returns None for rules the detector does not run (manual, or sequence, which arrives in Phase 5)."""
     kind = rule["type"]
     if kind == "manual":
         return None
     if kind == "template":
-        return TemplateEvaluator(rule, pack_dir, pack_res)
+        # The reference crop lives only on the PC that calibrated it; elsewhere the fingerprint stands in.
+        if rule.get("ref") and (pack_dir / rule["ref"]).is_file():
+            return TemplateEvaluator(rule, pack_dir, pack_res)
+        if rule.get("fingerprint"):
+            return FingerprintEvaluator(rule, pack_res)
+        return TemplateEvaluator(rule, pack_dir, pack_res)  # raises "referência não encontrada"
     if kind == "counter":
         if ocr is None:
             raise RuntimeError("OCR indisponível: instale com pnpm detector:setup")
         return CounterEvaluator(rule, pack_res, ocr)
+    if kind == "ocr":
+        if ocr is None:
+            raise RuntimeError("OCR indisponível: instale com pnpm detector:setup")
+        return OcrEvaluator(rule, pack_res, ocr, cache)
     raise NotImplementedError(f'regra "{kind}" ainda não suportada (Fase 5)')

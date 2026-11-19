@@ -111,7 +111,19 @@ export type ServerEvent =
   | { type: 'candidate.created'; data: CandidateView }
   | { type: 'candidate.resolved'; data: { id: number; status: CandidateStatus } }
   | { type: 'detector.status'; data: DetectorStatus }
-  | { type: 'preferences.changed'; data: Preferences };
+  | { type: 'preferences.changed'; data: Preferences }
+  | {
+      type: 'rule.learned';
+      data: {
+        gameId: string;
+        seloId: string;
+        seloName: string;
+        /** learned = new text rule; failed = nothing found; promoted = now automatic; disabled = back to manual */
+        change: 'learned' | 'failed' | 'promoted' | 'disabled';
+        text?: string;
+        reason?: string;
+      };
+    };
 
 export interface Preferences {
   /** How built-in selos are drawn everywhere (hub, overlay, panel). */
@@ -168,6 +180,8 @@ export interface DetectorConfig {
   source: string;
   fps: number;
   autostart: boolean;
+  /** Learn a text rule when a selo is marked by hand (docs/DETECCAO.md). */
+  learn: boolean;
   /** The password itself lives in the OS keychain, never in the database. */
   hasPassword: boolean;
 }

@@ -132,6 +132,7 @@ export function createDetector({
       source: getSetting(db, 'obsSource') ?? '',
       fps: Number(getSetting(db, 'detectorFps') ?? 3),
       autostart: getSetting(db, 'detectorAutostart') === '1',
+      learn: getSetting(db, 'detectorLearn') !== '0',
       hasPassword: getSetting(db, 'obsPasswordSet') === '1',
     };
   }
@@ -198,6 +199,7 @@ export function createDetector({
       if (input.source !== undefined) setSetting(db, 'obsSource', input.source);
       if (input.fps !== undefined) setSetting(db, 'detectorFps', String(input.fps));
       if (input.autostart !== undefined) setSetting(db, 'detectorAutostart', input.autostart ? '1' : '0');
+      if (input.learn !== undefined) setSetting(db, 'detectorLearn', input.learn ? '1' : '0');
       if (input.password !== undefined) {
         await storePassword(input.password ?? '');
         setSetting(db, 'obsPasswordSet', input.password ? '1' : '0');

@@ -14,7 +14,9 @@ import { createService, HttpError } from './service';
 import { createCandidates } from './candidates';
 import { createDetector, type DetectorOptions } from './detector';
 import { createCalibration } from './calibration';
+import { createSharing } from './sharing';
 import { createLocalArt } from './localArt';
+import { createLearning } from './learning';
 
 export interface AppOptions {
   packsDir: string;
@@ -92,6 +94,7 @@ const detectorConfigBody = z.object({
   source: z.string().optional(),
   fps: z.number().int().min(1).max(6).optional(),
   autostart: z.boolean().optional(),
+  learn: z.boolean().optional(),
   password: z.string().nullable().optional(),
 });
 
@@ -120,7 +123,11 @@ export async function buildApp(opts: AppOptions) {
 
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 12 * 1024 * 1024 });
   const sockets = new Set<WebSocket>();
+  // eslint-disable-next-line prefer-const
+  let learning: ReturnType<typeof createLearning> | undefined;
   const emit = (event: ServerEvent) => {
+    if (event.type === 'selo.unlocked')
+      learning?.onUnlock(event.data.gameId, event.data.selo.id, event.data.source);
     const msg = JSON.stringify(event);
     for (const s of sockets) if (s.readyState === 1) s.send(msg);
   };
@@ -144,6 +151,15 @@ export async function buildApp(opts: AppOptions) {
     }),
   });
 
+  learning = createLearning({
+    packsDir: opts.packsDir,
+    packs,
+    dirs,
+    emit,
+    now: opts.now,
+    active: () => detector.config().learn && detector.status().state === 'running',
+  });
+
   const calibration = createCalibration({
     dataDir: opts.dataDir,
     packsDir: opts.packsDir,
@@ -151,6 +167,14 @@ export async function buildApp(opts: AppOptions) {
     detectorDir: opts.detector?.dir ?? join(opts.dataDir, '__no_detector__'),
     serverUrl: opts.detector?.serverUrl ?? '',
     now: opts.now,
+  });
+
+  const sharing = createSharing({
+    packsDir: opts.packsDir,
+    packs,
+    dirs,
+    now: opts.now,
+    fingerprintPack: opts.detector ? (id) => calibration.fingerprintPack(id) : undefined,
   });
 
   app.decorate('trofeus', {
@@ -257,12 +281,39 @@ export async function buildApp(opts: AppOptions) {
     const r = candidates.create(candidateBody.parse(req.body));
     return reply.code(r.created ? 201 : 200).send(r.candidate);
   });
-  app.post<{ Params: { id: string } }>('/api/candidates/:id/accept', async (req) =>
-    candidates.accept(Number(req.params.id)),
-  );
-  app.post<{ Params: { id: string } }>('/api/candidates/:id/reject', async (req) =>
-    candidates.reject(Number(req.params.id)),
-  );
+  const candidateSelo = (id: number) =>
+    db.prepare('SELECT game_id AS gameId, selo_id AS seloId FROM candidate WHERE id = ?').get(id) as
+      { gameId: string; seloId: string } | undefined;
+  app.post<{ Params: { id: string } }>('/api/candidates/:id/accept', async (req) => {
+    const c = candidateSelo(Number(req.params.id));
+    const r = candidates.accept(Number(req.params.id));
+    if (c) learning!.onAnswer(c.gameId, c.seloId, true);
+    return r;
+  });
+  app.post<{ Params: { id: string } }>('/api/candidates/:id/reject', async (req) => {
+    const c = candidateSelo(Number(req.params.id));
+    const r = candidates.reject(Number(req.params.id));
+    if (c) learning!.onAnswer(c.gameId, c.seloId, false);
+    return r;
+  });
+
+  // Learning by marking: the detector takes the requests and reports what it learned.
+  app.get('/api/detector/learn', async (req) => {
+    localOnly(req);
+    return learning!.take();
+  });
+  app.post<{ Params: { id: string } }>('/api/detector/learn/:id', async (req) => {
+    localOnly(req);
+    const body = z
+      .object({
+        ok: z.boolean(),
+        text: z.string().max(200).optional(),
+        reason: z.string().max(300).optional(),
+      })
+      .passthrough()
+      .parse(req.body);
+    return learning!.result(Number(req.params.id), body);
+  });
 
   // Detector: status is readable by the panel; everything else is local only.
   app.get('/api/detector/status', async () => detector.status());
@@ -322,9 +373,44 @@ export async function buildApp(opts: AppOptions) {
     localOnly(req);
     return calibration.test(calTestBody.parse(req.body));
   });
+  app.post('/api/calibrate/read-text', async (req) => {
+    localOnly(req);
+    return calibration.readText(
+      z.object({ gameId: z.string(), frame: z.string(), region: boxSchema }).parse(req.body),
+    );
+  });
+  app.post('/api/calibrate/save-text', async (req) => {
+    localOnly(req);
+    return calibration.saveText(
+      z
+        .object({
+          gameId: z.string(),
+          seloId: z.string(),
+          region: boxSchema,
+          texts: z.array(z.string().min(2).max(120)).min(1).max(8),
+          confidence: z.number().min(0.5).max(0.99).default(0.75),
+          confirm: z.boolean().default(false),
+        })
+        .parse(req.body),
+    );
+  });
   app.post('/api/calibrate/save', async (req) => {
     localOnly(req);
     return calibration.save(calSaveBody.parse(req.body));
+  });
+
+  // Sharing rules: the hub publishes/fetches the file on GitHub; here it is only built and merged.
+  app.get<{ Params: { id: string }; Querystring: { owner?: string } }>(
+    '/api/games/:id/rules/export',
+    async (req) => {
+      localOnly(req);
+      const owner = z.string().max(40).optional().parse(req.query.owner);
+      return sharing.exportRules(req.params.id, owner);
+    },
+  );
+  app.post<{ Params: { id: string } }>('/api/games/:id/rules/import', async (req) => {
+    localOnly(req);
+    return sharing.importRules(req.params.id, req.body);
   });
 
   app.get('/api/detector/logs', async (req) => {

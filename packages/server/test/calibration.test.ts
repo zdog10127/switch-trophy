@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -237,5 +237,188 @@ describe('local selo art', () => {
       expect(bad.statusCode).toBe(404);
     }
     expect((await app!.inject('/arte/botw/..%2Fpack.json')).statusCode).toBe(404);
+  });
+});
+
+describe('learning by marking', () => {
+  const frame = 'data:image/jpeg;base64,' + Buffer.from('f').toString('base64');
+  const packFile = () => join(work, 'packs/zelda-ocarina-of-time/pack.json');
+  const writeLearnedRule = (seloId: string) => {
+    const data = JSON.parse(readFileSync(packFile(), 'utf8'));
+    data.selos.find((s: { id: string }) => s.id === seloId).rule = {
+      type: 'ocr',
+      region: [400, 700, 900, 200],
+      texts: ['Você obteve'],
+      confidence: 0.7,
+      stableFrames: 1,
+      cooldownSec: 30,
+      confirm: true,
+      learned: { at: '2026-11-18T12:00:00Z', confirmations: 0, rejections: 0 },
+    };
+    writeFileSync(packFile(), JSON.stringify(data, null, 2));
+  };
+
+  it('queues manual unlocks while the detector runs, then promotes or disables the learned rule', async () => {
+    await make();
+    const selos = (await app!.inject('/api/games/oot')).json().selos;
+    const [a, b] = [selos[0].id, selos[1].id];
+
+    // Detector off: nothing is queued.
+    await post('/api/unlocks', { gameId: 'oot', seloId: a });
+    expect((await app!.inject('/api/detector/learn')).json()).toEqual([]);
+    const ua = (await app!.inject('/api/games/oot')).json().selos[0].unlock.id;
+    await post(`/api/unlocks/${ua}/revert`, {});
+
+    // Detector running: a manual unlock becomes a learning request (once).
+    await post('/api/detector/status', { state: 'running', message: 'ok' });
+    await post('/api/unlocks', { gameId: 'oot', seloId: a });
+    const items = (await app!.inject('/api/detector/learn')).json();
+    expect(items).toEqual([expect.objectContaining({ gameId: 'oot', seloId: a })]);
+    expect((await app!.inject('/api/detector/learn')).json()).toEqual([]);
+
+    // The detector wrote the rule and reports back: the hub sees a text rule.
+    writeLearnedRule(a);
+    expect(
+      (await post(`/api/detector/learn/${items[0].id}`, { ok: true, text: 'Você obteve' })).statusCode,
+    ).toBe(200);
+    const game = (await app!.inject('/api/games/oot')).json();
+    expect(game.selos.find((s: { id: string }) => s.id === a).detection).toBe('ocr');
+
+    // Two accepted candidates promote it to automatic.
+    const ua2 = game.selos.find((s: { id: string }) => s.id === a).unlock.id;
+    for (let i = 0; i < 2; i++) {
+      await post(`/api/unlocks/${ua2}/revert`, {}).catch(() => undefined);
+      const latest = (await app!.inject('/api/games/oot'))
+        .json()
+        .selos.find((s: { id: string }) => s.id === a);
+      if (latest.unlock) await post(`/api/unlocks/${latest.unlock.id}/revert`, {});
+      const c = (await post('/api/candidates', { gameId: 'oot', seloId: a, confidence: 0.75, frame })).json();
+      expect((await post(`/api/candidates/${c.id}/accept`, {})).statusCode).toBe(200);
+    }
+    let rule = JSON.parse(readFileSync(packFile(), 'utf8')).selos.find(
+      (s: { id: string }) => s.id === a,
+    ).rule;
+    expect(rule).toMatchObject({ confirm: false, learned: { confirmations: 2 } });
+
+    // Three rejections switch a learned rule back to manual.
+    writeLearnedRule(b);
+    await post('/api/detector/status', { state: 'running', message: 'ok' });
+    for (let i = 0; i < 3; i++) {
+      const c = (await post('/api/candidates', { gameId: 'oot', seloId: b, confidence: 0.75, frame })).json();
+      await post(`/api/candidates/${c.id}/reject`, {});
+    }
+    rule = JSON.parse(readFileSync(packFile(), 'utf8')).selos.find((s: { id: string }) => s.id === b).rule;
+    expect(rule).toEqual({ type: 'manual' });
+  });
+
+  it('the learning endpoints are local only', async () => {
+    await make();
+    const remote = { remoteAddress: '192.168.0.9', headers: { 'x-panel-token': app!.trofeus.panelToken } };
+    expect((await app!.inject({ url: '/api/detector/learn', ...remote })).statusCode).toBe(403);
+  });
+});
+
+describe('sharing rules', () => {
+  const packFile = () => join(work, 'packs/zelda-ocarina-of-time/pack.json');
+  const fingerprint = {
+    box: [200, 800, 180, 90],
+    hash: '0123456789abcdef0123456789abcdef',
+    colors: Array(9).fill('#336699'),
+  };
+  const setRules = (rules: Record<number, object>) => {
+    const data = JSON.parse(readFileSync(packFile(), 'utf8'));
+    for (const [i, rule] of Object.entries(rules)) data.selos[Number(i)].rule = rule;
+    writeFileSync(packFile(), JSON.stringify(data, null, 2));
+    return data.selos.map((s: { id: string }) => s.id) as string[];
+  };
+  const shared = (rules: object[], gameId = 'oot') => ({
+    schema: 'trofeus-switch/regras',
+    version: 1,
+    gameId,
+    owner: 'alguem',
+    exportedAt: '2026-11-18T12:00:00Z',
+    rules,
+  });
+
+  it('exports only rules without game art', async () => {
+    await make();
+    const ids = setRules({
+      0: {
+        type: 'ocr',
+        region: [400, 700, 900, 200],
+        texts: ['Você obteve'],
+        confidence: 0.75,
+        confirm: false,
+      },
+      1: { type: 'template', ref: 'refs/a.png', region: [100, 700, 400, 300], fingerprint, confirm: false },
+      2: { type: 'template', ref: 'refs/sem-impressao.png', region: [100, 700, 400, 300] },
+      3: { type: 'ocr', region: [0, 0, 100, 100], pattern: 'obteve' },
+    });
+    const res = await app!.inject('/api/games/oot/rules/export?owner=eu');
+    expect(res.statusCode).toBe(200);
+    const file = res.json();
+    expect(file).toMatchObject({ schema: 'trofeus-switch/regras', gameId: 'oot', owner: 'eu', skipped: 2 });
+    expect(file.rules).toEqual([
+      { seloId: ids[0], rule: { type: 'ocr', region: [400, 700, 900, 200], texts: ['Você obteve'], confidence: 0.75 } },
+      { seloId: ids[1], rule: { type: 'template', region: [100, 700, 400, 300], fingerprint } },
+    ]); // prettier-ignore
+    expect(JSON.stringify(file)).not.toContain('refs/');
+  }, 30_000);
+
+  it('imports into manual selos only, asking for confirmation first', async () => {
+    await make();
+    const ids = setRules({ 1: { type: 'ocr', region: [0, 0, 10, 10], texts: ['minha'] } });
+    const text = { type: 'ocr', region: [400, 700, 900, 200], texts: ['Você obteve'] };
+    const image = { type: 'template', region: [100, 700, 400, 300], fingerprint };
+    const res = await post(
+      '/api/games/oot/rules/import',
+      shared([
+        { seloId: ids[0], rule: image },
+        { seloId: ids[1], rule: text },
+        { seloId: 'nao-existe', rule: text },
+      ]),
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({
+      imported: [ids[0]],
+      skipped: [
+        { seloId: ids[1], reason: 'já tem uma regra sua' },
+        { seloId: 'nao-existe', reason: 'selo não existe neste pack' },
+      ],
+    });
+    const selos = JSON.parse(readFileSync(packFile(), 'utf8')).selos;
+    expect(selos[0].rule).toMatchObject({
+      ...image,
+      confirm: true,
+      learned: { confirmations: 0, from: 'github:alguem' },
+    });
+    expect(selos[1].rule.texts).toEqual(['minha']); // never overwritten
+    const game = (await app!.inject('/api/games/oot')).json();
+    expect(game.selos[0].detection).toBe('template');
+  });
+
+  it('refuses other games, regexes from strangers and remote callers', async () => {
+    await make();
+    const ids = setRules({});
+    const text = { type: 'ocr', region: [0, 0, 10, 10], texts: ['oi oi'] };
+    expect(
+      (await post('/api/games/oot/rules/import', shared([{ seloId: ids[0], rule: text }], 'mk'))).statusCode,
+    ).toBe(422);
+    const regex = { ...text, pattern: '(a+)+$' };
+    expect(
+      (await post('/api/games/oot/rules/import', shared([{ seloId: ids[0], rule: regex }]))).statusCode,
+    ).toBe(422);
+    const remote = { remoteAddress: '192.168.0.9', headers: { 'x-panel-token': app!.trofeus.panelToken } };
+    expect((await app!.inject({ url: '/api/games/oot/rules/export', ...remote })).statusCode).toBe(403);
+    expect(
+      (
+        await app!.inject({
+          method: 'POST',
+          url: '/api/games/oot/rules/import',
+          payload: shared([]),
+          ...remote,
+        })
+      ).statusCode,
+    ).toBe(403);
   });
 });

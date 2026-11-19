@@ -43,12 +43,14 @@ export const GLYPHS = [
 ] as const; // prettier-ignore
 
 const id = z.string().regex(/^[a-z0-9-]+$/);
-const region = z.tuple([
+export const regionSchema = z.tuple([
   z.number().int().min(0),
   z.number().int().min(0),
   z.number().int().min(0),
   z.number().int().min(0),
 ]);
+
+const region = regionSchema;
 
 const common = {
   cooldownSec: z.number().int().min(0).default(30),
@@ -57,24 +59,57 @@ const common = {
 };
 
 const manualRule = z.object({ type: z.literal('manual'), ...common }).strict();
+const learned = z
+  .object({
+    at: z.string().optional(),
+    confirmations: z.number().int().min(0).optional(),
+    rejections: z.number().int().min(0).optional(),
+    /** Where an imported rule came from, e.g. "github:login". */
+    from: z.string().max(80).optional(),
+  })
+  .strict();
+/** Perceptual hash + 3x3 average colours of the reference crop: recognises it without the picture. */
+export const fingerprintSchema = z
+  .object({
+    box: region,
+    hash: z.string().regex(/^[0-9a-f]{32}$/),
+    colors: z
+      .array(z.string().regex(/^#[0-9a-f]{6}$/))
+      .length(9)
+      .optional(),
+  })
+  .strict();
 const templateRule = z
   .object({
     type: z.literal('template'),
-    ref: z.string(),
+    /** Reference crop on this PC (git-ignored). */
+    ref: z.string().optional(),
     region,
+    fingerprint: fingerprintSchema.optional(),
     confidence: z.number().min(0).max(1).default(0.88),
+    learned: learned.optional(),
     ...common,
   })
-  .strict();
+  .strict()
+  .refine((r) => r.ref !== undefined || r.fingerprint !== undefined, {
+    message: 'regra template precisa de ref ou fingerprint',
+  });
 const ocrRule = z
   .object({
     type: z.literal('ocr'),
     region,
-    pattern: z.string(),
+    /** Regular expression over the read text (lower-case, no accents). */
+    pattern: z.string().optional(),
+    /** Expected phrases (one per language), matched tolerantly against OCR errors. */
+    texts: z.array(z.string().min(2).max(120)).min(1).max(8).optional(),
     confidence: z.number().min(0).max(1).default(0.8),
+    learned: learned.optional(),
     ...common,
   })
-  .strict();
+  .strict()
+  .refine((r) => r.pattern !== undefined || r.texts !== undefined, {
+    message: 'regra ocr precisa de pattern ou texts',
+  });
 const counterRule = z
   .object({
     type: z.literal('counter'),

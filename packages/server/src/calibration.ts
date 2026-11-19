@@ -122,6 +122,59 @@ export function createCalibration({
       return runCli(detectorDir, args) as Promise<{ self: number; live: number[] }>;
     },
 
+    async readText(input: { gameId: string; frame: string; region: Box }) {
+      const p = pack(input.gameId);
+      return runCli(detectorDir, [
+        'read-text',
+        '--frame',
+        framePath(input.frame),
+        '--res',
+        p.resolution.join(','),
+        '--region',
+        box(input.region),
+      ]) as Promise<{ text: string; confidence: number }>;
+    },
+
+    async saveText(input: {
+      gameId: string;
+      seloId: string;
+      region: Box;
+      texts: string[];
+      confidence: number;
+      confirm: boolean;
+    }) {
+      pack(input.gameId);
+      const args = [
+        'save-text-rule',
+        '--packs',
+        packsDir,
+        '--game',
+        input.gameId,
+        '--selo',
+        input.seloId,
+        '--region',
+        box(input.region),
+        '--texts',
+        JSON.stringify(input.texts),
+        '--confidence',
+        String(input.confidence),
+      ];
+      if (input.confirm) args.push('--confirm');
+      const r = await runCli(detectorDir, args);
+      const fresh = loadPacks(packsDir).packs.get(input.gameId);
+      if (fresh) packs.set(input.gameId, fresh);
+      return r;
+    },
+
+    /** Adds fingerprints to old image rules so they can be shared. */
+    async fingerprintPack(gameId: string) {
+      pack(gameId);
+      const r = await runCli(detectorDir, ['fingerprint-pack', '--packs', packsDir, '--game', gameId]);
+      const fresh = loadPacks(packsDir).packs.get(gameId);
+      if (fresh) packs.set(gameId, fresh);
+      return r;
+    },
+
     async save(input: {
       gameId: string;
       seloId: string;

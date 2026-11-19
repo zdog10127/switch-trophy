@@ -16,6 +16,7 @@ import numpy as np
 from .obs import ANALYSIS_SIZE, ObsApi, SourceGuard
 from .packs import load_pack, with_defaults, _schema
 from .rules import scale_region
+from .vision import FingerprintMatcher, RobustMatcher, make_fingerprint
 
 Box = tuple[int, int, int, int]
 
@@ -62,7 +63,7 @@ def capture(obs: ObsApi, source: str, res: tuple[int, int]) -> np.ndarray:
     return obs.screenshot(source, res[0], res[1])
 
 
-def score(frame_at_pack_res: np.ndarray, ref: np.ndarray, region: Box, res: tuple[int, int]) -> float:
+def score(frame_at_pack_res: np.ndarray, ref: np.ndarray, region: Box, res: tuple[int, int], strong_at: float = 0.88) -> float:
     """Score of `ref` inside `region`, computed exactly like TemplateEvaluator does at analysis size."""
     small = cv2.resize(frame_at_pack_res, ANALYSIS_SIZE, interpolation=cv2.INTER_AREA)
     s = ANALYSIS_SIZE[0] / res[0]
@@ -71,8 +72,13 @@ def score(frame_at_pack_res: np.ndarray, ref: np.ndarray, region: Box, res: tupl
     area = small[y0:y1, x0:x1]
     if area.shape[0] < ref_small.shape[0] or area.shape[1] < ref_small.shape[1]:
         return 0.0
-    _, best, _, _ = cv2.minMaxLoc(cv2.matchTemplate(area, ref_small, cv2.TM_CCOEFF_NORMED))
-    return float(best) if np.isfinite(best) else 0.0
+    return RobustMatcher(ref_small).match(area, strong_at)[0]
+
+
+def fingerprint_score(frame_at_pack_res: np.ndarray, fp: dict[str, Any], res: tuple[int, int]) -> float:
+    """How a shared copy of the rule (fingerprint only) would score this frame."""
+    small = cv2.resize(frame_at_pack_res, ANALYSIS_SIZE, interpolation=cv2.INTER_AREA)
+    return FingerprintMatcher(fp, res).match(small)[0]
 
 
 def evaluate_rule(frame: np.ndarray, ref_box: Box, region: Box, res: tuple[int, int], live: list[np.ndarray] | None = None) -> dict[str, Any]:
@@ -81,8 +87,16 @@ def evaluate_rule(frame: np.ndarray, ref_box: Box, region: Box, res: tuple[int, 
         raise CalibrationError("a região de busca precisa conter o recorte da referência")
     ref = crop(frame, ref_box)
     out: dict[str, Any] = {"self": round(score(frame, ref, region, res), 4), "live": []}
+    try:
+        fp = make_fingerprint(ref, ref_box)
+    except ValueError:
+        fp = None
+    if fp is not None:
+        out["fingerprint"] = {"self": round(fingerprint_score(frame, fp, res), 4), "live": []}
     for f in live or []:
         out["live"].append(round(score(f, ref, region, res), 4))
+        if fp is not None:
+            out["fingerprint"]["live"].append(round(fingerprint_score(f, fp, res), 4))
     return out
 
 
@@ -132,8 +146,13 @@ def save_rule(
     refs = pack_file.parent / "refs"
     refs.mkdir(exist_ok=True)
     ref_rel = f"refs/{selo_id}.png"
-    if not cv2.imwrite(str(pack_file.parent / ref_rel), crop(frame, ref_box)):
+    ref_img = crop(frame, ref_box)
+    if not cv2.imwrite(str(pack_file.parent / ref_rel), ref_img):
         raise CalibrationError("não deu para gravar a referência")
+    try:
+        fingerprint = make_fingerprint(ref_img, ref_box)
+    except ValueError:
+        fingerprint = None  # a flat crop still works locally, it just cannot be shared
 
     rule: dict[str, Any] = {
         "type": "template",
@@ -144,6 +163,8 @@ def save_rule(
         "cooldownSec": int(cooldown),
         "confirm": bool(confirm),
     }
+    if fingerprint is not None:
+        rule["fingerprint"] = fingerprint
     old_rule = selo["rule"]
     selo["rule"] = rule
     schema = _schema(packs_dir)
@@ -159,3 +180,103 @@ def save_rule(
     # Sanity check: the pack still loads the way the detector will load it.
     load_pack(pack_file, schema)
     return with_defaults(rule)
+
+
+def save_text_rule(
+    packs_dir: Path,
+    game_id: str,
+    selo_id: str,
+    region: Box,
+    texts: list[str],
+    confidence: float = 0.7,
+    confirm: bool = True,
+    stable: int = 1,
+    cooldown: int = 30,
+    learned: bool = False,
+    only_if_manual: bool = False,
+) -> dict[str, Any] | None:
+    """Writes a text (OCR) rule into pack.json. No image is stored, so the rule can be shared.
+
+    With only_if_manual, a selo that already has another rule is left alone (returns None): the learner
+    never overwrites a rule the user made.
+    """
+    import datetime
+
+    pack_file = find_pack_file(packs_dir, game_id)
+    data = json.loads(pack_file.read_text("utf-8"))
+    res = (int(data["resolution"][0]), int(data["resolution"][1]))
+    selo = next((s for s in data["selos"] if s["id"] == selo_id), None)
+    if selo is None:
+        raise CalibrationError(f"selo não encontrado: {selo_id}")
+    if only_if_manual and selo["rule"].get("type") != "manual":
+        return None
+    clean = [t.strip()[:120] for t in texts if len(t.strip()) >= 2][:8]
+    if not clean:
+        raise CalibrationError("informe pelo menos um texto")
+    rule: dict[str, Any] = {
+        "type": "ocr",
+        "region": list(clamp_box(region, res)),
+        "texts": clean,
+        "confidence": round(float(confidence), 3),
+        "stableFrames": int(stable),
+        "cooldownSec": int(cooldown),
+        "confirm": bool(confirm),
+    }
+    if learned:
+        rule["learned"] = {
+            "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "confirmations": 0,
+            "rejections": 0,
+        }
+    old_rule = selo["rule"]
+    selo["rule"] = rule
+    schema = _schema(packs_dir)
+    if schema is not None:
+        import jsonschema
+
+        try:
+            jsonschema.validate(data, schema)
+        except jsonschema.ValidationError as e:
+            selo["rule"] = old_rule
+            raise CalibrationError(f"regra inválida: {e.message}") from e
+    pack_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    load_pack(pack_file, schema)
+    return with_defaults(rule)
+
+
+def read_text(frame: np.ndarray, region: Box, res: tuple[int, int], ocr) -> dict[str, Any]:
+    """OCR of one region of a captured frame (the calibrator's "Ler texto" button)."""
+    region = clamp_box(region, res)
+    text, conf = ocr.read(crop(frame, region))
+    return {"text": text, "confidence": round(float(conf), 3)}
+
+
+def fingerprint_pack(packs_dir: Path, game_id: str) -> dict[str, Any]:
+    """Adds the fingerprint to template rules calibrated before fingerprints existed (needs refs/ on disk)."""
+    pack_file = find_pack_file(packs_dir, game_id)
+    data = json.loads(pack_file.read_text("utf-8"))
+    added = 0
+    for selo in data["selos"]:
+        rule = selo["rule"]
+        if rule.get("type") != "template" or rule.get("fingerprint") or not rule.get("ref"):
+            continue
+        ref = cv2.imread(str(pack_file.parent / rule["ref"]), cv2.IMREAD_COLOR)
+        if ref is None:
+            continue
+        # the box is where the crop sat; old rules only kept the search region, so centre it there
+        x, y, w, h = rule["region"]
+        bw, bh = ref.shape[1], ref.shape[0]
+        box = [x + max(0, (w - bw) // 2), y + max(0, (h - bh) // 2), bw, bh]
+        try:
+            rule["fingerprint"] = make_fingerprint(ref, box)
+            added += 1
+        except ValueError:
+            continue
+    if added:
+        schema = _schema(packs_dir)
+        if schema is not None:
+            import jsonschema
+
+            jsonschema.validate(data, schema)
+        pack_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    return {"added": added}

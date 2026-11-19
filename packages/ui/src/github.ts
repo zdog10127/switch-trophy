@@ -5,7 +5,15 @@
  *
  * Token scope is "gist": it can read and write the user's gists, nothing else.
  */
-import { PROFILE_FILE, profileExportSchema, type ProfileExport } from '@trofeus/shared';
+import {
+  PROFILE_FILE,
+  RULES_FILE_PREFIX,
+  profileExportSchema,
+  rulesFileName,
+  sharedRulesSchema,
+  type ProfileExport,
+  type SharedRules,
+} from '@trofeus/shared';
 
 const API = 'https://api.github.com';
 const SESSION_KEY = 'trofeus.github';
@@ -234,4 +242,111 @@ export async function loadProfileByUser(login: string, token: string | null = nu
     if (list.length < 100) break;
   }
   throw new GithubError(404, `${login} ainda não publicou um perfil (ou o perfil é secreto).`);
+}
+
+// ---------- shared detection rules ----------
+
+const RULES_DESCRIPTION = 'Troféus Switch — regras de detecção (sem imagens dos jogos)';
+const isRulesGist = (g: Gist) => Object.keys(g.files).some((f) => f.startsWith(RULES_FILE_PREFIX));
+
+/**
+ * Publishes the rules of one game as `trofeus-regras-<jogo>.json`. They go to the gist that already
+ * holds rules, else a new public gist (so others can find them by username).
+ */
+export async function publishRules(
+  session: GithubSession,
+  rules: SharedRules,
+): Promise<{ url: string; id: string; public: boolean }> {
+  const body = sharedRulesSchema.parse({ ...rules, owner: session.login });
+  const files = { [rulesFileName(body.gameId)]: { content: JSON.stringify(body, null, 2) } };
+  let existing: Gist | null = null;
+  for (let page = 1; page <= 5 && !existing; page++) {
+    const list = await gh<Gist[]>(`/gists?per_page=100&page=${page}`, session.token);
+    existing = list.find(isRulesGist) ?? null;
+    if (list.length < 100) break;
+  }
+  const g = existing
+    ? await gh<Gist>(`/gists/${existing.id}`, session.token, { method: 'PATCH', body: { files } })
+    : await gh<Gist>('/gists', session.token, {
+        method: 'POST',
+        body: { description: RULES_DESCRIPTION, public: true, files },
+      });
+  return { url: g.html_url, id: g.id, public: g.public };
+}
+
+function parseRules(text: string, gameId: string, owner?: string): SharedRules {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new GithubError(422, 'O arquivo de regras não é um JSON válido.');
+  }
+  const parsed = sharedRulesSchema.safeParse(json);
+  if (!parsed.success) throw new GithubError(422, 'O arquivo não é um arquivo de regras do Troféus Switch.');
+  if (parsed.data.gameId !== gameId)
+    throw new GithubError(422, `Essas regras são de outro jogo (${parsed.data.gameId}).`);
+  return { ...parsed.data, owner: owner ?? parsed.data.owner };
+}
+
+async function readRulesFile(
+  file: GistFile | undefined,
+  gameId: string,
+  owner?: string,
+): Promise<SharedRules> {
+  if (!file) throw new GithubError(404, 'Não há regras desse jogo aí.');
+  let text = file.content;
+  if (!text || file.truncated) {
+    if (!file.raw_url || !/^https:\/\/gist\.githubusercontent\.com\//.test(file.raw_url))
+      throw new GithubError(422, 'Arquivo de regras grande demais.');
+    text = await (await fetch(file.raw_url)).text();
+  }
+  return parseRules(text, gameId, owner);
+}
+
+/**
+ * Finds someone's rules for a game. Accepts a GitHub username, a gist link or id, or a link to the raw
+ * file in a GitHub repository (raw.githubusercontent.com). Everything read is validated by the schema.
+ */
+export async function fetchRules(
+  input: string,
+  gameId: string,
+  token: string | null = null,
+): Promise<SharedRules> {
+  const v = input.trim();
+  const raw = /^https:\/\/(raw|gist)\.githubusercontent\.com\/[\w./%-]+$/.exec(v);
+  if (raw) {
+    let res: Response;
+    try {
+      res = await fetch(v);
+    } catch {
+      throw new GithubError(0, 'Sem conexão com o GitHub.');
+    }
+    if (!res.ok) throw new GithubError(res.status, 'Arquivo não encontrado no GitHub.');
+    return parseRules(await res.text(), gameId);
+  }
+  const gist = /^(?:https:\/\/gist\.github\.com\/(?:[\w-]+\/)?)?([0-9a-f]{20,40})\/?$/i.exec(v);
+  if (gist) {
+    const g = await gh<Gist>(`/gists/${gist[1]}`, token);
+    return readRulesFile(g.files[rulesFileName(gameId)], gameId, g.owner?.login);
+  }
+  const login = v
+    .replace(/^@/, '')
+    .replace(/^https:\/\/github\.com\//, '')
+    .replace(/\/$/, '');
+  if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(login))
+    throw new GithubError(400, 'Use um nome de usuário do GitHub, um link de gist ou um link raw.');
+  const name = rulesFileName(gameId);
+  for (let page = 1; page <= 3; page++) {
+    const list = await gh<Gist[]>(
+      `/users/${encodeURIComponent(login)}/gists?per_page=100&page=${page}`,
+      token,
+    );
+    const hit = list.find((g) => name in g.files);
+    if (hit) {
+      const g = await gh<Gist>(`/gists/${hit.id}`, token);
+      return readRulesFile(g.files[name], gameId, g.owner?.login ?? login);
+    }
+    if (list.length < 100) break;
+  }
+  throw new GithubError(404, `${login} ainda não publicou regras desse jogo.`);
 }

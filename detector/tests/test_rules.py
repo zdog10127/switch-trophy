@@ -69,7 +69,14 @@ def test_counter_matches_gte_and_eq():
 def test_build_evaluator_skips_manual_and_flags_later_phases(tmp_path: Path):
     assert build_evaluator(with_defaults({"type": "manual"}), tmp_path, PACK_RES, None) is None
     with pytest.raises(NotImplementedError, match="Fase 5"):
-        build_evaluator(with_defaults({"type": "ocr", "region": [0, 0, 1, 1], "pattern": "x"}), tmp_path, PACK_RES, None)
+        build_evaluator(
+            with_defaults({"type": "sequence", "steps": [{"type": "manual"}, {"type": "manual"}], "withinSec": 2}),
+            tmp_path,
+            PACK_RES,
+            None,
+        )
+    with pytest.raises(RuntimeError, match="OCR"):
+        build_evaluator(with_defaults({"type": "ocr", "region": [0, 0, 1, 1], "texts": ["oi"]}), tmp_path, PACK_RES, None)
     with pytest.raises(RuntimeError, match="OCR"):
         build_evaluator({"type": "counter", "region": [0, 0, 1, 1], "gte": 1}, tmp_path, PACK_RES, None)
 

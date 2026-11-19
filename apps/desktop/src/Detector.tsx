@@ -14,7 +14,14 @@ const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR');
 
 export function Detector({ status, version }: { status: DetectorStatus | null; version: DataVersion }) {
   const [config, setConfig] = useState<DetectorConfig | null>(null);
-  const [form, setForm] = useState({ obsHost: '', obsPort: '4455', source: '', fps: '3', autostart: false });
+  const [form, setForm] = useState({
+    obsHost: '',
+    obsPort: '4455',
+    source: '',
+    fps: '3',
+    autostart: false,
+    learn: true,
+  });
   const [password, setPassword] = useState('');
   const [clearPassword, setClearPassword] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -32,6 +39,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
       source: c.source,
       fps: String(c.fps),
       autostart: c.autostart,
+      learn: c.learn,
     });
   }, []);
 
@@ -65,6 +73,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
         source: form.source.trim(),
         fps: Number(form.fps),
         autostart: form.autostart,
+        learn: form.learn,
       };
       if (password) body.password = password;
       else if (clearPassword) body.password = null;
@@ -229,6 +238,14 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
               onChange={(e) => setForm({ ...form, autostart: e.target.checked })}
             />
             Iniciar o detector junto com o servidor
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.learn}
+              onChange={(e) => setForm({ ...form, learn: e.target.checked })}
+            />
+            Aprender sozinho quando eu colar um selo à mão (cria uma regra de texto)
           </label>
           <div className="row">
             <button type="submit" className="btn primary" disabled={saving}>

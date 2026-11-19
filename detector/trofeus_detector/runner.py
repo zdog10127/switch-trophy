@@ -13,6 +13,8 @@ from .client import ServerClient, ServerError
 from .engine import Engine
 from .obs import ANALYSIS_SIZE, ObsApi, ObsError, SourceGuard
 from .packs import find_pack
+from .calibrate import CalibrationError, save_text_rule
+from .learn import FrameBuffer, propose_text_rule
 from .rules import OcrReader
 
 log = logging.getLogger("trofeus.runner")
@@ -42,6 +44,8 @@ class Runner:
         connect_obs: Callable[[dict], ObsApi],
         ocr_factory: Callable[[], OcrReader | None] = lambda: None,
         clock: Callable[[], float] = time.monotonic,
+        wall_clock: Callable[[], float] = time.time,
+        learn_inline: bool = False,
     ):
         self.server = server
         self.packs_dir = packs_dir
@@ -63,6 +67,13 @@ class Runner:
         self.unlocked: set[str] = set()
         self._next = {"guard": 0.0, "session": 0.0, "unlocked": 0.0, "heartbeat": 0.0, "reconnect": 0.0}
         self._last_status: Status | None = None
+        # learning by marking (docs/DETECCAO.md)
+        self.learn_enabled = bool(self.config.get("learn", True))
+        self.buffer = FrameBuffer(clock=wall_clock)
+        self.learn_inline = learn_inline
+        self._learner: threading.Thread | None = None
+        self._learn_reader: OcrReader | None = None
+        self._learn_reader_tried = False
 
     # ---- status ----
     def _report(self, st: Status, force: bool = False) -> None:
@@ -142,15 +153,88 @@ class Runner:
                     if pack is None:
                         log.warning("pack %s não encontrado em %s", gid, self.packs_dir)
                     else:
-                        needs_ocr = any(s["rule"]["type"] == "counter" for s in pack.selos)
+                        needs_ocr = any(s["rule"]["type"] in ("counter", "ocr") for s in pack.selos)
                         self.engine = Engine(pack, self._ocr_reader() if needs_ocr else None, clock=self.clock)
                         self._pack_mtime = self._mtime(pack)
                         for p in self.engine.problems:
                             log.warning("regra ignorada: %s", p)
                         log.info("jogo ativo: %s (%d selos automáticos)", pack.title, self.engine.automatic)
+            if self.learn_enabled:
+                self._poll_learn()
         if self.game_id and now >= self._next["unlocked"]:
             self._next["unlocked"] = now + UNLOCKED_EVERY_S
             self.unlocked = self.server.unlocked(self.game_id)
+
+    # ---- learning by marking ----
+    def _poll_learn(self) -> None:
+        if self._learner is not None and self._learner.is_alive():
+            return
+        for item in self.server.learn_queue():
+            if item.get("gameId") != self.game_id or self.engine is None:
+                self._learn_result(item, False, reason="o selo é de outro jogo que não o ativo")
+                continue
+            if self.learn_inline:
+                self._learn(item)
+            else:
+                self._learner = threading.Thread(target=self._learn, args=(item,), daemon=True)
+                self._learner.start()
+            return  # one at a time
+
+    def _reader_for_learning(self) -> OcrReader | None:
+        # A separate OCR instance: the learner runs in its own thread.
+        if not self._learn_reader_tried:
+            self._learn_reader_tried = True
+            try:
+                self._learn_reader = self.ocr_factory()
+            except Exception as e:  # noqa: BLE001
+                log.warning("OCR indisponível para aprender: %s", e)
+        return self._learn_reader
+
+    def _learn(self, item: dict) -> None:
+        from datetime import datetime
+
+        reader = self._reader_for_learning()
+        engine = self.engine
+        if reader is None or not hasattr(reader, "read_lines") or engine is None:
+            self._learn_result(item, False, reason="OCR indisponível: rode pnpm detector:setup")
+            return
+        try:
+            at = datetime.fromisoformat(str(item["unlockedAt"]).replace("Z", "+00:00")).timestamp()
+        except (KeyError, ValueError):
+            self._learn_result(item, False, reason="horário inválido")
+            return
+        frames = self.buffer.snapshot()
+        if len(frames) < 3:
+            self._learn_result(item, False, reason="o detector ainda não tinha imagens desse momento")
+            return
+        try:
+            prop = propose_text_rule(frames, at, reader.read_lines, engine.pack.resolution)  # type: ignore[attr-defined]
+        except Exception as e:  # noqa: BLE001
+            log.warning("aprendizado falhou: %s", e)
+            self._learn_result(item, False, reason="erro ao ler a tela")
+            return
+        if prop is None:
+            self._learn_result(item, False, reason="não achei um texto novo na tela perto desse momento")
+            return
+        try:
+            rule = save_text_rule(
+                self.packs_dir, item["gameId"], item["seloId"], tuple(prop.region), [prop.text],
+                learned=True, only_if_manual=True,
+            )  # fmt: skip
+        except CalibrationError as e:
+            self._learn_result(item, False, reason=str(e))
+            return
+        if rule is None:
+            self._learn_result(item, False, reason="o selo já tem uma regra feita à mão")
+            return
+        log.info('aprendi o selo %s pelo texto "%s" em %s', item["seloId"], prop.text, prop.region)
+        self._learn_result(item, True, text=prop.text, region=prop.region)
+
+    def _learn_result(self, item: dict, ok: bool, **extra) -> None:
+        try:
+            self.server.learn_result(item["id"], ok, **extra)
+        except ServerError as e:
+            log.warning("não deu para avisar o servidor do aprendizado: %s", e)
 
     @staticmethod
     def _mtime(pack) -> float:
@@ -177,14 +261,19 @@ class Runner:
             if not self.game_id:
                 self._report(Status("no_game", "Escolha o jogo ativo no hub ou no painel", self._guard_status.kind, self._guard_status.device))
                 return
-            if self.engine is None or self.engine.automatic == 0:
-                self._report(
-                    Status("running", "Nenhuma regra automática neste jogo: só manual por enquanto", self._guard_status.kind, self._guard_status.device)
-                )
-                return
             frame = self.obs.screenshot(self.guard.source, *ANALYSIS_SIZE)  # type: ignore[union-attr]
         except ObsError as e:
             self._drop_obs(str(e))
+            return
+        if self.learn_enabled:
+            self.buffer.add(frame)
+        if self.engine is None or self.engine.automatic == 0:
+            msg = (
+                "Nenhuma regra automática ainda: cole selos à mão e eu aprendo o que aparece na tela"
+                if self.learn_enabled
+                else "Nenhuma regra automática neste jogo: só manual por enquanto"
+            )
+            self._report(Status("running", msg, self._guard_status.kind, self._guard_status.device))
             return
         self._report(self._guard_status)
 

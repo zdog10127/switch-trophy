@@ -30,8 +30,8 @@ Limite conhecido: um PC ligado por HDMI na placa passa na checagem. Para uso pes
 
 | Tipo | O que faz | Campos principais |
 | --- | --- | --- |
-| `template` | Procura um recorte de imagem numa região (OpenCV `matchTemplate`, `TM_CCOEFF_NORMED`) | `ref`, `region`, `confidence` |
-| `ocr` | Lê texto numa região e compara com uma expressão regular | `region`, `pattern`, `confidence` |
+| `template` | Procura um recorte de imagem numa região (casamento robusto, ver abaixo); sem o recorte no PC, usa a impressão digital | `ref` e/ou `fingerprint`, `region`, `confidence`, `learned` |
+| `ocr` | Lê texto numa região (rapidocr local) e compara com frases esperadas, tolerando erros de leitura, ou com uma expressão regular | `region`, `texts` ou `pattern`, `confidence`, `learned` |
 | `counter` | Lê um número numa região e dispara ao atingir um valor | `region`, `gte` ou `eq` |
 | `sequence` | Duas ou mais regras em ordem dentro de uma janela de tempo | `steps`, `withinSec` |
 | `manual` | Sem detecção, só pelo painel | — |
@@ -62,6 +62,52 @@ Ferramenta para montar as regras sem editar JSON à mão:
 3. Testa a regra ao vivo e mostra a confiança medida, para escolher o limite.
 
 As imagens em `refs/` são do usuário, ficam no `.gitignore` e nunca são distribuídas com o projeto.
+
+## Regras de texto (compartilháveis)
+
+Uma regra `ocr` com `texts` não guarda nenhuma imagem do jogo: só a região e as frases (ex.: `["Casa quitada", "Home paid off"]`). Por isso ela pode ir para o git e ser compartilhada, e quem baixar o pack já tem o selo automático.
+
+- O texto lido e as frases são normalizados (sem acento, minúsculas, só letras e números) e comparados por semelhança (`TEXT_SIMILARITY` = 0,78), então "LUA 0BTIDA" ainda bate com "Lua obtida".
+- A pontuação é a confiança do OCR × a semelhança. Regiões lisas (sem variação) nem passam pelo OCR, e cada região é lida uma vez por quadro.
+- No Calibrar, o modo **Texto** lê a área marcada ("Ler texto da área"), deixa editar as frases (uma por linha) e salva a regra.
+
+## Aprender colando
+
+Com o detector rodando e a opção "Aprender sozinho" ligada (padrão), marcar um selo manual à mão faz o detector aprender:
+
+1. O detector guarda os últimos ~13 s de quadros (960×540, em memória).
+2. O servidor põe o selo numa fila (`GET /api/detector/learn`); o detector compara os quadros dos últimos 9 s com os anteriores e procura um texto novo (≥ 4 caracteres, com letras) que apareceu só perto do momento em que o selo foi colado. Texto fixo de HUD é descartado.
+3. Achou: grava no pack uma regra `ocr` com `learned`, `confirm: true` e confiança 0,7, e avisa o hub (`rule.learned`). Não achou: avisa e nada muda.
+4. Da próxima vez que o texto aparecer, o selo vira candidato no painel. Após **2 aceites** a regra passa a desbloquear sozinha (`confirm: false`); após **3 recusas** ela volta a `manual`.
+
+## Recorte robusto
+
+Para uma regra calibrada numa placa funcionar em outra (cor, brilho, gama, compressão e corte diferentes), o detector tenta, em ordem, e para no primeiro que passar da confiança:
+
+1. **Cor** (`TM_CCOEFF_NORMED`): já ignora mudanças lineares de brilho e contraste.
+2. **Bordas** (magnitude do gradiente): ignora tom de cor e gama.
+3. **Escalas vizinhas** (0,92 a 1,08): placas que cortam ou esticam um pouco a imagem.
+4. **Pontos característicos (ORB)** com ajuste de escala/deslocamento, sem rotação. A nota do ORB fica sempre abaixo da confiança da regra, então sozinho ele **só gera candidato**, nunca cola o selo.
+
+Janelas sem variação (fundo liso) são descartadas antes da comparação, porque ali a correlação normalizada divide por quase zero e daria acertos falsos.
+
+## Impressão digital (regras de imagem compartilháveis)
+
+Ao salvar uma regra de imagem, o calibrador grava também `fingerprint`: `box` (onde o recorte fica), `hash` (pHash + dHash, 128 bits) e `colors` (cor média de uma grade 3×3). Isso reconhece o elemento, mas não dá para transformar de volta na imagem do jogo, então pode ir no `pack.json` e ser compartilhado (regra 5).
+
+- No PC que calibrou, o recorte em `refs/` continua sendo usado. Onde ele não existe, o detector usa a impressão digital.
+- A busca olha a posição gravada com folga de 40 px e escalas 0,94/1,00/1,06. Semelhança ≥ 0,84 conta como acerto; abaixo de 0,76 é descartada. Nos testes, o elemento na tela dá 0,86–0,98 (mesmo com brilho, gama, cor, zoom de 6 % e JPEG 35) e telas sem ele ficam em ≤ 0,70.
+- O botão "Testar" do Calibrar mostra também a nota da impressão digital, que é o que outras pessoas vão receber.
+- Regras antigas ganham a impressão digital na hora de exportar (`python -m trofeus_detector fingerprint-pack`).
+
+## Compartilhar regras
+
+No Calibrar, a seção **Compartilhar regras** de cada jogo:
+
+- **Publicar no meu GitHub**: grava `trofeus-regras-<jogo>.json` num Gist público do usuário (escopo `gist`, o mesmo do perfil). **Baixar arquivo** gera o mesmo JSON para pôr num repositório.
+- **Importar**: aceita um usuário do GitHub, um link de gist ou um link `raw.githubusercontent.com`. O arquivo é validado pelo schema (`sharedRulesSchema`) no hub e de novo no servidor.
+- Só viajam regras sem arte do jogo: texto (sem `pattern`, porque uma expressão regular de terceiros poderia travar o detector) e imagem só com `fingerprint` (sem `ref`).
+- A importação só preenche selos que ainda estão `manual`; nunca substitui uma regra feita no PC. As regras importadas entram com `confirm: true` e `learned.from = "github:<usuário>"`, e seguem a mesma promoção das aprendidas: 2 aceites → automática, 3 recusas → volta a manual.
 
 ## Estado atual dos packs
 

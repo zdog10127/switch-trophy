@@ -73,6 +73,13 @@ export function App() {
   const mainRef = useRef<HTMLElement>(null);
   const [github, setGithub] = useState<GithubSession | null>(loadSession);
   const [lastSync, setLastSync] = useState<{ at: string; error?: string } | null>(null);
+  const [notes, setNotes] = useState<{ id: number; ok: boolean; text: string }[]>([]);
+  const noteId = useRef(0);
+  const note = useCallback((ok: boolean, text: string) => {
+    const id = ++noteId.current;
+    setNotes((n) => [...n.slice(-2), { id, ok, text }]);
+    setTimeout(() => setNotes((n) => n.filter((x) => x.id !== id)), 9000);
+  }, []);
   const githubRef = useRef(github);
   githubRef.current = github;
   const syncTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -179,6 +186,22 @@ export function App() {
         if (e.type === 'selo.unlocked' || e.type === 'selo.reverted') scheduleSync();
         if (e.type === 'selo.reverted') playCue('desfazer');
         if (e.type === 'candidate.created') playCue('candidato');
+        if (e.type === 'rule.learned') {
+          const d = e.data;
+          if (d.change === 'learned') {
+            playCue('candidato');
+            note(
+              true,
+              `Aprendi “${d.seloName}” pelo texto “${d.text ?? ''}”. Nas próximas vezes peço confirmação no painel.`,
+            );
+          } else if (d.change === 'failed')
+            note(false, `Não consegui aprender “${d.seloName}”: ${d.reason ?? 'sem detalhes'}.`);
+          else if (d.change === 'promoted')
+            note(true, `“${d.seloName}” agora é automático: confirmado ${'2'} vezes.`);
+          else note(false, `Desliguei a regra aprendida de “${d.seloName}”: foi recusada 3 vezes.`);
+          setVersion((v) => ({ ...v, n: v.n + 1 }));
+          api<GameSummary[]>('/games').then(setGames, () => undefined);
+        }
         if (e.type === 'detector.status') setDetector(e.data);
         if (e.type === 'preferences.changed') setArtStyle(e.data.artStyle);
         if (e.type === 'candidate.created' || e.type === 'candidate.resolved') {
@@ -192,7 +215,7 @@ export function App() {
         if (on) load().catch(() => undefined);
       },
     );
-  }, [load, push, loadPending, scheduleSync]);
+  }, [load, push, loadPending, scheduleSync, note]);
 
   const go = (r: Route) => {
     location.hash = routeHref(r);
@@ -321,7 +344,7 @@ export function App() {
         )}
         {route?.page === 'celular' && <Pairing />}
         {route?.page === 'detector' && <Detector status={detector} version={version} />}
-        {route?.page === 'calibrar' && <Calibrar games={games} session={session} />}
+        {route?.page === 'calibrar' && <Calibrar games={games} session={session} github={github} />}
         {route?.page === 'conta' && (
           <Conta session={github} onSession={setGithub} lastSync={lastSync} onSynced={setLastSync} />
         )}
@@ -336,6 +359,13 @@ export function App() {
           />
         )}
         <Celebration item={current} scale={0.72} />
+        <div className="notes" aria-live="polite">
+          {notes.map((n) => (
+            <p key={n.id} className={`note ${n.ok ? 'ok' : 'bad'}`}>
+              {n.text}
+            </p>
+          ))}
+        </div>
       </main>
     </div>
   );

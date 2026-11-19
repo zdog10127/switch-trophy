@@ -112,6 +112,8 @@ class FakeServer:
         self.unlocks: list[tuple[str, float]] = []
         self.candidates: list[tuple[str, float]] = []
         self.already: set[str] = set()
+        self.learn_items: list[dict[str, Any]] = []
+        self.learn_results: list[dict[str, Any]] = []
 
     def config(self) -> dict[str, Any]:
         return self.cfg
@@ -127,6 +129,13 @@ class FakeServer:
 
     def unlock(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
         self.unlocks.append((selo_id, confidence))
+
+    def learn_queue(self) -> list[dict[str, Any]]:
+        items, self.learn_items = self.learn_items, []
+        return items
+
+    def learn_result(self, item_id: int, ok: bool, **extra: Any) -> None:
+        self.learn_results.append({"id": item_id, "ok": ok, **extra})
 
     def candidate(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
         self.candidates.append((selo_id, confidence))

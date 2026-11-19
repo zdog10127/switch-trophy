@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { RARITY_LABEL, type DetectionType, type GameDetail, type GameSummary } from '@trofeus/shared';
-import { api, Icon, Selo } from '@trofeus/ui';
+import { api, Icon, Selo, type GithubSession } from '@trofeus/ui';
+import { ShareRules } from './ShareRules';
 
 type Box = [number, number, number, number];
 type Mode = 'ref' | 'region';
+type TestResult = { self: number; live: number[]; fingerprint?: { self: number; live: number[] } };
+/** A shared copy of an image rule (fingerprint only) counts as a sure match from here (vision.py). */
+const FINGERPRINT_STRONG = 0.84;
 
 const DETECTION_LABEL: Record<DetectionType, string> = {
   manual: 'manual',
@@ -24,7 +28,15 @@ function padBox(b: Box, res: [number, number], pad = 80): Box {
 
 const tone = (score: number, min: number) => (score >= min ? 'ok' : score >= 0.6 ? 'warn' : 'bad');
 
-export function Calibrar({ games, session }: { games: GameSummary[]; session: string | null }) {
+export function Calibrar({
+  games,
+  session,
+  github,
+}: {
+  games: GameSummary[];
+  session: string | null;
+  github: GithubSession | null;
+}) {
   const [gameId, setGameId] = useState<string>(session ?? games[0]?.id ?? '');
   const [game, setGame] = useState<GameDetail | null>(null);
   const [seloId, setSeloId] = useState('');
@@ -35,9 +47,11 @@ export function Calibrar({ games, session }: { games: GameSummary[]; session: st
   const [regionTouched, setRegionTouched] = useState(false);
   const [confidence, setConfidence] = useState(0.88);
   const [confirm, setConfirm] = useState(false);
+  const [kind, setKind] = useState<'imagem' | 'texto'>('imagem');
+  const [texts, setTexts] = useState('');
   const [stable, setStable] = useState(2);
   const [busy, setBusy] = useState<string | null>(null);
-  const [result, setResult] = useState<{ self: number; live: number[] } | null>(null);
+  const [result, setResult] = useState<TestResult | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -109,7 +123,7 @@ export function Calibrar({ games, session }: { games: GameSummary[]; session: st
   const test = (live: number) =>
     run(live ? 'ao vivo' : 'testar', async () => {
       if (!frame || !ref || !region) return;
-      const r = await api<{ self: number; live: number[] }>('/calibrate/test', {
+      const r = await api<TestResult>('/calibrate/test', {
         method: 'POST',
         body: { gameId, frame: frame.name, ref, region, live },
       });
@@ -300,85 +314,154 @@ export function Calibrar({ games, session }: { games: GameSummary[]; session: st
           <h2>
             <span className="step-n">4</span> Testar e salvar
           </h2>
-          <div className="form-grid">
-            <label htmlFor="cal-conf">Confiança mínima</label>
-            <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <input
-                id="cal-conf"
-                type="range"
-                min={0.6}
-                max={0.98}
-                step={0.01}
-                value={confidence}
-                onChange={(e) => setConfidence(Number(e.target.value))}
-                style={{ flex: 1, accentColor: '#8db4ff' }}
-              />
-              <strong style={{ width: 48, textAlign: 'right' }}>{Math.round(confidence * 100)}%</strong>
-            </div>
-            <label htmlFor="cal-stable">Quadros seguidos</label>
-            <select
-              id="cal-stable"
-              className="input"
-              value={stable}
-              onChange={(e) => setStable(Number(e.target.value))}
+          <div className="row" role="group" aria-label="Tipo de regra">
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={kind === 'imagem'}
+              onClick={() => setKind('imagem')}
             >
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                  {n === 2 ? ' (padrão)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-          <label className="check">
-            <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-            Sempre pedir confirmação no painel do celular
-          </label>
-          <div className="row">
-            <button type="button" className="btn" onClick={() => test(0)} disabled={!ready || !!busy}>
-              <Icon name="alvo" size={18} />
-              {busy === 'testar' ? 'Testando…' : 'Testar neste quadro'}
+              <Icon name="camera" size={18} /> Imagem (recorte)
             </button>
-            <button type="button" className="btn" onClick={() => test(6)} disabled={!ready || !!busy}>
-              <Icon name="ao_vivo" size={18} />
-              {busy === 'ao vivo' ? 'Lendo 6 quadros…' : 'Testar ao vivo'}
-            </button>
-            <button type="button" className="btn primary" onClick={save} disabled={!ready || !selo || !!busy}>
-              <Icon name="salvar" size={18} />
-              {busy === 'salvar' ? 'Salvando…' : 'Salvar regra'}
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={kind === 'texto'}
+              onClick={() => setKind('texto')}
+            >
+              <Icon name="detector" size={18} /> Texto (mensagem na tela)
             </button>
           </div>
-
-          {result && (
-            <div className="results" aria-live="polite">
-              <div>
-                Neste quadro:{' '}
-                <span className={`score ${tone(result.self, confidence)}`}>
-                  {Math.round(result.self * 100)}%
-                </span>
-              </div>
-              {result.live.length > 0 && (
-                <div>
-                  Ao vivo:{' '}
-                  {result.live.map((s, i) => (
-                    <span key={i} className={`score ${tone(s, confidence)}`}>
-                      {Math.round(s * 100)}%
-                    </span>
+          {kind === 'texto' ? (
+            <TextRuleForm
+              gameId={gameId}
+              selo={selo}
+              frame={frame}
+              region={ref}
+              texts={texts}
+              setTexts={setTexts}
+              confirm={confirm}
+              setConfirm={setConfirm}
+              onSaved={async (name) => {
+                await loadGame();
+                setNotice({
+                  ok: true,
+                  text: `Regra de texto salva: “${name}” agora é automático. Ela não guarda imagem do jogo, então pode ser compartilhada.`,
+                });
+              }}
+              onError={(text) => setNotice({ ok: false, text })}
+            />
+          ) : (
+            <>
+              <div className="form-grid">
+                <label htmlFor="cal-conf">Confiança mínima</label>
+                <div className="row" style={{ flexWrap: 'nowrap' }}>
+                  <input
+                    id="cal-conf"
+                    type="range"
+                    min={0.6}
+                    max={0.98}
+                    step={0.01}
+                    value={confidence}
+                    onChange={(e) => setConfidence(Number(e.target.value))}
+                    style={{ flex: 1, accentColor: '#8db4ff' }}
+                  />
+                  <strong style={{ width: 48, textAlign: 'right' }}>{Math.round(confidence * 100)}%</strong>
+                </div>
+                <label htmlFor="cal-stable">Quadros seguidos</label>
+                <select
+                  id="cal-stable"
+                  className="input"
+                  value={stable}
+                  onChange={(e) => setStable(Number(e.target.value))}
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                      {n === 2 ? ' (padrão)' : ''}
+                    </option>
                   ))}
+                </select>
+              </div>
+              <label className="check">
+                <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
+                Sempre pedir confirmação no painel do celular
+              </label>
+              <div className="row">
+                <button type="button" className="btn" onClick={() => test(0)} disabled={!ready || !!busy}>
+                  <Icon name="alvo" size={18} />
+                  {busy === 'testar' ? 'Testando…' : 'Testar neste quadro'}
+                </button>
+                <button type="button" className="btn" onClick={() => test(6)} disabled={!ready || !!busy}>
+                  <Icon name="ao_vivo" size={18} />
+                  {busy === 'ao vivo' ? 'Lendo 6 quadros…' : 'Testar ao vivo'}
+                </button>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={save}
+                  disabled={!ready || !selo || !!busy}
+                >
+                  <Icon name="salvar" size={18} />
+                  {busy === 'salvar' ? 'Salvando…' : 'Salvar regra'}
+                </button>
+              </div>
+
+              {result && (
+                <div className="results" aria-live="polite">
+                  <div>
+                    Neste quadro:{' '}
+                    <span className={`score ${tone(result.self, confidence)}`}>
+                      {Math.round(result.self * 100)}%
+                    </span>
+                  </div>
+                  {result.live.length > 0 && (
+                    <div>
+                      Ao vivo:{' '}
+                      {result.live.map((s, i) => (
+                        <span key={i} className={`score ${tone(s, confidence)}`}>
+                          {Math.round(s * 100)}%
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {result.fingerprint && (
+                    <div>
+                      Impressão digital (o que outras pessoas recebem):{' '}
+                      {[result.fingerprint.self, ...result.fingerprint.live].map((s, i) => (
+                        <span key={i} className={`score ${tone(s, FINGERPRINT_STRONG)}`}>
+                          {Math.round(s * 100)}%
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <p className="muted" style={{ margin: 0 }}>
+                    {liveMin === null
+                      ? 'Use “Testar ao vivo” com o evento na tela para medir a confiança real, e com o evento fora da tela para ver se nada dispara à toa.'
+                      : liveMin >= confidence
+                        ? 'Todos os quadros passaram do mínimo: com o evento na tela, o selo seria colado sozinho.'
+                        : liveMin >= 0.6
+                          ? 'Alguns quadros ficaram abaixo do mínimo: viraria candidato no painel. Ajuste o recorte ou a confiança.'
+                          : 'Abaixo de 60%: o detector não reconheceria. Se o evento estava fora da tela, isso é bom (sem falso positivo).'}
+                  </p>
                 </div>
               )}
-              <p className="muted" style={{ margin: 0 }}>
-                {liveMin === null
-                  ? 'Use “Testar ao vivo” com o evento na tela para medir a confiança real, e com o evento fora da tela para ver se nada dispara à toa.'
-                  : liveMin >= confidence
-                    ? 'Todos os quadros passaram do mínimo: com o evento na tela, o selo seria colado sozinho.'
-                    : liveMin >= 0.6
-                      ? 'Alguns quadros ficaram abaixo do mínimo: viraria candidato no painel. Ajuste o recorte ou a confiança.'
-                      : 'Abaixo de 60%: o detector não reconheceria. Se o evento estava fora da tela, isso é bom (sem falso positivo).'}
-              </p>
-            </div>
+            </>
           )}
         </section>
+      )}
+
+      {game && (
+        <ShareRules
+          gameId={game.id}
+          gameTitle={game.title}
+          github={github}
+          onImported={async (text) => {
+            await loadGame();
+            setNotice({ ok: true, text });
+          }}
+          onError={(text) => setNotice({ ok: false, text })}
+        />
       )}
 
       {notice && (
@@ -496,5 +579,117 @@ function BoxInput({
         </label>
       ))}
     </fieldset>
+  );
+}
+
+/** Text rule: OCR reads the marked region; the expected phrases are saved (no image of the game). */
+function TextRuleForm({
+  gameId,
+  selo,
+  frame,
+  region,
+  texts,
+  setTexts,
+  confirm,
+  setConfirm,
+  onSaved,
+  onError,
+}: {
+  gameId: string;
+  selo: { id: string; name: string } | null;
+  frame: { name: string; url: string };
+  region: Box | null;
+  texts: string;
+  setTexts: (t: string) => void;
+  confirm: boolean;
+  setConfirm: (v: boolean) => void;
+  onSaved: (seloName: string) => Promise<void>;
+  onError: (text: string) => void;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [read, setRead] = useState<{ text: string; confidence: number } | null>(null);
+  const list = texts
+    .split('\n')
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2);
+
+  const readText = async () => {
+    if (!region) return;
+    setBusy('ler');
+    try {
+      const r = await api<{ text: string; confidence: number }>('/calibrate/read-text', {
+        method: 'POST',
+        body: { gameId, frame: frame.name, region },
+      });
+      setRead(r);
+      if (r.text && !texts.trim()) setTexts(r.text);
+    } catch (e) {
+      onError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const save = async () => {
+    if (!region || !selo || list.length === 0) return;
+    setBusy('salvar');
+    try {
+      await api('/calibrate/save-text', {
+        method: 'POST',
+        body: { gameId, seloId: selo.id, region, texts: list, confirm, confidence: 0.75 },
+      });
+      await onSaved(selo.name);
+    } catch (e) {
+      onError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <>
+      <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
+        Marque no passo 3 a área onde a mensagem aparece (use “Recorte”, com uma folga em volta). O detector
+        lê o texto dessa área e compara com as frases abaixo, tolerando pequenos erros de leitura.
+      </p>
+      <div className="row">
+        <button type="button" className="btn" onClick={readText} disabled={!region || !!busy}>
+          <Icon name="alvo" size={18} />
+          {busy === 'ler' ? 'Lendo…' : 'Ler texto da área'}
+        </button>
+        {read && (
+          <span className="muted" aria-live="polite">
+            Li: “{read.text || '(nada)'}” · confiança {Math.round(read.confidence * 100)}%
+          </span>
+        )}
+      </div>
+      <label htmlFor="cal-texts" style={{ fontSize: 14, color: '#c9d1da' }}>
+        Frases esperadas (uma por linha; pode pôr em português e em inglês)
+      </label>
+      <textarea
+        id="cal-texts"
+        className="input"
+        rows={3}
+        style={{ padding: 10, minHeight: 84, resize: 'vertical' }}
+        value={texts}
+        onChange={(e) => setTexts(e.target.value)}
+        placeholder={'Você obteve a Ocarina\nYou got the Ocarina'}
+      />
+      <label className="check">
+        <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
+        Sempre pedir confirmação no painel do celular
+      </label>
+      <div className="row">
+        <button
+          type="button"
+          className="btn primary"
+          onClick={save}
+          disabled={!region || !selo || list.length === 0 || !!busy}
+        >
+          <Icon name="salvar" size={18} />
+          {busy === 'salvar' ? 'Salvando…' : 'Salvar regra de texto'}
+        </button>
+      </div>
+    </>
   );
 }

@@ -187,6 +187,40 @@ def cmd_save_rule(args: argparse.Namespace) -> int:
     return _emit({"ok": True, "rule": rule})
 
 
+def cmd_read_text(args: argparse.Namespace) -> int:
+    """Reads the text inside one region of a captured frame (calibrator, text mode)."""
+    from .calibrate import CalibrationError, load_frame, parse_box, read_text
+
+    res = _res(args.res)
+    try:
+        return _emit(read_text(load_frame(Path(args.frame), res), parse_box(args.region), res, _ocr()))
+    except CalibrationError as e:
+        return _emit({"error": str(e)})
+
+
+def cmd_save_text_rule(args: argparse.Namespace) -> int:
+    from .calibrate import CalibrationError, parse_box, save_text_rule
+
+    texts = [t for t in json.loads(args.texts) if isinstance(t, str)]
+    try:
+        rule = save_text_rule(
+            Path(args.packs), args.game, args.selo, parse_box(args.region), texts,
+            confidence=args.confidence, confirm=args.confirm, stable=args.stable, cooldown=args.cooldown,
+        )  # fmt: skip
+    except CalibrationError as e:
+        return _emit({"error": str(e)})
+    return _emit({"ok": True, "rule": rule})
+
+
+def cmd_fingerprint_pack(args: argparse.Namespace) -> int:
+    from .calibrate import CalibrationError, fingerprint_pack
+
+    try:
+        return _emit({"ok": True, **fingerprint_pack(Path(args.packs), args.game)})
+    except CalibrationError as e:
+        return _emit({"error": str(e)})
+
+
 def cmd_store_password(_args: argparse.Namespace) -> int:
     """Reads the obs-websocket password from stdin and keeps it in the OS keychain (empty clears it)."""
     import keyring
@@ -268,6 +302,29 @@ def main(argv: list[str] | None = None) -> int:
     sr.add_argument("--stable", type=int, default=2)
     sr.add_argument("--cooldown", type=int, default=30)
     sr.set_defaults(fn=cmd_save_rule)
+
+    rt = sub.add_parser("read-text", help="lê o texto de uma região (calibrador)")
+    rt.add_argument("--frame", required=True)
+    rt.add_argument("--res", default="1920,1080")
+    rt.add_argument("--region", required=True)
+    rt.set_defaults(fn=cmd_read_text)
+
+    st = sub.add_parser("save-text-rule", help="grava uma regra de texto no pack (calibrador)")
+    st.add_argument("--packs", default=str(root / "packs"))
+    st.add_argument("--game", required=True)
+    st.add_argument("--selo", required=True)
+    st.add_argument("--region", required=True)
+    st.add_argument("--texts", required=True, help='lista JSON, ex.: ["Lua obtida", "Moon get"]')
+    st.add_argument("--confidence", type=float, default=0.75)
+    st.add_argument("--confirm", action="store_true")
+    st.add_argument("--stable", type=int, default=1)
+    st.add_argument("--cooldown", type=int, default=30)
+    st.set_defaults(fn=cmd_save_text_rule)
+
+    fp = sub.add_parser("fingerprint-pack", help="cria a impressão digital das regras de imagem antigas (compartilhar)")
+    fp.add_argument("--packs", required=True)
+    fp.add_argument("--game", required=True)
+    fp.set_defaults(fn=cmd_fingerprint_pack)
 
     sp = sub.add_parser("store-password", help="guarda a senha do obs-websocket (stdin) no cofre do sistema")
     sp.set_defaults(fn=cmd_store_password)
