@@ -1,0 +1,240 @@
+/* Animations from design/prototype.html, shared by overlay and panel. */
+@keyframes cardin {
+  0% {
+    transform: translateY(120%) rotate(6deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(-4%) rotate(-2deg);
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  84% {
+    transform: translateY(0) rotate(-1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120%) rotate(4deg);
+    opacity: 0;
+  }
+}
+@keyframes sketchout {
+  0%,
+  10% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes stampin {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(0.88) rotate(5deg);
+  }
+  32% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+  38%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes ink {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  29% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes write {
+  0%,
+  30% {
+    stroke-dashoffset: 260;
+  }
+  46%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  38%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drop {
+  0% {
+    transform: translateY(-200px) scale(0.5) rotate(-12deg);
+    opacity: 0;
+  }
+  14% {
+    transform: translateY(0) scale(1.15) rotate(4deg);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.94);
+  }
+  26%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-30px) rotate(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1100px) rotate(540deg);
+    opacity: 1;
+  }
+}
+@keyframes overlay {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes justgot {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes shine {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+}
+@keyframes sweep {
+  0%,
+  27% {
+    left: -50%;
+    opacity: 0;
+  }
+  29% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+@keyframes raysin {
+  0%,
+  24% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  34%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes titlein {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+    letter-spacing: 0.2em;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes crownglow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgba(255, 211, 107, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 34px rgba(255, 211, 107, 0.85));
+  }
+}
+@keyframes lift {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

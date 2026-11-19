@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "dkb",
+  "title": "Donkey Kong Bananza",
+  "platform": "Switch 2",
+  "version": 1,
+  "theme": "selva",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Rei da Escavação",
+    "emblem": "banana",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "queda-no-subsolo",
+      "name": "Queda no Subsolo",
+      "description": "Desça para a primeira camada",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "nova-amiga",
+      "name": "Nova Amiga",
+      "description": "Conheça sua companheira de viagem",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-transformacao",
+      "name": "Primeira Transformação",
+      "description": "Desperte sua primeira transformação",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-transformacoes",
+      "name": "Todas as Transformações",
+      "description": "Desperte todas as transformações",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "nucleo",
+      "name": "Núcleo",
+      "description": "Chegue à camada mais funda",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chefe-das-profundezas",
+      "name": "Chefe das Profundezas",
+      "description": "Derrote o chefe final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-escavacao",
+      "name": "Primeira Escavação",
+      "description": "Cave seu primeiro túnel",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "picareta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camadas",
+      "name": "Camadas",
+      "description": "Explore 5 camadas",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-camadas",
+      "name": "Todas as Camadas",
+      "description": "Explore todas as camadas",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "demolidor",
+      "name": "Demolidor",
+      "description": "Derrube uma parede inteira",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cratera",
+      "name": "Cratera",
+      "description": "Abra um buraco do tamanho de uma casa",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "escalador",
+      "name": "Escalador",
+      "description": "Suba pela parede mais alta de uma camada",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cacador-de-gemas",
+      "name": "Caçador de Gemas",
+      "description": "Encontre 50 gemas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "colecao-de-gemas",
+      "name": "Coleção de Gemas",
+      "description": "Encontre 500 gemas",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fosseis",
+      "name": "Fósseis",
+      "description": "Encontre 20 fósseis",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todos-os-fosseis",
+      "name": "Todos os Fósseis",
+      "description": "Encontre todos os fósseis",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "roupas",
+      "name": "Roupas",
+      "description": "Compre 10 roupas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "baus-escondidos",
+      "name": "Baús Escondidos",
+      "description": "Abra 30 baús",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-escavar",
+      "name": "Sem Escavar",
+      "description": "Conclua um desafio sem quebrar o chão",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "corrida-subterranea",
+      "name": "Corrida Subterrânea",
+      "description": "Atravesse uma camada em menos de 5 min",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mestre-da-destruicao",
+      "name": "Mestre da Destruição",
+      "description": "Destrua 10000 blocos",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "picareta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-dano",
+      "name": "Sem Dano",
+      "description": "Vença um chefe sem tomar dano",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "alvo-certo",
+      "name": "Alvo Certo",
+      "description": "Acerte 20 alvos arremessando pedaços de terreno",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cristal-intacto",
+      "name": "Cristal Intacto",
+      "description": "Leve um cristal frágil até o fim sem quebrar",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

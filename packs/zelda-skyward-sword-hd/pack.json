@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "ss",
+  "title": "The Legend of Zelda: Skyward Sword HD",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "aurora",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Escolhido da Deusa",
+    "emblem": "lira",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "cerimonia-das-asas",
+      "name": "Cerimônia das Asas",
+      "description": "Vença a corrida de pássaros da academia",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "pena",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "espirito-da-espada",
+      "name": "Espírito da Espada",
+      "description": "Receba a espada da deusa",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-masmorra",
+      "name": "Primeira Masmorra",
+      "description": "Conclua a primeira masmorra",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chamas-sagradas",
+      "name": "Chamas Sagradas",
+      "description": "Purifique a espada nas três chamas",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sete-masmorras",
+      "name": "Sete Masmorras",
+      "description": "Conclua as 7 masmorras",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fim-do-selamento",
+      "name": "Fim do Selamento",
+      "description": "Derrote o chefe final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-voo",
+      "name": "Primeiro Voo",
+      "description": "Voe livremente sobre as nuvens",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mergulho-nas-nuvens",
+      "name": "Mergulho nas Nuvens",
+      "description": "Desça à superfície pela primeira vez",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tres-regioes",
+      "name": "Três Regiões",
+      "description": "Visite a floresta, o vulcão e o deserto",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-silencioso",
+      "name": "Reino Silencioso",
+      "description": "Conclua uma provação do reino silencioso",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "lira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "quatro-provacoes",
+      "name": "Quatro Provações",
+      "description": "Conclua as 4 provações do reino silencioso",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "lira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "estatuas-de-passaro",
+      "name": "Estátuas de Pássaro",
+      "description": "Ative 20 estátuas de salvamento",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "pena",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-cubo",
+      "name": "Primeiro Cubo",
+      "description": "Ative um cubo da deusa",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "cubo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cubos-da-deusa",
+      "name": "Cubos da Deusa",
+      "description": "Ative os 27 cubos da deusa",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "cubo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cristais-de-gratidao",
+      "name": "Cristais de Gratidão",
+      "description": "Junte 40 cristais de gratidão",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "gratidao-completa",
+      "name": "Gratidão Completa",
+      "description": "Junte os 80 cristais de gratidão",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pecas-de-coracao",
+      "name": "Peças de Coração",
+      "description": "Encontre as 24 peças de coração",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "colecionador-de-insetos",
+      "name": "Colecionador de Insetos",
+      "description": "Capture todos os tipos de inseto",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "borboleta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-escudo",
+      "name": "Primeiro Escudo",
+      "description": "Compre ou ganhe um escudo",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "rodada-relampago",
+      "name": "Rodada Relâmpago",
+      "description": "Vença a sequência de chefes da prova final",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "modo-heroi",
+      "name": "Modo Herói",
+      "description": "Termine o jogo no modo herói",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-escudo",
+      "name": "Sem Escudo",
+      "description": "Derrote um chefe sem usar escudo",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "harpa-afinada",
+      "name": "Harpa Afinada",
+      "description": "Toque todas as melodias da harpa",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "lira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "baus-da-deusa",
+      "name": "Baús da Deusa",
+      "description": "Abra 15 baús da deusa no céu",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

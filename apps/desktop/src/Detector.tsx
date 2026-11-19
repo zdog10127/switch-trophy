@@ -1,0 +1,288 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  DETECTOR_LABEL,
+  RARITY_LABEL,
+  TONE_COLOR,
+  type CandidateView,
+  type DetectorConfig,
+  type DetectorStatus,
+} from '@trofeus/shared';
+import { api, Selo } from '@trofeus/ui';
+import type { DataVersion } from './App';
+
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR');
+
+export function Detector({ status, version }: { status: DetectorStatus | null; version: DataVersion }) {
+  const [config, setConfig] = useState<DetectorConfig | null>(null);
+  const [form, setForm] = useState({ obsHost: '', obsPort: '4455', source: '', fps: '3', autostart: false });
+  const [password, setPassword] = useState('');
+  const [clearPassword, setClearPassword] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [candidates, setCandidates] = useState<CandidateView[]>([]);
+
+  const loadConfig = useCallback(async () => {
+    const c = await api<DetectorConfig>('/detector/config');
+    setConfig(c);
+    setForm({
+      obsHost: c.obsHost,
+      obsPort: String(c.obsPort),
+      source: c.source,
+      fps: String(c.fps),
+      autostart: c.autostart,
+    });
+  }, []);
+
+  const loadCandidates = useCallback(async () => {
+    setCandidates(await api<CandidateView[]>('/candidates?status=pending'));
+  }, []);
+
+  useEffect(() => {
+    loadConfig().catch((e: Error) => setNotice({ ok: false, text: e.message }));
+  }, [loadConfig]);
+
+  useEffect(() => {
+    loadCandidates().catch(() => undefined);
+  }, [loadCandidates, version.n, version.candidates]);
+
+  useEffect(() => {
+    const pull = () => api<string[]>('/detector/logs').then(setLogs, () => undefined);
+    pull();
+    const t = setInterval(pull, 2000);
+    return () => clearInterval(t);
+  }, []);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      const body: Record<string, unknown> = {
+        obsHost: form.obsHost.trim(),
+        obsPort: Number(form.obsPort),
+        source: form.source.trim(),
+        fps: Number(form.fps),
+        autostart: form.autostart,
+      };
+      if (password) body.password = password;
+      else if (clearPassword) body.password = null;
+      const c = await api<DetectorConfig>('/detector/config', { method: 'PUT', body });
+      setConfig(c);
+      setPassword('');
+      setClearPassword(false);
+      setNotice({ ok: true, text: 'Configuração salva. Se o detector estava rodando, ele foi reiniciado.' });
+    } catch (err) {
+      setNotice({ ok: false, text: (err as Error).message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      const running = status && !['stopped', 'not_installed'].includes(status.state);
+      await api(`/detector/${running ? 'stop' : 'start'}`, { method: 'POST', body: {} });
+    } catch (err) {
+      setNotice({ ok: false, text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const answer = async (c: CandidateView, verdict: 'accept' | 'reject') => {
+    try {
+      await api(`/candidates/${c.id}/${verdict}`, { method: 'POST', body: {} });
+      await loadCandidates();
+    } catch (err) {
+      setNotice({ ok: false, text: (err as Error).message });
+    }
+  };
+
+  const st = status ? DETECTOR_LABEL[status.state] : null;
+  const active = status && !['stopped', 'not_installed'].includes(status.state);
+
+  return (
+    <div className="scroll page">
+      <div>
+        <h1>Detector</h1>
+        <p className="lead">
+          Lê a placa de captura pelo OBS e cola os selos sozinho. Nenhum frame sai deste PC.
+        </p>
+      </div>
+
+      <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+        <section className="card" aria-live="polite">
+          <h2>Estado</h2>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="dot-lg" style={{ background: st ? TONE_COLOR[st.tone] : '#9AA4B2' }} />
+            <span className="big" style={{ fontSize: 30 }}>
+              {st?.label ?? '…'}
+            </span>
+          </div>
+          <p style={{ margin: 0, lineHeight: 1.5 }}>{status?.message}</p>
+          <dl className="facts-dark">
+            <dt>Tipo da fonte</dt>
+            <dd>{status?.sourceKind ?? '—'}</dd>
+            <dt>Dispositivo</dt>
+            <dd>{status?.device ?? '—'}</dd>
+            <dt>Frames por segundo</dt>
+            <dd>{status?.fps ?? '—'}</dd>
+            <dt>Reinícios</dt>
+            <dd>{status?.restarts ?? 0}</dd>
+          </dl>
+          <div className="row">
+            <button
+              type="button"
+              className={`btn${active ? '' : ' primary'}`}
+              onClick={toggle}
+              disabled={busy}
+            >
+              {active ? 'Parar detector' : 'Iniciar detector'}
+            </button>
+          </div>
+          {status?.state === 'not_installed' && (
+            <p className="muted" style={{ margin: 0 }}>
+              Rode <code>pnpm detector:setup</code> uma vez para instalar o Python do detector.
+            </p>
+          )}
+        </section>
+
+        <form className="card" onSubmit={save}>
+          <h2>Conexão com o OBS</h2>
+          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
+            No OBS: Ferramentas → Configurações do WebSocket → ative o servidor. Use o nome da fonte do tipo
+            “Dispositivo de captura de vídeo” onde está a placa.
+          </p>
+          <div className="form-grid">
+            <label htmlFor="obs-host">Endereço</label>
+            <input
+              id="obs-host"
+              className="input"
+              value={form.obsHost}
+              onChange={(e) => setForm({ ...form, obsHost: e.target.value })}
+              required
+            />
+            <label htmlFor="obs-port">Porta</label>
+            <input
+              id="obs-port"
+              className="input"
+              type="number"
+              min={1}
+              max={65535}
+              value={form.obsPort}
+              onChange={(e) => setForm({ ...form, obsPort: e.target.value })}
+              required
+            />
+            <label htmlFor="obs-pass">Senha</label>
+            <div>
+              <input
+                id="obs-pass"
+                className="input"
+                type="password"
+                autoComplete="off"
+                placeholder={config?.hasPassword ? 'Guardada no cofre do sistema' : 'Sem senha'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {config?.hasPassword && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={clearPassword}
+                    onChange={(e) => setClearPassword(e.target.checked)}
+                    disabled={!!password}
+                  />
+                  Remover a senha guardada
+                </label>
+              )}
+            </div>
+            <label htmlFor="obs-source">Fonte da placa</label>
+            <input
+              id="obs-source"
+              className="input"
+              placeholder="ex.: Placa de captura"
+              value={form.source}
+              onChange={(e) => setForm({ ...form, source: e.target.value })}
+            />
+            <label htmlFor="obs-fps">Frames por segundo</label>
+            <select
+              id="obs-fps"
+              className="input"
+              value={form.fps}
+              onChange={(e) => setForm({ ...form, fps: e.target.value })}
+            >
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                  {n === 3 ? ' (padrão)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.autostart}
+              onChange={(e) => setForm({ ...form, autostart: e.target.checked })}
+            />
+            Iniciar o detector junto com o servidor
+          </label>
+          <div className="row">
+            <button type="submit" className="btn primary" disabled={saving}>
+              {saving ? 'Salvando…' : 'Salvar'}
+            </button>
+          </div>
+          {notice && (
+            <p role="status" style={{ margin: 0, color: notice.ok ? '#33D18A' : '#FF7A85', fontWeight: 600 }}>
+              {notice.text}
+            </p>
+          )}
+        </form>
+      </div>
+
+      <section className="card">
+        <h2>Candidatos esperando resposta</h2>
+        <p className="muted" style={{ margin: 0 }}>
+          Quando a confiança fica abaixo do mínimo, ou a regra pede confirmação, o selo espera aqui e no
+          painel do celular.
+        </p>
+        {candidates.length === 0 && <p className="muted">Nenhum candidato agora.</p>}
+        <div className="candidates">
+          {candidates.map((c) => (
+            <article key={c.id} className="candidate">
+              <img src={`/${c.framePath}`} alt={`Frame em que o detector viu ${c.seloName}`} />
+              <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+                <Selo tier={c.rarity} glyph={c.glyph} theme={c.theme} state="bloqueado" size={44} />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 700 }}>{c.seloName}</div>
+                  <div className="muted">
+                    {RARITY_LABEL[c.rarity]} · confiança {Math.round(c.confidence * 100)}% ·{' '}
+                    {fmtTime(c.seenAt)}
+                  </div>
+                </div>
+              </div>
+              <div className="row">
+                <button type="button" className="btn primary" onClick={() => answer(c, 'accept')}>
+                  Aceitar
+                </button>
+                <button type="button" className="btn" onClick={() => answer(c, 'reject')}>
+                  Recusar
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Registro</h2>
+        <pre className="logs" aria-label="Registro do detector">
+          {logs.length ? logs.slice(-120).join('\n') : 'Sem mensagens ainda.'}
+        </pre>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 120 120" >
+    <defs>
+      <pattern id="stone-coroa-padrao" width="11" height="11" patternUnits="userSpaceOnUse">
+        
+        
+      </pattern>
+    </defs>
+    
+
+    
+      <g>
+        <path d="M14 34L25 60L37 26L48 56L60 18L72 56L83 26L95 60L106 34L100 80L98 98Q60 108 22 98L20 80Z" transform="translate(3 5)" fill="#000000" fill-opacity="0.35" stroke="#000000" stroke-opacity="0.35" stroke-width="7" stroke-linejoin="round"></path>
+        <g fill="#000000" fill-opacity="0.35"><circle cx="17" cy="39" r="10"></circle><circle cx="40" cy="31" r="10"></circle><circle cx="63" cy="23" r="10"></circle><circle cx="86" cy="31" r="10"></circle><circle cx="109" cy="39" r="10"></circle></g>
+        <path d="M14 34L25 60L37 26L48 56L60 18L72 56L83 26L95 60L106 34L100 80L98 98Q60 108 22 98L20 80Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"></path>
+        <g fill="#FFFFFF"><circle cx="14" cy="34" r="10"></circle><circle cx="37" cy="26" r="10"></circle><circle cx="60" cy="18" r="10"></circle><circle cx="83" cy="26" r="10"></circle><circle cx="106" cy="34" r="10"></circle></g>
+
+        <path d="M26 66 Q60 54 94 66 L95 60 L83 26 L72 56 L60 18 L48 56 L37 26 L25 60 Z" fill="#B3263F"></path>
+        <path d="M14 34 L25 60 L37 26 L48 56 L60 18 L60 85 Q40 84 20 80 Z" fill="#FFCB45"></path>
+        <path d="M60 18 L72 56 L83 26 L95 60 L106 34 L100 80 Q80 84 60 85 Z" fill="#F0A515"></path>
+        <path d="M25 60 L37 26 L48 56 Z M48 56 L60 18 L72 56 Z M72 56 L83 26 L95 60 Z" fill="#B3263F" fill-opacity="0.85"></path>
+        <path d="M37 26 L44 46 M60 18 L60 40 M83 26 L76 46" stroke="#FFF1C2" stroke-opacity="0.8" stroke-width="2.4" stroke-linecap="round"></path>
+
+        <path d="M20 78 Q60 88 100 78 L98 98 Q60 108 22 98 Z" fill="#E08E00"></path>
+        <path d="M21 80 Q60 90 99 80" fill="none" stroke="#FFE9A8" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="M23 96 Q60 105 97 96" fill="none" stroke="#A86400" stroke-width="2" stroke-linecap="round"></path>
+
+        <g stroke="#7A4A00" stroke-width="1.5">
+          <circle cx="14" cy="34" r="6.5" fill="#FFE38A"></circle>
+          <circle cx="37" cy="26" r="6.5" fill="#FFE38A"></circle>
+          <circle cx="60" cy="18" r="7.5" fill="#FFF3C4"></circle>
+          <circle cx="83" cy="26" r="6.5" fill="#FFE38A"></circle>
+          <circle cx="106" cy="34" r="6.5" fill="#FFE38A"></circle>
+        </g>
+        <g stroke="#FFFFFF" stroke-width="2">
+          <path d="M60 85.5 L67 92.5 L60 99.5 L53 92.5 Z" fill="#FF4D63"></path>
+          <ellipse cx="38" cy="91" rx="5.5" ry="4.5" fill="#3FA9FF"></ellipse>
+          <ellipse cx="82" cy="91" rx="5.5" ry="4.5" fill="#33D18A"></ellipse>
+        </g>
+        <path d="M57.5 90 L60 87.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+
+        
+          <g fill="#FFFFFF">
+            <path d="M28 52c2-7 5-12 9-16-2 6-4 12-5 18z" fill-opacity="0.55"></path>
+            <path d="M58 13.5a2.5 2.5 0 1 1 0 .1z" fill-opacity="0.9"></path>
+            <path d="M10 10l1.6 4.4L16 16l-4.4 1.6L10 22l-1.6-4.4L4 16l4.4-1.6z"></path>
+            <path d="M110 6l1.2 3.3L114.5 10.5l-3.3 1.2L110 15l-1.2-3.3L105.5 10.5l3.3-1.2z"></path>
+            <path d="M113 58l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill-opacity="0.8"></path>
+          </g>
+        
+      </g>
+    
+  </svg>

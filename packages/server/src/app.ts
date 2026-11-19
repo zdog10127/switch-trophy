@@ -1,0 +1,396 @@
+import { existsSync, mkdirSync } from 'node:fs';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
+import { join } from 'node:path';
+import Fastify, { type FastifyRequest } from 'fastify';
+import fastifyStatic from '@fastify/static';
+import fastifyWebsocket from '@fastify/websocket';
+import type { WebSocket } from 'ws';
+import { z } from 'zod';
+import type { Preferences, ServerEvent } from '@trofeus/shared';
+import { getSetting, openDb, setSetting } from './db';
+import { loadPacks, syncPacks } from './packs';
+import { createService, HttpError } from './service';
+import { createCandidates } from './candidates';
+import { createDetector, type DetectorOptions } from './detector';
+import { createCalibration } from './calibration';
+import { createLocalArt } from './localArt';
+
+export interface AppOptions {
+  packsDir: string;
+  dataDir: string;
+  /** Built static apps, e.g. { overlay: 'apps/overlay/dist', panel: 'apps/mobile-panel/dist' }. */
+  apps?: Record<string, string>;
+  /** Use ':memory:' in tests. Defaults to <dataDir>/trofeus.db. */
+  dbPath?: string;
+  now?: () => Date;
+  logger?: boolean;
+  /** How the server is listening, used to build the phone pairing link. */
+  network?: { lan: boolean; port: number };
+  /** Detector supervisor settings. Without it the hub shows the detector as not installed. */
+  detector?: Omit<DetectorOptions, 'db' | 'emit' | 'now'>;
+}
+
+/** IPv4 addresses of this machine on the local network. */
+export function lanAddresses(): string[] {
+  return Object.values(networkInterfaces())
+    .flat()
+    .filter((i) => !!i && i.family === 'IPv4' && !i.internal)
+    .map((i) => i!.address);
+}
+
+const unlockBody = z.object({
+  gameId: z.string(),
+  seloId: z.string(),
+  source: z.enum(['auto', 'confirmed', 'manual']).default('manual'),
+  confidence: z.number().min(0).max(1).optional(),
+  proof: z.string().optional(),
+});
+const sessionBody = z.object({ gameId: z.string().nullable() });
+const candidateBody = z.object({
+  gameId: z.string(),
+  seloId: z.string(),
+  confidence: z.number().min(0).max(1),
+  frame: z.string().min(1),
+});
+const detectorStates = ['running', 'paused', 'invalid_source', 'obs_disconnected', 'no_game'] as const;
+const detectorReport = z.object({
+  state: z.enum(detectorStates),
+  message: z.string(),
+  sourceKind: z.string().nullable().optional(),
+  device: z.string().nullable().optional(),
+  fps: z.number().nullable().optional(),
+});
+const boxSchema = z.tuple([
+  z.number().min(0),
+  z.number().min(0),
+  z.number().positive(),
+  z.number().positive(),
+]);
+const calTestBody = z.object({
+  gameId: z.string(),
+  frame: z.string(),
+  ref: boxSchema,
+  region: boxSchema,
+  live: z.number().int().min(0).max(12).default(0),
+});
+const calSaveBody = z.object({
+  gameId: z.string(),
+  seloId: z.string(),
+  frame: z.string(),
+  ref: boxSchema,
+  region: boxSchema,
+  confidence: z.number().min(0.5).max(0.99).default(0.88),
+  confirm: z.boolean().default(false),
+  stableFrames: z.number().int().min(1).max(10).default(2),
+  cooldownSec: z.number().int().min(0).max(3600).default(30),
+});
+const preferencesBody = z.object({ artStyle: z.enum(['icones', 'vetor', 'pixel']).optional() });
+const detectorConfigBody = z.object({
+  obsHost: z.string().min(1).optional(),
+  obsPort: z.number().int().min(1).max(65535).optional(),
+  source: z.string().optional(),
+  fps: z.number().int().min(1).max(6).optional(),
+  autostart: z.boolean().optional(),
+  password: z.string().nullable().optional(),
+});
+
+function isLoopback(ip: string): boolean {
+  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ab.length === bb.length && timingSafeEqual(ab, bb);
+}
+
+export async function buildApp(opts: AppOptions) {
+  mkdirSync(opts.dataDir, { recursive: true });
+  const db = openDb(opts.dbPath ?? join(opts.dataDir, 'trofeus.db'));
+  const { packs, dirs, errors } = loadPacks(opts.packsDir);
+  const localArt = createLocalArt(opts.packsDir, dirs, packs);
+  syncPacks(db, packs);
+
+  let panelToken = getSetting(db, 'panelToken');
+  if (!panelToken) {
+    panelToken = randomBytes(6).toString('hex');
+    setSetting(db, 'panelToken', panelToken);
+  }
+
+  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 12 * 1024 * 1024 });
+  const sockets = new Set<WebSocket>();
+  const emit = (event: ServerEvent) => {
+    const msg = JSON.stringify(event);
+    for (const s of sockets) if (s.readyState === 1) s.send(msg);
+  };
+  const service = createService({
+    db,
+    packs,
+    dataDir: opts.dataDir,
+    emit,
+    now: opts.now,
+    art: (id, name) => localArt.url(id, name),
+  });
+  const candidates = createCandidates({ db, packs, dataDir: opts.dataDir, service, emit, now: opts.now });
+  const detector = createDetector({
+    db,
+    emit,
+    now: opts.now,
+    ...(opts.detector ?? {
+      dir: join(opts.dataDir, '__no_detector__'),
+      packsDir: opts.packsDir,
+      serverUrl: '',
+    }),
+  });
+
+  const calibration = createCalibration({
+    dataDir: opts.dataDir,
+    packsDir: opts.packsDir,
+    packs,
+    detectorDir: opts.detector?.dir ?? join(opts.dataDir, '__no_detector__'),
+    serverUrl: opts.detector?.serverUrl ?? '',
+    now: opts.now,
+  });
+
+  app.decorate('trofeus', {
+    service,
+    detector,
+    packErrors: errors,
+    db,
+    get panelToken() {
+      return panelToken!;
+    },
+  });
+  app.addHook('onClose', async () => {
+    detector.shutdown();
+    db.close();
+  });
+
+  // Requests from other machines (the phone on the LAN) need the pairing token.
+  const authorized = (req: FastifyRequest) => {
+    if (isLoopback(req.ip)) return true;
+    const q = (req.query as Record<string, unknown> | undefined)?.token;
+    const given = (req.headers['x-panel-token'] as string | undefined) ?? (typeof q === 'string' ? q : '');
+    return safeEqual(given, panelToken!);
+  };
+  app.addHook('onRequest', async (req, reply) => {
+    const path = req.url.split('?')[0] ?? '';
+    if (
+      (path.startsWith('/api') ||
+        path === '/ws' ||
+        path.startsWith('/proofs') ||
+        path.startsWith('/candidates') ||
+        path.startsWith('/calibration') ||
+        path.startsWith('/arte')) &&
+      !authorized(req)
+    ) {
+      return reply.code(401).send({ error: 'token do painel inválido' });
+    }
+  });
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message });
+    if (err instanceof z.ZodError)
+      return reply.code(400).send({ error: 'dados inválidos', issues: err.issues });
+    const status = (err as { statusCode?: number }).statusCode ?? 500;
+    if (status >= 500) app.log.error(err);
+    return reply.code(status).send({ error: (err as Error).message });
+  });
+
+  await app.register(fastifyWebsocket);
+  const remoteSockets = new Set<WebSocket>();
+  app.get('/ws', { websocket: true }, (socket, req) => {
+    sockets.add(socket);
+    if (!isLoopback(req.ip)) remoteSockets.add(socket);
+    socket.on('close', () => remoteSockets.delete(socket));
+    socket.on('close', () => sockets.delete(socket));
+  });
+
+  app.get('/api/health', async () => ({ ok: true, packs: packs.size, packErrors: errors }));
+  app.get('/api/games', async () => service.listGames());
+  app.get<{ Params: { id: string } }>('/api/games/:id', async (req) => service.getGame(req.params.id));
+  app.get('/api/session', async () => service.getSession());
+  app.post('/api/session', async (req) => service.setSession(sessionBody.parse(req.body).gameId));
+  app.post('/api/unlocks', async (req, reply) => {
+    const r = service.unlock(unlockBody.parse(req.body));
+    return reply.code(201).send(r);
+  });
+  app.post<{ Params: { id: string } }>('/api/unlocks/:id/revert', async (req) =>
+    service.revert(Number(req.params.id)),
+  );
+  app.get('/api/profile', async () => service.profile());
+  app.get('/api/export', async (req) => {
+    if (!isLoopback(req.ip)) throw new HttpError(403, 'só disponível no próprio PC');
+    return service.exportProfile();
+  });
+
+  // Display preferences shared by hub, overlay and panel.
+  const preferences = (): Preferences => ({
+    artStyle:
+      (['icones', 'vetor', 'pixel'] as const).find((s) => s === getSetting(db, 'artStyle')) ?? 'icones',
+  });
+  app.get('/api/preferences', async () => preferences());
+  app.put('/api/preferences', async (req) => {
+    if (!isLoopback(req.ip)) throw new HttpError(403, 'só disponível no próprio PC');
+    const body = preferencesBody.parse(req.body);
+    if (body.artStyle) setSetting(db, 'artStyle', body.artStyle);
+    const p = preferences();
+    emit({ type: 'preferences.changed', data: p });
+    return p;
+  });
+
+  // Things only this machine may do: read/rotate the pairing token, drive the detector.
+  const localOnly = (req: FastifyRequest) => {
+    if (!isLoopback(req.ip)) throw new HttpError(403, 'só disponível no próprio PC');
+  };
+
+  // Candidates: created by the detector, answered on the phone panel or the hub.
+  app.get<{ Querystring: { status?: string } }>('/api/candidates', async (req) => {
+    const st = req.query.status;
+    if (st && !['pending', 'accepted', 'rejected', 'expired'].includes(st))
+      throw new HttpError(400, 'status inválido');
+    return candidates.list(st as 'pending' | undefined);
+  });
+  app.post('/api/candidates', async (req, reply) => {
+    localOnly(req);
+    const r = candidates.create(candidateBody.parse(req.body));
+    return reply.code(r.created ? 201 : 200).send(r.candidate);
+  });
+  app.post<{ Params: { id: string } }>('/api/candidates/:id/accept', async (req) =>
+    candidates.accept(Number(req.params.id)),
+  );
+  app.post<{ Params: { id: string } }>('/api/candidates/:id/reject', async (req) =>
+    candidates.reject(Number(req.params.id)),
+  );
+
+  // Detector: status is readable by the panel; everything else is local only.
+  app.get('/api/detector/status', async () => detector.status());
+  app.post('/api/detector/status', async (req) => {
+    localOnly(req);
+    return detector.report(detectorReport.parse(req.body));
+  });
+  app.get('/api/detector/config', async (req) => {
+    localOnly(req);
+    return detector.config();
+  });
+  app.put('/api/detector/config', async (req) => {
+    localOnly(req);
+    return detector.saveConfig(detectorConfigBody.parse(req.body));
+  });
+  app.post('/api/detector/start', async (req) => {
+    localOnly(req);
+    return detector.start();
+  });
+  app.post('/api/detector/stop', async (req) => {
+    localOnly(req);
+    return detector.stop();
+  });
+  // Calibrator (Phase 4): local only.
+  // The user's own art for the crown or a selo (local only, outside git).
+  // Anyone paired may view it; only this PC changes it.
+  app.get<{ Params: { id: string; name: string } }>('/arte/:id/:name', async (req, reply) => {
+    const art = localArt.read(req.params.id, req.params.name);
+    return reply
+      .type(art.type)
+      .header('cache-control', 'no-cache')
+      .header('x-content-type-options', 'nosniff')
+      .send(art.body);
+  });
+  app.put<{ Params: { id: string; name: string } }>('/api/games/:id/art/:name', async (req) => {
+    localOnly(req);
+    return localArt.save(
+      req.params.id,
+      req.params.name,
+      z.object({ image: z.string() }).parse(req.body).image,
+    );
+  });
+  app.delete<{ Params: { id: string; name: string } }>('/api/games/:id/art/:name', async (req) => {
+    localOnly(req);
+    return localArt.remove(req.params.id, req.params.name);
+  });
+
+  app.post('/api/calibrate/capture', async (req) => {
+    localOnly(req);
+    return calibration.capture(z.object({ gameId: z.string() }).parse(req.body).gameId);
+  });
+  app.post('/api/calibrate/upload', async (req) => {
+    localOnly(req);
+    return calibration.upload(z.object({ image: z.string() }).parse(req.body).image);
+  });
+  app.post('/api/calibrate/test', async (req) => {
+    localOnly(req);
+    return calibration.test(calTestBody.parse(req.body));
+  });
+  app.post('/api/calibrate/save', async (req) => {
+    localOnly(req);
+    return calibration.save(calSaveBody.parse(req.body));
+  });
+
+  app.get('/api/detector/logs', async (req) => {
+    localOnly(req);
+    return detector.logs();
+  });
+  const pairing = () => {
+    const port = opts.network?.port ?? 4777;
+    const lan = opts.network?.lan ?? false;
+    return {
+      lan,
+      token: panelToken!,
+      urls: lan ? lanAddresses().map((ip) => `http://${ip}:${port}/panel/?token=${panelToken}`) : [],
+    };
+  };
+  app.get('/api/pairing', async (req) => {
+    localOnly(req);
+    return pairing();
+  });
+  app.post('/api/pairing/rotate', async (req) => {
+    localOnly(req);
+    panelToken = randomBytes(6).toString('hex');
+    setSetting(db, 'panelToken', panelToken);
+    // Phones paired with the old token are disconnected and must scan again.
+    for (const s of remoteSockets) s.close(4001, 'token revogado');
+    return pairing();
+  });
+
+  const proofsDir = join(opts.dataDir, 'proofs');
+  mkdirSync(proofsDir, { recursive: true });
+  await app.register(fastifyStatic, { root: proofsDir, prefix: '/proofs/', decorateReply: false });
+  const candidatesDir = join(opts.dataDir, 'candidates');
+  mkdirSync(candidatesDir, { recursive: true });
+  await app.register(fastifyStatic, { root: candidatesDir, prefix: '/candidates/', decorateReply: false });
+  const calibrationDir = join(opts.dataDir, 'calibration');
+  mkdirSync(calibrationDir, { recursive: true });
+  await app.register(fastifyStatic, { root: calibrationDir, prefix: '/calibration/', decorateReply: false });
+
+  if (detector.config().autostart) detector.start();
+
+  for (const [name, dir] of Object.entries(opts.apps ?? {})) {
+    if (!existsSync(dir)) {
+      app.get(`/${name}`, async (_req, reply) =>
+        reply
+          .code(503)
+          .type('text/plain; charset=utf-8')
+          .send(`"${name}" ainda não foi compilado. Rode: pnpm build:apps`),
+      );
+      continue;
+    }
+    await app.register(fastifyStatic, { root: dir, prefix: `/${name}/`, decorateReply: false });
+    app.get(`/${name}`, async (req, reply) => reply.redirect(`/${name}/${req.url.slice(name.length + 1)}`));
+  }
+  app.get('/', async (_req, reply) => reply.redirect('/hub/'));
+
+  return app;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    trofeus: {
+      service: ReturnType<typeof createService>;
+      packErrors: { dir: string; message: string }[];
+      panelToken: string;
+      db: ReturnType<typeof openDb>;
+      detector: ReturnType<typeof createDetector>;
+    };
+  }
+}

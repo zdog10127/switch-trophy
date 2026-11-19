@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+pnpm-lock.yaml
+design
+packs
+schema
+docs
+*.md
+packages/ui/src/medal.js
+packages/ui/src/game-icons-data.js
+packages/ui/src/pixel-data.js

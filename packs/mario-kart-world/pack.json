@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "mkw",
+  "title": "Mario Kart World",
+  "platform": "Switch 2",
+  "version": 1,
+  "theme": "pista",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Rei da Pista",
+    "emblem": "bandeira",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "largada",
+      "name": "Largada",
+      "description": "Complete sua primeira corrida",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-copa",
+      "name": "Primeira Copa",
+      "description": "Vença uma copa",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-copas",
+      "name": "Todas as Copas",
+      "description": "Pegue troféu em todas as copas",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-perfeita",
+      "name": "Copa Perfeita",
+      "description": "Vença todas as corridas de uma copa",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "volante-de-ouro",
+      "name": "Volante de Ouro",
+      "description": "Vença todas as copas na dificuldade máxima",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "rei-da-eliminacao",
+      "name": "Rei da Eliminação",
+      "description": "Vença uma rodada de eliminação",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mundo-aberto",
+      "name": "Mundo Aberto",
+      "description": "Explore toda a região livre",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "estrada-longa",
+      "name": "Estrada Longa",
+      "description": "Dirija 500 km somados",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ponte-a-ponte",
+      "name": "Ponte a Ponte",
+      "description": "Atravesse todas as pistas ligadas sem parar",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fora-do-asfalto",
+      "name": "Fora do Asfalto",
+      "description": "Termine uma volta fora da pista principal",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "na-agua",
+      "name": "Na Água",
+      "description": "Dirija 10 km sobre a água",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ceu-aberto",
+      "name": "Céu Aberto",
+      "description": "Plane por 20 segundos seguidos",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "garagem",
+      "name": "Garagem",
+      "description": "Desbloqueie 20 peças de kart",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "garagem-completa",
+      "name": "Garagem Completa",
+      "description": "Desbloqueie todas as peças",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pilotos",
+      "name": "Pilotos",
+      "description": "Desbloqueie 20 pilotos",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "moedas",
+      "name": "Moedas",
+      "description": "Junte 1000 moedas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "dez-mil-moedas",
+      "name": "Dez Mil Moedas",
+      "description": "Junte 10000 moedas",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fotos-de-viagem",
+      "name": "Fotos de Viagem",
+      "description": "Tire uma foto em cada região",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "turbo-perfeito",
+      "name": "Turbo Perfeito",
+      "description": "Faça 10 turbos seguidos",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-bater",
+      "name": "Sem Bater",
+      "description": "Termine uma corrida sem colidir",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "contra-o-relogio",
+      "name": "Contra o Relógio",
+      "description": "Bata um tempo-fantasma oficial",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "de-ultimo-a-primeiro",
+      "name": "De Último a Primeiro",
+      "description": "Vença uma corrida largando em último",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "itens-zero",
+      "name": "Itens Zero",
+      "description": "Vença sem usar itens",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "drift-longo",
+      "name": "Drift Longo",
+      "description": "Mantenha um drift por 5 segundos",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

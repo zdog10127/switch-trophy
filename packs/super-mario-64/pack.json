@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "sm64",
+  "title": "Super Mario 64",
+  "platform": "Switch · NSO",
+  "version": 1,
+  "theme": "retro",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Mestre das 120",
+    "emblem": "estrela",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "primeira-estrela",
+      "name": "Primeira Estrela",
+      "description": "Pegue a primeira estrela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "porao",
+      "name": "Porão",
+      "description": "Abra a porta do porão",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-chefe",
+      "name": "Primeiro Chefe",
+      "description": "Vença o primeiro confronto com o vilão",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "segundo-chefe",
+      "name": "Segundo Chefe",
+      "description": "Vença o segundo confronto",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ultimo-chefe",
+      "name": "Último Chefe",
+      "description": "Vença o confronto final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "topo-do-castelo",
+      "name": "Topo do Castelo",
+      "description": "Chegue ao telhado do castelo",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "turista-do-castelo",
+      "name": "Turista do Castelo",
+      "description": "Uma estrela em cada um dos 15 cursos",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sala-secreta",
+      "name": "Sala Secreta",
+      "description": "Encontre uma estrela escondida no castelo",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "arco-iris",
+      "name": "Arco-íris",
+      "description": "Conclua o curso nas nuvens",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "relogio",
+      "name": "Relógio",
+      "description": "Conclua o curso da torre do relógio",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mergulho",
+      "name": "Mergulho",
+      "description": "Conclua um curso subaquático",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-completo",
+      "name": "Curso Completo",
+      "description": "Pegue as 7 estrelas de um curso",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cinquenta",
+      "name": "Cinquenta",
+      "description": "Pegue 50 estrelas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "setenta",
+      "name": "Setenta",
+      "description": "Pegue 70 estrelas",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "120",
+      "name": "120",
+      "description": "Pegue as 120 estrelas",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cem-moedas",
+      "name": "Cem Moedas",
+      "description": "Junte 100 moedas num curso",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "moedas-em-todo-lugar",
+      "name": "Moedas em Todo Lugar",
+      "description": "Estrela de 100 moedas em todos os cursos",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tres-bones",
+      "name": "Três Bonés",
+      "description": "Use os três bonés especiais",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "asas-livres",
+      "name": "Asas Livres",
+      "description": "Voe por um curso inteiro",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "corrida-do-escorregador",
+      "name": "Corrida do Escorregador",
+      "description": "Desça o escorregador em menos de 21 s",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-pular",
+      "name": "Sem Pular",
+      "description": "Pegue uma estrela sem pular",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "corrida-contra-a-tartaruga",
+      "name": "Corrida Contra a Tartaruga",
+      "description": "Vença a corrida contra o rival veloz",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pulo-triplo",
+      "name": "Pulo Triplo",
+      "description": "Faça 10 pulos triplos seguidos",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-dano",
+      "name": "Sem Dano",
+      "description": "Vença um chefe sem perder energia",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

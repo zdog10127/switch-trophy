@@ -1,0 +1,174 @@
+import { z } from 'zod';
+
+// Mirrors schema/pack.schema.json. Change both together.
+
+export const THEMES = [
+  'campo',
+  'ceu',
+  'noite',
+  'brinquedo',
+  'postal',
+  'retro',
+  'pista',
+  'selva',
+  'neon',
+  'aurora',
+  'aconchego',
+] as const;
+
+/** Generic crown emblems drawn in design/medal.js (EMBLEMS). Keep both lists in sync. */
+export const EMBLEMS = [
+  'lua',
+  'estrela',
+  'espada',
+  'escudo',
+  'lira',
+  'ocarina',
+  'concha',
+  'bandeira',
+  'banana',
+  'planeta',
+  'palmeira',
+] as const;
+
+export const RARITIES = ['comum', 'rara', 'lendaria'] as const;
+export const CATEGORIES = ['historia', 'exploracao', 'colecao', 'desafio'] as const;
+
+export const GLYPHS = [
+  'trofeu', 'gancho', 'espada', 'medalhao', 'aranha', 'coracao', 'estrela', 'lua', 'folha', 'escudo',
+  'ocarina', 'bomba', 'chave', 'bau', 'arco', 'bota', 'portal', 'semente', 'panela', 'montanha', 'asa',
+  'ferradura', 'armas', 'torre', 'pegada', 'bandeira', 'volante', 'raio', 'picareta', 'gema', 'bateria',
+  'alvo', 'casa', 'peixe', 'borboleta', 'flor', 'moeda', 'chapeu', 'mapa', 'mala', 'nuvem', 'pena', 'lira',
+  'cubo',
+] as const; // prettier-ignore
+
+const id = z.string().regex(/^[a-z0-9-]+$/);
+const region = z.tuple([
+  z.number().int().min(0),
+  z.number().int().min(0),
+  z.number().int().min(0),
+  z.number().int().min(0),
+]);
+
+const common = {
+  cooldownSec: z.number().int().min(0).default(30),
+  confirm: z.boolean().default(false),
+  stableFrames: z.number().int().min(1).default(2),
+};
+
+const manualRule = z.object({ type: z.literal('manual'), ...common }).strict();
+const templateRule = z
+  .object({
+    type: z.literal('template'),
+    ref: z.string(),
+    region,
+    confidence: z.number().min(0).max(1).default(0.88),
+    ...common,
+  })
+  .strict();
+const ocrRule = z
+  .object({
+    type: z.literal('ocr'),
+    region,
+    pattern: z.string(),
+    confidence: z.number().min(0).max(1).default(0.8),
+    ...common,
+  })
+  .strict();
+const counterRule = z
+  .object({
+    type: z.literal('counter'),
+    region,
+    gte: z.number().int().optional(),
+    eq: z.number().int().optional(),
+    ...common,
+  })
+  .strict();
+
+type SequenceRuleInput = {
+  type: 'sequence';
+  steps: RuleInput[];
+  withinSec: number;
+  cooldownSec?: number;
+  confirm?: boolean;
+  stableFrames?: number;
+};
+type RuleInput =
+  | z.input<typeof manualRule>
+  | z.input<typeof templateRule>
+  | z.input<typeof ocrRule>
+  | z.input<typeof counterRule>
+  | SequenceRuleInput;
+
+export const ruleSchema: z.ZodType<unknown, z.ZodTypeDef, RuleInput> = z.lazy(() =>
+  z.union([
+    manualRule,
+    templateRule,
+    ocrRule,
+    counterRule,
+    z
+      .object({
+        type: z.literal('sequence'),
+        steps: z.array(ruleSchema).min(2),
+        withinSec: z.number().min(0.5),
+        ...common,
+      })
+      .strict(),
+  ]),
+);
+
+export const seloSchema = z
+  .object({
+    id,
+    name: z.string(),
+    description: z.string(),
+    rarity: z.enum(RARITIES),
+    category: z.enum(CATEGORIES),
+    glyph: z.enum(GLYPHS),
+    hidden: z.boolean().default(false),
+    rule: ruleSchema,
+  })
+  .strict();
+
+export const packSchema = z
+  .object({
+    $schema: z.string().optional(),
+    id,
+    title: z.string().min(1),
+    platform: z.string(),
+    version: z.number().int().min(1),
+    theme: z.enum(THEMES),
+    resolution: z.tuple([z.number().int(), z.number().int()]),
+    crown: z
+      .object({
+        id: z.string(),
+        name: z.string(),
+        emblem: z.enum(EMBLEMS).optional(),
+        description: z.string().optional(),
+      })
+      .strict(),
+    notes: z.string().optional(),
+    selos: z.array(seloSchema).min(1),
+  })
+  .strict()
+  .superRefine((pack, ctx) => {
+    const seen = new Set<string>();
+    pack.selos.forEach((s, i) => {
+      if (seen.has(s.id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['selos', i, 'id'],
+          message: `id repetido: ${s.id}`,
+        });
+      }
+      seen.add(s.id);
+    });
+  });
+
+export type Theme = (typeof THEMES)[number];
+export type Rarity = (typeof RARITIES)[number];
+export type Category = (typeof CATEGORIES)[number];
+export type Glyph = (typeof GLYPHS)[number];
+export type Emblem = (typeof EMBLEMS)[number];
+export type Pack = z.output<typeof packSchema>;
+export type PackSelo = z.output<typeof seloSchema>;

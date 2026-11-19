@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "totk",
+  "title": "The Legend of Zelda: Tears of the Kingdom",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "ceu",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Guardião do Céu",
+    "emblem": "escudo",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "queda",
+      "name": "Queda",
+      "description": "Caia da primeira ilha do céu",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mao-nova",
+      "name": "Mão Nova",
+      "description": "Desperte o poder de juntar objetos",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-templo",
+      "name": "Primeiro Templo",
+      "description": "Conclua o primeiro templo regional",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todos-os-templos",
+      "name": "Todos os Templos",
+      "description": "Conclua todos os templos regionais",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "lagrimas",
+      "name": "Lágrimas",
+      "description": "Encontre todas as lembranças espalhadas pelo reino",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "duelo-final",
+      "name": "Duelo Final",
+      "description": "Derrote o chefe final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ilhas-no-ceu",
+      "name": "Ilhas no Céu",
+      "description": "Pise em 10 ilhas flutuantes",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mergulho-livre",
+      "name": "Mergulho Livre",
+      "description": "Caia do ponto mais alto sem planar",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "profundezas",
+      "name": "Profundezas",
+      "description": "Desça ao subsolo pela primeira vez",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "luz-nas-profundezas",
+      "name": "Luz nas Profundezas",
+      "description": "Ative as 120 raízes luminosas",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "torres-de-lancamento",
+      "name": "Torres de Lançamento",
+      "description": "Ative todas as torres de observação",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mapa-completo",
+      "name": "Mapa Completo",
+      "description": "Revele todos os mapas: céu, superfície e subsolo",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "santuarios-do-ceu",
+      "name": "Santuários do Céu",
+      "description": "Conclua 50 santuários",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todos-os-santuarios",
+      "name": "Todos os Santuários",
+      "description": "Conclua os 152 santuários",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "semente",
+      "name": "Semente",
+      "description": "Encontre uma Korok Seed",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mil-sementes",
+      "name": "Mil Sementes",
+      "description": "Encontre as 1000 Korok Seeds",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "receitas",
+      "name": "Receitas",
+      "description": "Cozinhe 30 receitas diferentes",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "panela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bestiario",
+      "name": "Bestiário",
+      "description": "Fotografe 100 criaturas",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "construtor",
+      "name": "Construtor",
+      "description": "Monte um veículo que voe por 30 s",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "engenheiro",
+      "name": "Engenheiro",
+      "description": "Monte uma máquina com 5 peças diferentes",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-planar",
+      "name": "Sem Planar",
+      "description": "Atravesse uma ilha sem usar a asa-delta",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chuva-de-estrelas",
+      "name": "Chuva de Estrelas",
+      "description": "Pegue um fragmento de estrela cadente",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "colosso",
+      "name": "Colosso",
+      "description": "Derrote um gigante sem tomar dano",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "arquiteto",
+      "name": "Arquiteto",
+      "description": "Use 10 vezes o mesmo projeto salvo",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

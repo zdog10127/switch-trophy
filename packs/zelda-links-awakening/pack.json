@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "la",
+  "title": "The Legend of Zelda: Link's Awakening",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "brinquedo",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Despertar",
+    "emblem": "concha",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "naufrago",
+      "name": "Náufrago",
+      "description": "Acorde na ilha",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "espada-na-praia",
+      "name": "Espada na Praia",
+      "description": "Recupere sua espada",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-instrumento",
+      "name": "Primeiro Instrumento",
+      "description": "Obtenha o primeiro instrumento",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "ocarina",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "orquestra-completa",
+      "name": "Orquestra Completa",
+      "description": "Reúna os oito instrumentos",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "ocarina",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ovo-misterioso",
+      "name": "Ovo Misterioso",
+      "description": "Chegue ao topo da montanha",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "despertar",
+      "name": "Despertar",
+      "description": "Termine a história",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mapa-da-ilha",
+      "name": "Mapa da Ilha",
+      "description": "Revele todo o mapa",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pescador",
+      "name": "Pescador",
+      "description": "Pesque o maior peixe do lago",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "corrida-de-barco",
+      "name": "Corrida de Barco",
+      "description": "Vença a corrida no rio",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "telefone",
+      "name": "Telefone",
+      "description": "Use todas as cabines telefônicas",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pena-voadora",
+      "name": "Pena Voadora",
+      "description": "Pule um abismo com a pena",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bosque-perdido",
+      "name": "Bosque Perdido",
+      "description": "Atravesse o bosque sem se perder",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "folha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "conchas",
+      "name": "Conchas",
+      "description": "Encontre 20 conchas secretas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "conchas-secretas",
+      "name": "Conchas Secretas",
+      "description": "Encontre as 50 conchas secretas",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pecas-de-coracao",
+      "name": "Peças de Coração",
+      "description": "Encontre as 32 peças de coração",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bombas",
+      "name": "Bombas",
+      "description": "Obtenha as bombas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "gancho",
+      "name": "Gancho",
+      "description": "Obtenha o gancho",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "gancho",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "arco",
+      "name": "Arco",
+      "description": "Obtenha o arco",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "arco",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chaveiro",
+      "name": "Chaveiro",
+      "description": "Abra 20 portas trancadas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "demolidor",
+      "name": "Demolidor",
+      "description": "Abra 10 passagens com bombas",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "construtor-de-masmorras",
+      "name": "Construtor de Masmorras",
+      "description": "Monte e conclua uma masmorra de câmaras",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "intocavel",
+      "name": "Intocável",
+      "description": "Conclua uma masmorra sem perder corações",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "jogo-da-garra",
+      "name": "Jogo da Garra",
+      "description": "Ganhe 5 prêmios na máquina de garra",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-morrer",
+      "name": "Sem Morrer",
+      "description": "Termine o jogo sem nenhuma derrota",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

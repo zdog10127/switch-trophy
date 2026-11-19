@@ -1,0 +1,47 @@
+{
+  "name": "trofeus-switch",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@9.12.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm build:apps && pnpm --filter @trofeus/server start",
+    "start": "pnpm --filter @trofeus/server start",
+    "start:lan": "pnpm --filter @trofeus/server start --lan",
+    "build:apps": "pnpm --filter @trofeus/desktop --filter @trofeus/overlay --filter @trofeus/mobile-panel --filter @trofeus/site build",
+    "build:site": "pnpm --filter @trofeus/site build",
+    "detector:setup": "node scripts/detector-setup.mjs",
+    "detector:test": "node scripts/detector-run.mjs -m pytest -q",
+    "validate:packs": "tsx scripts/validate-packs.ts",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "pnpm validate:packs && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.14.0",
+    "@types/node": "^22.9.0",
+    "eslint": "^9.14.0",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "globals": "^15.12.0",
+    "prettier": "^3.3.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.13.0",
+    "vitest": "^2.1.4",
+    "zod": "^3.23.8",
+    "ajv": "^8.17.1",
+    "@trofeus/shared": "workspace:*"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild"
+    ]
+  }
+}

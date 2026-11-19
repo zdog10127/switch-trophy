@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+data/
+packs/*/refs/
+*.log
+.env
+*.egg-info/
+.pytest_cache/
+packs/*/arte/

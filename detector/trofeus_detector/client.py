@@ -1,0 +1,79 @@
+"""Talks to the local server (packages/server). Standard library only."""
+
+from __future__ import annotations
+
+import base64
+import json
+import urllib.error
+import urllib.request
+from typing import Any
+
+import cv2
+import numpy as np
+
+
+class ServerError(Exception):
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+
+
+def encode_frame(frame: np.ndarray, quality: int = 80) -> str:
+    ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if not ok:
+        raise ValueError("não deu para codificar o frame")
+    return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+
+
+class ServerClient:
+    def __init__(self, base: str, timeout: float = 5.0):
+        self.base = base.rstrip("/")
+        self.timeout = timeout
+
+    def _call(self, method: str, path: str, body: Any = None) -> Any:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(
+            f"{self.base}/api{path}",
+            data=data,
+            method=method,
+            headers={"content-type": "application/json"} if data is not None else {},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            try:
+                msg = json.loads(e.read()).get("error", e.reason)
+            except Exception:  # noqa: BLE001
+                msg = str(e.reason)
+            raise ServerError(e.code, msg) from e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            raise ServerError(0, f"servidor local indisponível: {e}") from e
+
+    def config(self) -> dict[str, Any]:
+        return self._call("GET", "/detector/config")
+
+    def session(self) -> str | None:
+        return self._call("GET", "/session").get("gameId")
+
+    def unlocked(self, game_id: str) -> set[str]:
+        game = self._call("GET", f"/games/{game_id}")
+        return {s["id"] for s in game["selos"] if s.get("unlock")}
+
+    def report(self, state: str, message: str, **extra: Any) -> None:
+        self._call("POST", "/detector/status", {"state": state, "message": message, **extra})
+
+    def unlock(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
+        self._call(
+            "POST",
+            "/unlocks",
+            {"gameId": game_id, "seloId": selo_id, "source": "auto", "confidence": confidence, "proof": encode_frame(frame)},
+        )
+
+    def candidate(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
+        self._call(
+            "POST",
+            "/candidates",
+            {"gameId": game_id, "seloId": selo_id, "confidence": confidence, "frame": encode_frame(frame)},
+        )

@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "smo",
+  "title": "Super Mario Odyssey",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "postal",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Volta ao Mundo",
+    "emblem": "lua",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "partida",
+      "name": "Partida",
+      "description": "Embarque na nave pela primeira vez",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "mala",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-reino",
+      "name": "Primeiro Reino",
+      "description": "Conclua o primeiro reino",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "casamento-interrompido",
+      "name": "Casamento Interrompido",
+      "description": "Termine a história principal",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "lado-oculto",
+      "name": "Lado Oculto",
+      "description": "Chegue ao reino escondido depois do final",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "lado-mais-oculto",
+      "name": "Lado Mais Oculto",
+      "description": "Conclua o desafio final mais difícil",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "volta-para-casa",
+      "name": "Volta para Casa",
+      "description": "Visite o reino do castelo",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "turista",
+      "name": "Turista",
+      "description": "Visite todos os reinos",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mala",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cartoes-postais",
+      "name": "Cartões-Postais",
+      "description": "Tire uma foto em cada reino",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-lua",
+      "name": "Primeira Lua",
+      "description": "Pegue sua primeira lua",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cem-luas",
+      "name": "Cem Luas",
+      "description": "Pegue 100 luas",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "quinhentas-luas",
+      "name": "Quinhentas Luas",
+      "description": "Pegue 500 luas",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "999",
+      "name": "999",
+      "description": "Pegue todas as luas",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "moedas-regionais",
+      "name": "Moedas Regionais",
+      "description": "Junte todas as moedas de um reino",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-moedas",
+      "name": "Todas as Moedas",
+      "description": "Junte todas as moedas de todos os reinos",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "guarda-roupa",
+      "name": "Guarda-Roupa",
+      "description": "Compre 20 roupas",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "colecao-completa",
+      "name": "Coleção Completa",
+      "description": "Compre todas as roupas",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "lembrancas",
+      "name": "Lembranças",
+      "description": "Compre um souvenir em cada reino",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "adesivos",
+      "name": "Adesivos",
+      "description": "Cole todos os adesivos na nave",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "capturas",
+      "name": "Capturas",
+      "description": "Controle 20 criaturas diferentes",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-capturas",
+      "name": "Todas as Capturas",
+      "description": "Controle todas as criaturas possíveis",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "corrida",
+      "name": "Corrida",
+      "description": "Vença uma corrida a pé num reino",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pular-corda",
+      "name": "Pular Corda",
+      "description": "Faça 100 pulos seguidos",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fotografo",
+      "name": "Fotógrafo",
+      "description": "Use o modo foto 50 vezes",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-dano",
+      "name": "Sem Dano",
+      "description": "Vença um chefe sem tomar dano",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

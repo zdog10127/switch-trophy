@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "botw",
+  "title": "The Legend of Zelda: Breath of the Wild",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "campo",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Lenda do Reino",
+    "emblem": "espada",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "despertar",
+      "name": "Despertar",
+      "description": "Saia do santuário onde tudo começa",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "parapente",
+      "name": "Parapente",
+      "description": "Ganhe a asa-delta no planalto inicial",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-besta",
+      "name": "Primeira Besta",
+      "description": "Liberte a primeira Besta Divina",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "quatro-bestas",
+      "name": "Quatro Bestas",
+      "description": "Liberte as quatro Bestas Divinas",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "memorias",
+      "name": "Memórias",
+      "description": "Recupere todas as memórias perdidas",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fim-da-calamidade",
+      "name": "Fim da Calamidade",
+      "description": "Derrote o chefe final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-torre",
+      "name": "Primeira Torre",
+      "description": "Ative sua primeira torre",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vigia",
+      "name": "Vigia",
+      "description": "Ative as 15 torres do mapa",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "escalador",
+      "name": "Escalador",
+      "description": "Alcance o pico mais alto do mapa",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "voo-livre",
+      "name": "Voo Livre",
+      "description": "Plane por um minuto sem tocar o chão",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "explorador",
+      "name": "Explorador",
+      "description": "Revele 100% do mapa",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-santuario",
+      "name": "Primeiro Santuário",
+      "description": "Conclua seu primeiro santuário",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "peregrino",
+      "name": "Peregrino",
+      "description": "Conclua os 120 santuários",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "semente-encontrada",
+      "name": "Semente Encontrada",
+      "description": "Encontre uma Korok Seed",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "amigo-da-floresta",
+      "name": "Amigo da Floresta",
+      "description": "Encontre 100 Korok Seeds",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "floresta-inteira",
+      "name": "Floresta Inteira",
+      "description": "Encontre as 900 Korok Seeds",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chef-de-campo",
+      "name": "Chef de Campo",
+      "description": "Cozinhe 10 receitas diferentes",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "panela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "livro-de-receitas",
+      "name": "Livro de Receitas",
+      "description": "Cozinhe 50 receitas diferentes",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "panela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "rastreador",
+      "name": "Rastreador",
+      "description": "Complete 50 entradas do bestiário",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cavaleiro",
+      "name": "Cavaleiro",
+      "description": "Registre 5 cavalos no estábulo",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "ferradura",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mestre-de-armas",
+      "name": "Mestre de Armas",
+      "description": "Derrote um centaleão sem curar",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-armadura",
+      "name": "Sem Armadura",
+      "description": "Derrote um chefe só com roupas comuns",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "corrida-contra-o-tempo",
+      "name": "Corrida Contra o Tempo",
+      "description": "Chegue ao castelo em menos de uma hora de jogo",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fogueira",
+      "name": "Fogueira",
+      "description": "Acenda 20 fogueiras pelo reino",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "panela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Cloudflare Worker that swaps GitHub's login code for a token (see docs/CONTAS.md).
+# The client secret is NOT stored here: run `npx wrangler secret put GITHUB_CLIENT_SECRET`.
+name = "trofeus-switch-oauth"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+# Fill these in before `npx wrangler deploy`.
+GITHUB_CLIENT_ID = "COLE_AQUI_O_CLIENT_ID"
+# URLs the token may be returned to (comma-separated). Keep the hub line to log in from the hub.
+ALLOWED_RETURNS = "https://SEU-USUARIO.github.io/trofeus-switch/,http://127.0.0.1:4777/hub/"

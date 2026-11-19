@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "acnh",
+  "title": "Animal Crossing: New Horizons",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "aconchego",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Ilha dos Sonhos",
+    "emblem": "palmeira",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "barraca",
+      "name": "Barraca",
+      "description": "Monte sua barraca na ilha",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-casa",
+      "name": "Primeira Casa",
+      "description": "Troque a barraca por uma casa",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "casa-quitada",
+      "name": "Casa Quitada",
+      "description": "Quite todos os empréstimos",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "loja-aberta",
+      "name": "Loja Aberta",
+      "description": "Ajude a abrir a loja da ilha",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "museu-aberto",
+      "name": "Museu Aberto",
+      "description": "Doe o suficiente para abrir o museu",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ilha-5-estrelas",
+      "name": "Ilha 5 Estrelas",
+      "description": "Alcance a nota máxima da ilha",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ilha-vizinha",
+      "name": "Ilha Vizinha",
+      "description": "Visite 10 ilhas misteriosas",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mala",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "terraformador",
+      "name": "Terraformador",
+      "description": "Mude o relevo da ilha",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "picareta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pontes",
+      "name": "Pontes",
+      "description": "Construa 3 pontes",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "escadas",
+      "name": "Escadas",
+      "description": "Construa 3 escadas",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mergulho",
+      "name": "Mergulho",
+      "description": "Mergulhe no mar pela primeira vez",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ceu-estrelado",
+      "name": "Céu Estrelado",
+      "description": "Faça um pedido para uma estrela cadente",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pescador-da-ilha",
+      "name": "Pescador da Ilha",
+      "description": "Pesque 50 peixes",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todos-os-peixes",
+      "name": "Todos os Peixes",
+      "description": "Doe todos os peixes ao museu",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "colecionador-de-insetos",
+      "name": "Colecionador de Insetos",
+      "description": "Capture 40 insetos diferentes",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "borboleta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todos-os-insetos",
+      "name": "Todos os Insetos",
+      "description": "Doe todos os insetos ao museu",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "borboleta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "paleontologo",
+      "name": "Paleontólogo",
+      "description": "Doe todos os fósseis",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "museu-completo",
+      "name": "Museu Completo",
+      "description": "Complete todas as alas do museu",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "jardineiro",
+      "name": "Jardineiro",
+      "description": "Cultive flores de todas as cores",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "flor",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "dinheiro-em-arvore",
+      "name": "Dinheiro em Árvore",
+      "description": "Plante uma árvore de dinheiro",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "receitas",
+      "name": "Receitas",
+      "description": "Aprenda 100 receitas de faça-você-mesmo",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "panela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vizinho-querido",
+      "name": "Vizinho Querido",
+      "description": "Torne-se melhor amigo de um vizinho",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mercado-de-nabos",
+      "name": "Mercado de Nabos",
+      "description": "Venda nabos com lucro",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fotografo",
+      "name": "Fotógrafo",
+      "description": "Tire 50 fotos na ilha",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

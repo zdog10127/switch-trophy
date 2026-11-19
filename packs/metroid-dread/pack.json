@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "mdr",
+  "title": "Metroid Dread",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "neon",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Missão Cumprida",
+    "emblem": "planeta",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "pouso",
+      "name": "Pouso",
+      "description": "Chegue ao planeta",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-perseguicao",
+      "name": "Primeira Perseguição",
+      "description": "Escape da primeira máquina caçadora",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-maquinas",
+      "name": "Todas as Máquinas",
+      "description": "Destrua todas as máquinas caçadoras",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-chefe",
+      "name": "Primeiro Chefe",
+      "description": "Derrote o primeiro chefe",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fuga-do-planeta",
+      "name": "Fuga do Planeta",
+      "description": "Termine a história",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "final-rapido",
+      "name": "Final Rápido",
+      "description": "Termine o jogo em menos de 4 horas",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-area",
+      "name": "Primeira Área",
+      "description": "Explore toda a primeira região",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mapa-100",
+      "name": "Mapa 100%",
+      "description": "Revele todas as salas",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "teleporte",
+      "name": "Teleporte",
+      "description": "Use todas as estações de transporte",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "atalho-secreto",
+      "name": "Atalho Secreto",
+      "description": "Encontre uma passagem escondida",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fundo-do-poco",
+      "name": "Fundo do Poço",
+      "description": "Chegue à sala mais funda",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "explorador-total",
+      "name": "Explorador Total",
+      "description": "Visite todas as regiões",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-upgrade",
+      "name": "Primeiro Upgrade",
+      "description": "Encontre sua primeira melhoria",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "bateria",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tanques-de-energia",
+      "name": "Tanques de Energia",
+      "description": "Encontre todos os tanques de energia",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "bateria",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tanques-de-missil",
+      "name": "Tanques de Míssil",
+      "description": "Encontre todos os tanques de míssil",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "bateria",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "itens-100",
+      "name": "Itens 100%",
+      "description": "Colete todos os itens",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bombas",
+      "name": "Bombas",
+      "description": "Obtenha as bombas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "gancho-de-energia",
+      "name": "Gancho de Energia",
+      "description": "Obtenha o gancho",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "gancho",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cacadora",
+      "name": "Caçadora",
+      "description": "Derrote 500 inimigos",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fuga-perfeita",
+      "name": "Fuga Perfeita",
+      "description": "Escape de uma perseguição sem ser pega",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "contra-ataque",
+      "name": "Contra-ataque",
+      "description": "Faça 50 contra-ataques",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-dano",
+      "name": "Sem Dano",
+      "description": "Vença um chefe sem tomar dano",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "modo-dificil",
+      "name": "Modo Difícil",
+      "description": "Termine no modo difícil",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "itens-minimos",
+      "name": "Itens Mínimos",
+      "description": "Termine com menos de 15% dos itens",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "bateria",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

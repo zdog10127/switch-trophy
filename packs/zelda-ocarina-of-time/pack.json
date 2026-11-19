@@ -1,0 +1,309 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "oot",
+  "title": "The Legend of Zelda: Ocarina of Time",
+  "platform": "Switch 2",
+  "version": 1,
+  "theme": "noite",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Herói do Tempo",
+    "emblem": "ocarina",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todas as regras começam como manual; calibre com a ferramenta da Fase 4.",
+  "selos": [
+    {
+      "id": "fada-companheira",
+      "name": "Fada Companheira",
+      "description": "Receba sua fada no vilarejo da floresta",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-pedra",
+      "name": "Primeira Pedra",
+      "description": "Obtenha a primeira pedra espiritual",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tres-pedras",
+      "name": "Três Pedras",
+      "description": "Reúna as três pedras espirituais",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "espada-mestra",
+      "name": "Espada Mestra",
+      "description": "Retire a espada do pedestal",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sete-sabios",
+      "name": "Sete Sábios",
+      "description": "Reúna os seis medalhões",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "castelo-em-ruinas",
+      "name": "Castelo em Ruínas",
+      "description": "Derrote o chefe final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-cancao",
+      "name": "Primeira Canção",
+      "description": "Aprenda a primeira melodia",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "ocarina",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "doze-cancoes",
+      "name": "Doze Canções",
+      "description": "Aprenda as 12 canções",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "ocarina",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cavalgada",
+      "name": "Cavalgada",
+      "description": "Ganhe seu cavalo no rancho",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "ferradura",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pescaria",
+      "name": "Pescaria",
+      "description": "Pesque o maior peixe do lago",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "viajante-do-tempo",
+      "name": "Viajante do Tempo",
+      "description": "Volte para o passado pela primeira vez",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mapa-do-reino",
+      "name": "Mapa do Reino",
+      "description": "Visite todas as regiões",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "alcance-longo",
+      "name": "Alcance Longo",
+      "description": "Obtenha o Hookshot",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "gancho",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "arco-do-heroi",
+      "name": "Arco do Herói",
+      "description": "Obtenha o arco",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "arco",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bombas",
+      "name": "Bombas",
+      "description": "Obtenha a bolsa de bombas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "exterminador-dourado",
+      "name": "Exterminador Dourado",
+      "description": "Colete as 100 Gold Skulltulas",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "aranha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "coracao-cheio",
+      "name": "Coração Cheio",
+      "description": "Tenha 20 corações",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pecas-de-coracao",
+      "name": "Peças de Coração",
+      "description": "Encontre as 36 peças de coração",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "botas-de-ferro",
+      "name": "Botas de Ferro",
+      "description": "Obtenha as botas pesadas",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "intocavel",
+      "name": "Intocável",
+      "description": "Derrote um chefe sem perder corações",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "masmorra-relampago",
+      "name": "Masmorra Relâmpago",
+      "description": "Conclua uma masmorra em menos de 20 min",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-escudo",
+      "name": "Sem Escudo",
+      "description": "Derrote um chefe sem usar escudo",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bau-escondido",
+      "name": "Baú Escondido",
+      "description": "Abra 30 baús",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chaves-perdidas",
+      "name": "Chaves Perdidas",
+      "description": "Use todas as chaves de uma masmorra sem errar portas",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

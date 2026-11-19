@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trofeus-switch.local/schema/pack.schema.json",
+  "title": "Pacote de jogo do Troféus Switch",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "platform",
+    "version",
+    "theme",
+    "resolution",
+    "crown",
+    "selos"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "platform": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "theme": {
+      "enum": [
+        "campo",
+        "ceu",
+        "noite",
+        "brinquedo",
+        "postal",
+        "retro",
+        "pista",
+        "selva",
+        "neon",
+        "aurora",
+        "aconchego"
+      ]
+    },
+    "resolution": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "crown": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "emblem": {
+          "enum": [
+            "lua",
+            "estrela",
+            "espada",
+            "escudo",
+            "lira",
+            "ocarina",
+            "concha",
+            "bandeira",
+            "banana",
+            "planeta",
+            "palmeira"
+          ],
+          "description": "Emblema genérico que substitui a coroa simples (ver design/medal.js, EMBLEMS)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "string"
+    },
+    "selos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/selo"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "selo": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "rarity",
+        "category",
+        "glyph",
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "rarity": {
+          "enum": [
+            "comum",
+            "rara",
+            "lendaria"
+          ]
+        },
+        "category": {
+          "enum": [
+            "historia",
+            "exploracao",
+            "colecao",
+            "desafio"
+          ]
+        },
+        "glyph": {
+          "enum": [
+            "trofeu",
+            "gancho",
+            "espada",
+            "medalhao",
+            "aranha",
+            "coracao",
+            "estrela",
+            "lua",
+            "folha",
+            "escudo",
+            "ocarina",
+            "bomba",
+            "chave",
+            "bau",
+            "arco",
+            "bota",
+            "portal",
+            "semente",
+            "panela",
+            "montanha",
+            "asa",
+            "ferradura",
+            "armas",
+            "torre",
+            "pegada",
+            "bandeira",
+            "volante",
+            "raio",
+            "picareta",
+            "gema",
+            "bateria",
+            "alvo",
+            "casa",
+            "peixe",
+            "borboleta",
+            "flor",
+            "moeda",
+            "chapeu",
+            "mapa",
+            "mala",
+            "nuvem",
+            "pena",
+            "lira",
+            "cubo"
+          ]
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": false
+        },
+        "rule": {
+          "$ref": "#/$defs/rule"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "manual"
+            },
+            "cooldownSec": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30
+            },
+            "confirm": {
+              "type": "boolean",
+              "default": false
+            },
+            "stableFrames": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 2
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "ref",
+            "region"
+          ],
+          "properties": {
+            "type": {
+              "const": "template"
+            },
+            "ref": {
+              "type": "string",
+              "description": "caminho relativo, ex.: refs/escalador.png (gerado pelo calibrador, fora do git)"
+            },
+            "region": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "[x, y, largura, altura] em pixels na resolução do pack"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.88
+            },
+            "cooldownSec": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30
+            },
+            "confirm": {
+              "type": "boolean",
+              "default": false
+            },
+            "stableFrames": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 2
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "region",
+            "pattern"
+          ],
+          "properties": {
+            "type": {
+              "const": "ocr"
+            },
+            "region": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "[x, y, largura, altura] em pixels na resolução do pack"
+            },
+            "pattern": {
+              "type": "string",
+              "description": "expressão regular"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.8
+            },
+            "cooldownSec": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30
+            },
+            "confirm": {
+              "type": "boolean",
+              "default": false
+            },
+            "stableFrames": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 2
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "region"
+          ],
+          "properties": {
+            "type": {
+              "const": "counter"
+            },
+            "region": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "[x, y, largura, altura] em pixels na resolução do pack"
+            },
+            "gte": {
+              "type": "integer"
+            },
+            "eq": {
+              "type": "integer"
+            },
+            "cooldownSec": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30
+            },
+            "confirm": {
+              "type": "boolean",
+              "default": false
+            },
+            "stableFrames": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 2
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "steps",
+            "withinSec"
+          ],
+          "properties": {
+            "type": {
+              "const": "sequence"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/rule"
+              }
+            },
+            "withinSec": {
+              "type": "number",
+              "minimum": 0.5
+            },
+            "cooldownSec": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30
+            },
+            "confirm": {
+              "type": "boolean",
+              "default": false
+            },
+            "stableFrames": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 2
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
