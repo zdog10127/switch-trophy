@@ -4,6 +4,7 @@ import {
   POINTS,
   REVERT_WINDOW_MS,
   levelFor,
+  seloKind,
   type DetectionType,
   type ProfileExport,
   PROFILE_SCHEMA_ID,
@@ -49,6 +50,7 @@ interface UnlockRow {
   proof_path: string | null;
   reverted_at: string | null;
   clip_path: string | null;
+  via: string | null;
 }
 
 export interface ServiceOptions {
@@ -117,6 +119,7 @@ export function createService({
   /** How the detector finds a selo: its rule, or the full-screen keywords when the rule is manual. */
   function detectionOf(s: Pack['selos'][number]): DetectionType {
     const type = (s.rule as { type: DetectionType }).type;
+    if (type === 'manual' && s.counter) return 'counter';
     return type === 'manual' && s.keywords?.length ? 'keywords' : type;
   }
 
@@ -169,6 +172,20 @@ export function createService({
       );
       const order = new Map(p.selos.map((s, i) => [s.id, i]));
       const detection = new Map(p.selos.map((s) => [s.id, detectionOf(s)]));
+      const targets = new Map(p.selos.filter((s) => s.counter).map((s) => [s.id, s.counter!.target]));
+      const aiOn = getSetting(db, 'detectorAiJudge') !== '0';
+      const misses = new Map(Object.entries(this.aiFeedback(gameId)));
+      const kinds = new Map(p.selos.map((s) => [s.id, seloKind(s)]));
+      const requiresOf = new Map(p.selos.map((s) => [s.id, s.requires ?? []]));
+      const names = new Map(p.selos.map((s) => [s.id, s.name]));
+      const counts = new Map(
+        (
+          db.prepare('SELECT selo_id, count FROM counter WHERE game_id = ?').all(gameId) as {
+            selo_id: string;
+            count: number;
+          }[]
+        ).map((c) => [c.selo_id, c.count]),
+      );
       selos.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
       return {
         ...summary(p),
@@ -184,6 +201,19 @@ export function createService({
             hidden: !!s.hidden,
             detection: detection.get(s.id) ?? 'manual',
             art: art(gameId, s.id),
+            kind: kinds.get(s.id) ?? 'event',
+            ...(requiresOf.get(s.id)?.length
+              ? {
+                  requires: requiresOf.get(s.id)!.map((r) => ({
+                    id: r,
+                    name: names.get(r) ?? r,
+                    done: unlocks.has(r),
+                  })),
+                }
+              : {}),
+            aiReads: aiOn && ['event', 'progress'].includes(kinds.get(s.id) ?? 'event') && (misses.get(s.id) ?? 0) < 2,
+            ...(misses.has(s.id) ? { aiMisses: misses.get(s.id)! } : {}),
+            ...(targets.has(s.id) ? { count: counts.get(s.id) ?? 0, target: targets.get(s.id)! } : {}),
             unlock: u
               ? {
                   id: u.id,
@@ -224,6 +254,50 @@ export function createService({
       return { gameId };
     },
 
+    /** Per selo: how many AI unlocks of it were undone. */
+    aiFeedback(gameId: string): Record<string, number> {
+      const rows = db
+        .prepare('SELECT selo_id, COUNT(*) AS n FROM ai_feedback WHERE game_id = ? GROUP BY selo_id')
+        .all(gameId) as { selo_id: string; n: number }[];
+      return Object.fromEntries(rows.map((r) => [r.selo_id, r.n]));
+    },
+
+    /** The player says how many they already have (the detector only counts from when it started). */
+    counterSet(gameId: string, seloId: string, count: number) {
+      const p = pack(gameId);
+      const selo = p.selos.find((s) => s.id === seloId);
+      if (!selo?.counter) throw new HttpError(404, `selo sem contador: ${seloId}`);
+      const target = selo.counter.target;
+      if (!Number.isInteger(count) || count < 0 || count >= target)
+        throw new HttpError(422, `a contagem vai de 0 a ${target - 1}; para completar, cole o selo`);
+      db.prepare(
+        'INSERT INTO counter (game_id, selo_id, count, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(game_id, selo_id) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at',
+      ).run(gameId, seloId, count, iso());
+      emit({ type: 'counter.updated', data: { gameId, seloId, count, target } });
+      return { count, target };
+    },
+
+    /** +1 on a selo's running total. `reached` tells the caller to unlock it (the route does, with the undo flag). */
+    counterAdd(gameId: string, seloId: string) {
+      const p = pack(gameId);
+      const selo = p.selos.find((s) => s.id === seloId);
+      if (!selo?.counter) throw new HttpError(404, `selo sem contador: ${seloId}`);
+      const target = selo.counter.target;
+      const done = db
+        .prepare('SELECT id FROM unlock WHERE game_id = ? AND selo_id = ? AND reverted_at IS NULL')
+        .get(gameId, seloId);
+      if (done) return { count: target, target, reached: false, alreadyUnlocked: true };
+      const cur = db.prepare('SELECT count FROM counter WHERE game_id = ? AND selo_id = ?').get(gameId, seloId) as
+        | { count: number }
+        | undefined;
+      const count = Math.min(target, (cur?.count ?? 0) + 1);
+      db.prepare(
+        'INSERT INTO counter (game_id, selo_id, count, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(game_id, selo_id) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at',
+      ).run(gameId, seloId, count, iso());
+      emit({ type: 'counter.updated', data: { gameId, seloId, count, target } });
+      return { count, target, reached: count >= target, alreadyUnlocked: false };
+    },
+
     unlock(input: {
       gameId: string;
       seloId: string;
@@ -234,6 +308,8 @@ export function createService({
       proofPath?: string;
       /** Found by the full-screen keywords: with "confirmar depois" the panel offers a quick undo. */
       review?: boolean;
+      /** What found it: rule, keywords, ai or counter (kept to learn from an undo). */
+      via?: string;
     }) {
       const p = pack(input.gameId);
       const selo = p.selos.find((s) => s.id === input.seloId);
@@ -242,6 +318,20 @@ export function createService({
         .prepare('SELECT id FROM unlock WHERE game_id = ? AND selo_id = ? AND reverted_at IS NULL')
         .get(input.gameId, input.seloId);
       if (existing) throw new HttpError(409, 'selo já desbloqueado');
+      // Story order: the detector and the AI wait for the earlier selos; the panel (manual) and an accepted
+      // candidate are the player's word and are never blocked. A running total counts from the start.
+      if (input.source === 'auto' && input.via !== 'counter' && selo.requires?.length) {
+        const missing = selo.requires.filter(
+          (r) =>
+            !db
+              .prepare('SELECT 1 FROM unlock WHERE game_id = ? AND selo_id = ? AND reverted_at IS NULL')
+              .get(input.gameId, r),
+        );
+        if (missing.length) {
+          const wait = missing.map((r) => p.selos.find((x) => x.id === r)?.name ?? r).join(', ');
+          throw new HttpError(412, `"${selo.name}" só vale depois de: ${wait}`);
+        }
+      }
 
       const proofPath =
         input.proofPath ?? (input.proof ? saveProof(input.gameId, input.seloId, input.proof) : null);
@@ -250,9 +340,9 @@ export function createService({
       db.transaction(() => {
         const r = db
           .prepare(
-            'INSERT INTO unlock (game_id, selo_id, unlocked_at, source, confidence, proof_path) VALUES (?, ?, ?, ?, ?, ?)',
+            'INSERT INTO unlock (game_id, selo_id, unlocked_at, source, confidence, proof_path, via) VALUES (?, ?, ?, ?, ?, ?, ?)',
           )
-          .run(input.gameId, input.seloId, iso(), input.source, input.confidence ?? null, proofPath);
+          .run(input.gameId, input.seloId, iso(), input.source, input.confidence ?? null, proofPath, input.via ?? null);
         unlockId = Number(r.lastInsertRowid);
         crowned = updateCrown(input.gameId);
       })();
@@ -326,6 +416,11 @@ export function createService({
       if (!isRevertible(u)) throw new HttpError(409, 'passou o prazo de 10 minutos para desfazer');
       db.transaction(() => {
         db.prepare('UPDATE unlock SET reverted_at = ? WHERE id = ?').run(iso(), unlockId);
+        // An undone AI unlock is a lesson: the detector becomes stricter about this selo (docs/DETECCAO.md).
+        if (u.via === 'ai')
+          db.prepare('INSERT INTO ai_feedback (game_id, selo_id, at) VALUES (?, ?, ?)').run(u.game_id, u.selo_id, iso());
+        // An undone total starts over, or the next event would unlock it again at once.
+        db.prepare('DELETE FROM counter WHERE game_id = ? AND selo_id = ?').run(u.game_id, u.selo_id);
         updateCrown(u.game_id);
       })();
       const pr = progress(u.game_id);

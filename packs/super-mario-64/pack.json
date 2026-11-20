@@ -12,7 +12,7 @@
   "crown": {
     "id": "coroa",
     "name": "Mestre das 120",
-    "emblem": "estrela",
+    "emblem": "castelo",
     "description": "Complete o álbum com todos os outros selos"
   },
   "notes": "Lista própria do projeto. Regra de texto (rascunho) em inglês para a primeira estrela: a pergunta de salvar (\"SAVE & CONTINUE\") que aparece depois de cada estrela. Entra como candidata (confirm) e volta a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
@@ -51,7 +51,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "SAVE & CONTINUE",
+        "SAVE & QUIT"
+      ]
     },
     {
       "id": "porao",
@@ -63,7 +67,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-estrela"
+      ]
     },
     {
       "id": "primeiro-chefe",
@@ -75,7 +82,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-estrela"
+      ]
     },
     {
       "id": "segundo-chefe",
@@ -87,7 +97,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeiro-chefe"
+      ]
     },
     {
       "id": "ultimo-chefe",
@@ -99,7 +112,13 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "keywords": [
+        "thank you so much for playing"
+      ],
+      "requires": [
+        "segundo-chefe"
+      ]
     },
     {
       "id": "topo-do-castelo",
@@ -111,7 +130,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "porao"
+      ]
     },
     {
       "id": "turista-do-castelo",
@@ -186,6 +208,291 @@
       }
     },
     {
+      "id": "curso-bob-omb",
+      "name": "Campo de Batalha",
+      "description": "Entre em Bob-omb Battlefield pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "bomba",
+      "hidden": false,
+      "requires": [
+        "primeira-estrela"
+      ],
+      "keywords": [
+        "Bob-omb Battlefield"
+      ],
+      "proof": "Letreiro grande com BOB-OMB BATTLEFIELD ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-whomp",
+      "name": "Fortaleza do Whomp",
+      "description": "Entre em Whomp's Fortress pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "primeira-estrela"
+      ],
+      "keywords": [
+        "Whomp's Fortress"
+      ],
+      "proof": "Letreiro grande com WHOMP'S FORTRESS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-jolly-roger",
+      "name": "Baía Pirata",
+      "description": "Entre em Jolly Roger Bay pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "primeira-estrela"
+      ],
+      "keywords": [
+        "Jolly Roger Bay"
+      ],
+      "proof": "Letreiro grande com JOLLY ROGER BAY ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-cool-mountain",
+      "name": "Montanha Gelada",
+      "description": "Entre em Cool, Cool Mountain pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "primeira-estrela"
+      ],
+      "keywords": [
+        "Cool, Cool Mountain"
+      ],
+      "proof": "Letreiro grande com COOL, COOL MOUNTAIN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-big-boo",
+      "name": "Casa Assombrada",
+      "description": "Entre em Big Boo's Haunt pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "casa",
+      "hidden": false,
+      "requires": [
+        "primeira-estrela"
+      ],
+      "keywords": [
+        "Big Boo's Haunt"
+      ],
+      "proof": "Letreiro grande com BIG BOO'S HAUNT ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-hazy-maze",
+      "name": "Caverna do Labirinto",
+      "description": "Entre em Hazy Maze Cave pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "picareta",
+      "hidden": false,
+      "requires": [
+        "porao"
+      ],
+      "keywords": [
+        "Hazy Maze Cave"
+      ],
+      "proof": "Letreiro grande com HAZY MAZE CAVE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-lethal-lava",
+      "name": "Terra da Lava",
+      "description": "Entre em Lethal Lava Land pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "porao"
+      ],
+      "keywords": [
+        "Lethal Lava Land"
+      ],
+      "proof": "Letreiro grande com LETHAL LAVA LAND ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-shifting-sand",
+      "name": "Areias Movediças",
+      "description": "Entre em Shifting Sand Land pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "porao"
+      ],
+      "keywords": [
+        "Shifting Sand Land"
+      ],
+      "proof": "Letreiro grande com SHIFTING SAND LAND ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-dire-docks",
+      "name": "Docas Profundas",
+      "description": "Entre em Dire, Dire Docks pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "porao"
+      ],
+      "keywords": [
+        "Dire, Dire Docks"
+      ],
+      "proof": "Letreiro grande com DIRE, DIRE DOCKS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-snowman",
+      "name": "Terra do Boneco de Neve",
+      "description": "Entre em Snowman's Land pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "segundo-chefe"
+      ],
+      "keywords": [
+        "Snowman's Land"
+      ],
+      "proof": "Letreiro grande com SNOWMAN'S LAND ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-wet-dry",
+      "name": "Mundo Molhado e Seco",
+      "description": "Entre em Wet-Dry World pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "cubo",
+      "hidden": false,
+      "requires": [
+        "segundo-chefe"
+      ],
+      "keywords": [
+        "Wet-Dry World"
+      ],
+      "proof": "Letreiro grande com WET-DRY WORLD ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-tall-mountain",
+      "name": "Montanha Alta",
+      "description": "Entre em Tall, Tall Mountain pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "segundo-chefe"
+      ],
+      "keywords": [
+        "Tall, Tall Mountain"
+      ],
+      "proof": "Letreiro grande com TALL, TALL MOUNTAIN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-tiny-huge",
+      "name": "Ilha Gigante e Pequena",
+      "description": "Entre em Tiny-Huge Island pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "segundo-chefe"
+      ],
+      "keywords": [
+        "Tiny-Huge Island"
+      ],
+      "proof": "Letreiro grande com TINY-HUGE ISLAND ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-tick-tock",
+      "name": "Torre do Relógio",
+      "description": "Entre em Tick Tock Clock pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "bateria",
+      "hidden": false,
+      "requires": [
+        "segundo-chefe"
+      ],
+      "keywords": [
+        "Tick Tock Clock"
+      ],
+      "proof": "Letreiro grande com TICK TOCK CLOCK ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curso-rainbow-ride",
+      "name": "Passeio no Arco-Íris",
+      "description": "Entre em Rainbow Ride pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "requires": [
+        "segundo-chefe"
+      ],
+      "keywords": [
+        "Rainbow Ride"
+      ],
+      "proof": "Letreiro grande com RAINBOW RIDE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
       "id": "cinquenta",
       "name": "Cinquenta",
       "description": "Pegue 50 estrelas",
@@ -207,7 +514,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "cinquenta"
+      ]
     },
     {
       "id": "120",
@@ -219,7 +529,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "setenta"
+      ]
     },
     {
       "id": "cem-moedas",
@@ -243,7 +556,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "cem-moedas"
+      ]
     },
     {
       "id": "tres-bones",

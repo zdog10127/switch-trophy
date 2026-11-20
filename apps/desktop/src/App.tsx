@@ -30,28 +30,28 @@ import {
   type GithubSession,
 } from '@trofeus/ui';
 import { Album } from './Album';
+import { Albuns } from './Albuns';
 import { Profile } from './Profile';
 import { Pairing } from './Pairing';
 import { Detector } from './Detector';
-import { Calibrar } from './Calibrar';
 import { Conta, loadAccountConfig, syncNow } from './Conta';
 import { NewAlbum, type AutoPackResult } from './NewAlbum';
 import { applyCaptureConfig, usePump } from './capture';
 
 export type Route =
+  | { page: 'albuns' }
   | { page: 'perfil' }
   | { page: 'celular' }
   | { page: 'detector' }
-  | { page: 'calibrar' }
   | { page: 'conta' }
   | { page: 'album'; id: string };
 
 function parseRoute(): Route | null {
   const [, page, id] = location.hash.split('/');
+  if (page === 'albuns') return { page: 'albuns' };
   if (page === 'perfil') return { page: 'perfil' };
   if (page === 'celular') return { page: 'celular' };
   if (page === 'detector') return { page: 'detector' };
-  if (page === 'calibrar') return { page: 'calibrar' };
   if (page === 'conta') return { page: 'conta' };
   if (page === 'album' && id) return { page: 'album', id: decodeURIComponent(id) };
   return null;
@@ -83,7 +83,6 @@ export function App() {
   const [github, setGithub] = useState<GithubSession | null>(loadSession);
   const [lastSync, setLastSync] = useState<{ at: string; error?: string } | null>(null);
   const [notes, setNotes] = useState<{ id: number; ok: boolean; text: string }[]>([]);
-  const [filter, setFilter] = useState('');
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const noteId = useRef(0);
   const note = useCallback((ok: boolean, text: string) => {
@@ -164,7 +163,7 @@ export function App() {
     setDetector(d);
     loadPending();
     // First open: land on the game being played, or the profile.
-    setRoute((r) => r ?? (s.gameId ? { page: 'album', id: s.gameId } : { page: 'perfil' }));
+    setRoute((r) => r ?? (s.gameId ? { page: 'album', id: s.gameId } : { page: 'albuns' }));
   }, [loadPending]);
 
   useEffect(() => primeAudioOnGesture(), []);
@@ -235,7 +234,7 @@ export function App() {
           setSuggestion((s) => (s && norm(s) === norm(e.data.title) ? null : s));
         }
         if (e.type === 'pack.suggested') setSuggestion(e.data.title);
-        if (e.type === 'selo.clip') setVersion((v) => ({ ...v, n: v.n + 1 }));
+        if (e.type === 'selo.clip' || e.type === 'counter.updated') setVersion((v) => ({ ...v, n: v.n + 1 }));
         if (e.type === 'detector.status') setDetector(e.data);
         if (e.type === 'preferences.changed') setArtStyle(e.data.artStyle);
         if (e.type === 'candidate.created' || e.type === 'candidate.resolved') {
@@ -255,12 +254,12 @@ export function App() {
     location.hash = routeHref(r);
   };
 
-  const shownGames = filter.trim() ? games.filter((g) => norm(g.title).includes(norm(filter.trim()))) : games;
-
   const playLive = async (gameId: string) => {
     await api('/session', { method: 'POST', body: { gameId } });
     setSession(gameId);
   };
+
+  const live = games.find((g) => g.id === session) ?? null;
 
   return (
     <div className="shell">
@@ -274,153 +273,41 @@ export function App() {
       >
         Pular para o conteúdo
       </a>
-      <aside className="nav">
-        <div className="brand">
-          <Selo tier="coroa" glyph="trofeu" size={38} />
-          <span className="word">
-            <strong>Troféus</strong>
-            <small>Switch</small>
-          </span>
-        </div>
-
-        <NowPlaying
-          game={games.find((g) => g.id === session) ?? null}
-          detector={detector}
-          pending={pending}
-          onOpenGame={(id) => go({ page: 'album', id })}
-          onOpenDetector={() => go({ page: 'detector' })}
-        />
-
-        <nav aria-label="Navegação" className="stack" style={{ gap: 2 }}>
-          <NavItem
-            icon="perfil"
-            title="Perfil"
-            sub="Pontos, nível e coroas"
-            current={route?.page === 'perfil'}
-            onClick={() => go({ page: 'perfil' })}
-          />
-
-          <p className="nav-label">Ferramentas</p>
-          <NavButton current={route?.page === 'detector'} onClick={() => go({ page: 'detector' })}>
-            <span className="icon" aria-hidden="true">
-              <Icon name="detector" />
+      <header className="topbar">
+        <div className="topbar-in">
+          <button type="button" className="brand" onClick={() => go({ page: 'albuns' })} aria-label="Troféus Switch, início">
+            <Selo tier="coroa" glyph="trofeu" size={36} />
+            <span className="word">
+              <strong>Troféus</strong>
+              <small>Switch</small>
             </span>
-            <span className="t">
-              <span className="title">Detector</span>
-              <span className="sub">
-                <span
-                  className="nav-dot"
-                  style={{
-                    background: detector ? TONE_COLOR[DETECTOR_LABEL[detector.state].tone] : undefined,
-                  }}
-                />
-                {detector ? DETECTOR_LABEL[detector.state].label : '…'}
-              </span>
-            </span>
-            {pending > 0 && (
-              <span className="badge" aria-label={`${pending} candidatos esperando`}>
-                {pending}
-              </span>
-            )}
-          </NavButton>
-          <NavItem
-            icon="calibrar"
-            title="Calibrar"
-            sub="Regras e menu dos jogos"
-            current={route?.page === 'calibrar'}
-            onClick={() => go({ page: 'calibrar' })}
-          />
-          <NavItem
-            icon="celular"
-            title="Celular"
-            sub="Parear o painel da live"
-            current={route?.page === 'celular'}
-            onClick={() => go({ page: 'celular' })}
-          />
-          <NavItem
-            icon="upload"
-            title="Conta"
-            sub={github ? `@${github.login}` : 'Publicar no GitHub'}
-            current={route?.page === 'conta'}
-            onClick={() => go({ page: 'conta' })}
-          />
+          </button>
 
-          <p className="nav-label">
-            <span>Álbuns</span>
-            <span aria-label={`${games.filter((g) => g.crownAt).length} de ${games.length} coroas`}>
-              {games.filter((g) => g.crownAt).length}/{games.length}
-            </span>
-          </p>
-          {games.length > 6 && (
-            <div className="album-filter">
-              <label htmlFor="album-filter" className="sr-only">
-                Filtrar álbuns
-              </label>
-              <input
-                id="album-filter"
-                className="input"
-                type="search"
-                placeholder="Filtrar álbuns…"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                autoComplete="off"
+          <nav aria-label="Navegação" className="tabs">
+            <Tab icon="grade" title="Álbuns" current={route?.page === 'albuns' || route?.page === 'album'} onClick={() => go({ page: 'albuns' })} />
+            <Tab icon="perfil" title="Perfil" current={route?.page === 'perfil'} onClick={() => go({ page: 'perfil' })} />
+            <Tab icon="detector" title="Detector" current={route?.page === 'detector'} onClick={() => go({ page: 'detector' })} badge={pending}>
+              <span
+                className="nav-dot"
+                aria-hidden="true"
+                style={{ background: detector ? TONE_COLOR[DETECTOR_LABEL[detector.state].tone] : undefined }}
               />
-            </div>
-          )}
-          {shownGames.map((g) => (
-            <NavButton
-              key={g.id}
-              className="album-item"
-              current={route?.page === 'album' && route.id === g.id}
-              onClick={() => go({ page: 'album', id: g.id })}
-            >
-              <span className="crown" aria-hidden="true">
-                <Selo
-                  tier="coroa"
-                  glyph="trofeu"
-                  theme={g.theme}
-                  emblem={g.crown.emblem}
-                  art={g.crownArt}
-                  state={g.crownAt ? 'obtido' : 'bloqueado'}
-                  size={34}
-                />
-              </span>
-              <span className="t">
-                <span className="title">{g.title}</span>
-                <span className="sub">
-                  {g.got}/{g.total}
-                  {session === g.id && <span className="live">AO VIVO</span>}
-                </span>
-                <span className="mini-bar" aria-hidden="true">
-                  <div style={{ width: `${g.total ? (g.got / g.total) * 100 : 0}%` }} />
-                </span>
-              </span>
-            </NavButton>
-          ))}
-          {shownGames.length === 0 && (
-            <p className="muted" style={{ padding: '4px 10px' }}>
-              Nenhum álbum com esse nome.
-            </p>
-          )}
-          <NewAlbum
-            suggestion={suggestion}
-            onDismiss={() => setSuggestion(null)}
-            onCreated={(r: AutoPackResult) => {
-              api<GameSummary[]>('/games').then(setGames, () => undefined);
-              if (r.warning) note(false, r.warning);
-              if (!r.created) note(true, `${r.title} já tinha álbum: abri ele.`);
-              go({ page: 'album', id: r.gameId });
-            }}
-            onError={(text) => note(false, text)}
-          />
-        </nav>
+            </Tab>
+            <Tab icon="celular" title="Celular" current={route?.page === 'celular'} onClick={() => go({ page: 'celular' })} />
+            <Tab
+              icon="upload"
+              title={github ? `@${github.login}` : 'Conta'}
+              current={route?.page === 'conta'}
+              onClick={() => go({ page: 'conta' })}
+            />
+          </nav>
 
-        <div className="conn">
-          <div className="conn-line">
+          <div className="top-actions">
+            <StatusPills game={live} onOpenGame={(id) => go({ page: 'album', id })} onOpenDetector={() => go({ page: 'detector' })} />
             <details className="settings">
-              <summary>
-                <Icon name="som" size={14} />
-                Preferências
+              <summary aria-label="Preferências">
+                <Icon name="som" size={18} />
+                <span className="sr-only">Preferências</span>
               </summary>
               <div className="settings-panel">
                 <div>
@@ -434,23 +321,43 @@ export function App() {
               </div>
             </details>
             <span
+              className="conn-dot"
               aria-live="polite"
               title={online ? 'Servidor local conectado' : 'Servidor local desconectado'}
             >
               <span className="dot" style={{ background: online ? 'var(--c-ok)' : 'var(--c-bad)' }} />
-              {online ? 'Conectado' : 'Desconectado'}
+              <span className="sr-only">{online ? 'Conectado' : 'Desconectado'}</span>
             </span>
           </div>
         </div>
-      </aside>
+      </header>
 
       <main className="main" id="conteudo" tabIndex={-1} ref={mainRef}>
+        {route?.page === 'albuns' && (
+          <Albuns
+            games={games}
+            session={session}
+            onOpen={(id) => go({ page: 'album', id })}
+            newAlbum={
+              <NewAlbum
+                suggestion={suggestion}
+                onDismiss={() => setSuggestion(null)}
+                onCreated={(r: AutoPackResult) => {
+                  api<GameSummary[]>('/games').then(setGames, () => undefined);
+                  if (r.warning) note(false, r.warning);
+                  if (!r.created) note(true, `${r.title} já tinha álbum: abri ele.`);
+                  go({ page: 'album', id: r.gameId });
+                }}
+                onError={(text) => note(false, text)}
+              />
+            }
+          />
+        )}
         {route?.page === 'perfil' && (
           <Profile version={version} games={games} onOpen={(id) => go({ page: 'album', id })} />
         )}
         {route?.page === 'celular' && <Pairing />}
         {route?.page === 'detector' && <Detector status={detector} version={version} />}
-        {route?.page === 'calibrar' && <Calibrar games={games} session={session} github={github} />}
         {route?.page === 'conta' && (
           <Conta session={github} onSession={setGithub} lastSync={lastSync} onSynced={setLastSync} />
         )}
@@ -477,143 +384,82 @@ export function App() {
   );
 }
 
-function NavButton({
+function Tab({
+  icon,
+  title,
   current,
   onClick,
+  badge,
   children,
-  className,
 }: {
+  icon: IconName;
+  title: string;
   current: boolean;
   onClick: () => void;
-  children: React.ReactNode;
-  className?: string;
+  badge?: number;
+  children?: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className={`nav-item${className ? ` ${className}` : ''}`}
-      aria-current={current ? 'page' : undefined}
-      onClick={onClick}
-    >
+    <button type="button" className="tab" aria-current={current ? 'page' : undefined} onClick={onClick}>
+      <Icon name={icon} size={18} />
+      <span className="tab-label">{title}</span>
       {children}
+      {!!badge && badge > 0 && (
+        <span className="badge" aria-label={`${badge} candidatos esperando`}>
+          {badge}
+        </span>
+      )}
     </button>
   );
 }
 
-function NavItem({
-  icon,
-  title,
-  sub,
-  current,
-  onClick,
-}: {
-  icon: IconName;
-  title: string;
-  sub: string;
-  current: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <NavButton current={current} onClick={onClick}>
-      <span className="icon" aria-hidden="true">
-        <Icon name={icon} />
-      </span>
-      <span className="t">
-        <span className="title">{title}</span>
-        <span className="sub">{sub}</span>
-      </span>
-    </NavButton>
-  );
-}
-
-/** The game being played, the detector state and the candidates waiting, always in sight. */
-function NowPlaying({
+/** The game being played and the capture card state, always in sight at the top. */
+function StatusPills({
   game,
-  detector,
-  pending,
   onOpenGame,
   onOpenDetector,
 }: {
   game: GameSummary | null;
-  detector: DetectorStatus | null;
-  pending: number;
   onOpenGame: (id: string) => void;
   onOpenDetector: () => void;
 }) {
-  const st = detector ? DETECTOR_LABEL[detector.state] : null;
   const pump = usePump();
   const cardTone =
+    pump.state === 'on' ? 'ok' : pump.state === 'black' ? 'warn' : pump.state === 'busy' || pump.state === 'error' ? 'bad' : 'idle';
+  const cardLabel =
     pump.state === 'on'
-      ? 'ok'
-      : pump.state === 'black'
-        ? 'warn'
-        : pump.state === 'busy' || pump.state === 'error'
-          ? 'bad'
-          : 'idle';
+      ? 'Placa ligada'
+      : pump.state === 'starting'
+        ? 'Abrindo placa…'
+        : pump.state === 'black'
+          ? 'Placa sem imagem'
+          : pump.state === 'busy'
+            ? 'Placa em uso'
+            : pump.state === 'error'
+              ? 'Placa com erro'
+              : 'Placa desligada';
   return (
-    <section className="now" aria-label="Jogando agora">
-      <p className="now-label">Jogando agora</p>
-      {game ? (
-        <button type="button" className="now-game" onClick={() => onOpenGame(game.id)}>
-          <Selo
-            tier="coroa"
-            glyph="trofeu"
-            theme={game.theme}
-            emblem={game.crown.emblem}
-            art={game.crownArt}
-            state={game.crownAt ? 'obtido' : 'bloqueado'}
-            size={44}
-          />
-          <span className="t">
-            <span className="title">{game.title}</span>
-            <span className="sub">
-              {game.got} de {game.total} selos
-            </span>
-            <span className="mini-bar" aria-hidden="true">
-              <div style={{ width: `${game.total ? (game.got / game.total) * 100 : 0}%` }} />
-            </span>
+    <div className="pills">
+      {game && (
+        <button type="button" className="pill pill-game" onClick={() => onOpenGame(game.id)} title={`Abrir o álbum de ${game.title}`}>
+          <span className="pulse" aria-hidden="true" />
+          <span className="pill-title">{game.title}</span>
+          <span className="pill-sub">
+            {game.got}/{game.total}
           </span>
         </button>
-      ) : (
-        <p className="now-empty">
-          Nenhum jogo ativo. Abra o jogo no Switch: o detector reconhece o menu e escolhe o álbum sozinho.
-        </p>
       )}
-      <div className="now-status">
-        <button type="button" className="status-pill" onClick={onOpenDetector}>
-          <span className="nav-dot" style={{ background: st ? TONE_COLOR[st.tone] : undefined }} />
-          {st ? st.label : 'Detector…'}
-        </button>
-        <button
-          type="button"
-          className="status-pill"
-          onClick={onOpenDetector}
-          title={
-            pump.state === 'busy' || pump.state === 'error' || pump.state === 'black'
-              ? pump.message
-              : undefined
-          }
-        >
-          <span className="nav-dot" style={{ background: TONE_COLOR[cardTone] }} />
-          {pump.state === 'on'
-            ? 'Placa ligada'
-            : pump.state === 'starting'
-              ? 'Abrindo placa…'
-              : pump.state === 'black'
-                ? 'Placa sem imagem'
-                : pump.state === 'busy'
-                  ? 'Placa em uso'
-                  : pump.state === 'error'
-                    ? 'Placa com erro'
-                    : 'Placa desligada'}
-        </button>
-        {pending > 0 && (
-          <button type="button" className="status-pill" onClick={onOpenDetector}>
-            {pending === 1 ? '1 candidato' : `${pending} candidatos`}
-          </button>
-        )}
-      </div>
-    </section>
+
+      <button
+        type="button"
+        className="pill"
+        onClick={onOpenDetector}
+        title={pump.state === 'busy' || pump.state === 'error' || pump.state === 'black' ? pump.message : undefined}
+      >
+        <span className="nav-dot" style={{ background: TONE_COLOR[cardTone] }} />
+        {cardLabel}
+      </button>
+    </div>
   );
 }
 

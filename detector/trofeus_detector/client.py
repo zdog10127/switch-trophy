@@ -80,6 +80,17 @@ class ServerClient:
             },
         )  # fmt: skip
 
+    def ai_feedback(self, game_id: str) -> dict[str, int]:
+        """Per selo: how many AI unlocks the player undid (the AI is stricter about those)."""
+        return {k: int(v) for k, v in (self._call("GET", f"/detector/ai-feedback?gameId={game_id}") or {}).items()}
+
+    def counter_add(self, game_id: str, selo_id: str, frame: np.ndarray | None = None) -> dict[str, Any]:
+        """+1 on a selo's running total; the server unlocks it at the target (docs/DETECCAO.md, "Contadores")."""
+        body: dict[str, Any] = {}
+        if frame is not None:
+            body["frame"] = encode_frame(frame)
+        return self._call("POST", f"/counters/{game_id}/{selo_id}/add", body) or {}
+
     def unknown_title(self, title: str) -> dict[str, Any]:
         """A title with no pack showed on a menu: the server may create the pack (docs/DETECCAO.md)."""
         return self._call("POST", "/packs/unknown", {"title": title[:120]}) or {}

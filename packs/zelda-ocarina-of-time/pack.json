@@ -43,6 +43,14 @@
       "category": "historia",
       "glyph": "gema",
       "hidden": false,
+      "keywords": [
+        "Kokiri's Emerald",
+        "Goron's Ruby",
+        "Zora's Sapphire"
+      ],
+      "requires": [
+        "arvore-deku"
+      ],
       "rule": {
         "type": "ocr",
         "region": [
@@ -77,7 +85,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-pedra"
+      ]
     },
     {
       "id": "espada-mestra",
@@ -89,7 +100,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "tres-pedras"
+      ]
     },
     {
       "id": "sete-sabios",
@@ -101,7 +115,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "espada-mestra"
+      ]
     },
     {
       "id": "castelo-em-ruinas",
@@ -111,6 +128,189 @@
       "category": "historia",
       "glyph": "armas",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "sete-sabios"
+      ]
+    },
+    {
+      "id": "arvore-deku",
+      "name": "Árvore Deku",
+      "description": "Entre em Inside the Deku Tree (Interior da Árvore Deku) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "fada-companheira"
+      ],
+      "keywords": [
+        "Inside the Deku Tree",
+        "Interior da Árvore Deku"
+      ],
+      "proof": "Letreiro grande com INSIDE THE DEKU TREE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "caverna-dodongo",
+      "name": "Caverna dos Dodongos",
+      "description": "Entre em Dodongo's Cavern (Caverna dos Dodongos) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bomba",
+      "hidden": false,
+      "requires": [
+        "arvore-deku"
+      ],
+      "keywords": [
+        "Dodongo's Cavern",
+        "Caverna dos Dodongos"
+      ],
+      "proof": "Letreiro grande com DODONGO'S CAVERN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "barriga-jabu",
+      "name": "Barriga do Jabu-Jabu",
+      "description": "Entre em Inside Jabu-Jabu's Belly (Barriga do Jabu-Jabu) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "caverna-dodongo"
+      ],
+      "keywords": [
+        "Inside Jabu-Jabu's Belly",
+        "Barriga do Jabu-Jabu"
+      ],
+      "proof": "Letreiro grande com INSIDE JABU-JABU'S BELLY ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-da-floresta",
+      "name": "Templo da Floresta",
+      "description": "Entre no Forest Temple (Templo da Floresta) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "espada-mestra"
+      ],
+      "keywords": [
+        "Forest Temple",
+        "Templo da Floresta"
+      ],
+      "proof": "Letreiro grande com FOREST TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-do-fogo",
+      "name": "Templo do Fogo",
+      "description": "Entre no Fire Temple (Templo do Fogo) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "templo-da-floresta"
+      ],
+      "keywords": [
+        "Fire Temple",
+        "Templo do Fogo"
+      ],
+      "proof": "Letreiro grande com FIRE TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-da-agua",
+      "name": "Templo da Água",
+      "description": "Entre no Water Temple (Templo da Água) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "templo-do-fogo"
+      ],
+      "keywords": [
+        "Water Temple",
+        "Templo da Água"
+      ],
+      "proof": "Letreiro grande com WATER TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-das-sombras",
+      "name": "Templo das Sombras",
+      "description": "Entre no Shadow Temple (Templo das Sombras) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "lua",
+      "hidden": false,
+      "requires": [
+        "templo-da-agua"
+      ],
+      "keywords": [
+        "Shadow Temple",
+        "Templo das Sombras"
+      ],
+      "proof": "Letreiro grande com SHADOW TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-do-espirito",
+      "name": "Templo do Espírito",
+      "description": "Entre no Spirit Temple (Templo do Espírito) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "requires": [
+        "templo-da-agua"
+      ],
+      "keywords": [
+        "Spirit Temple",
+        "Templo do Espírito"
+      ],
+      "proof": "Letreiro grande com SPIRIT TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "castelo-de-ganon",
+      "name": "Castelo de Ganon",
+      "description": "Entre no Ganon's Castle (Castelo de Ganon) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "sete-sabios"
+      ],
+      "keywords": [
+        "Ganon's Castle",
+        "Castelo de Ganon"
+      ],
+      "proof": "Letreiro grande com GANON'S CASTLE ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -144,7 +344,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Zelda's Lullaby",
+        "Saria's Song"
+      ]
     },
     {
       "id": "doze-cancoes",
@@ -156,7 +360,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-cancao"
+      ]
     },
     {
       "id": "cavalgada",
@@ -192,7 +399,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "espada-mestra"
+      ]
     },
     {
       "id": "mapa-do-reino",
@@ -202,6 +412,46 @@
       "category": "exploracao",
       "glyph": "mapa",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "campo-de-hyrule",
+      "name": "Campo de Hyrule",
+      "description": "Chegue a Hyrule Field (Campo de Hyrule) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "requires": [
+        "fada-companheira"
+      ],
+      "keywords": [
+        "Hyrule Field",
+        "Campo de Hyrule"
+      ],
+      "proof": "Letreiro grande com HYRULE FIELD ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vila-kakariko",
+      "name": "Vila Kakariko",
+      "description": "Chegue a Kakariko Village (Vila Kakariko) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "casa",
+      "hidden": false,
+      "requires": [
+        "campo-de-hyrule"
+      ],
+      "keywords": [
+        "Kakariko Village",
+        "Vila Kakariko"
+      ],
+      "proof": "Letreiro grande com KAKARIKO VILLAGE ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -234,7 +484,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Hookshot"
+      ]
     },
     {
       "id": "arco-do-heroi",
@@ -264,7 +517,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Fairy Bow"
+      ]
     },
     {
       "id": "bombas",
@@ -294,7 +550,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Bomb Bag"
+      ]
     },
     {
       "id": "exterminador-dourado",
@@ -306,6 +565,14 @@
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 100,
+        "events": [
+          "You destroyed a Gold Skulltula",
+          "token proving you destroyed"
+        ],
+        "gapSec": 6
       }
     },
     {
@@ -360,7 +627,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Iron Boots"
+      ]
     },
     {
       "id": "intocavel",

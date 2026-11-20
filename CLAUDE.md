@@ -46,6 +46,6 @@ packs/              um diretório por jogo (já existem 11)
 
 - Siga `docs/ROADMAP.md` fase por fase. Não pule critérios de aceite.
 - Antes de cada fase, escreva um plano curto. Depois dela, rode os testes e atualize `docs/DECISOES.md` com o que mudou.
-- Mudou o formato do pack? Atualize `schema/pack.schema.json`, o schema zod e os 11 packs juntos.
+- Mudou o formato do pack? Atualize `schema/pack.schema.json`, o schema zod e os 16 packs juntos.
 - Idioma da interface: português do Brasil. Código, nomes de variáveis e commits em inglês.
 - Acessibilidade: botões reais, foco visível, contraste 4.5:1, `prefers-reduced-motion` desliga as animações.

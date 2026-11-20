@@ -66,7 +66,10 @@ frame → para cada selo ainda não pego do jogo ativo:
 - O cooldown evita disparos repetidos da mesma regra.
 - `counter` com `confirm: true` é o padrão para colecionáveis grandes, porque erro de OCR em número custa caro.
 
-## Calibrador
+## Calibrador (retirado do hub)
+
+A tela Calibrar saiu do hub em 2026-11-21: a IA lê a tela sem regra. O que segue descreve as regras de imagem e texto que já existem nos packs (elas continuam valendo) e as rotas do servidor, que ficaram.
+
 
 Ferramenta para montar as regras sem editar JSON à mão:
 
@@ -152,6 +155,69 @@ Um selo pode trazer `keywords` (palavras ou frases em PT-BR/EN que o jogo escrev
 - O selo entra **já colado** (`source = auto`), com som, pop-up e prova. Com **"Confirmar depois"** ligado (padrão), o painel do celular mostra por 20 s um aviso discreto "colado pelas palavras-chave. Errou? Desfazer".
 - A garantia de fonte vale igual: fonte que não é placa de captura não tem OCR nem desbloqueio.
 
+## IA assiste (modelo com visão olhando a placa)
+
+É o caminho principal para pegar selos sem criar regra: vem **ligado por padrão, com o modelo local (Ollama)** (tela Detector → "IA assiste"); a nuvem é opcional. Calibrar e regras continuam existindo, mas são opcionais, e o "Aprender sozinho ao colar à mão" vem desligado. Um modelo com visão olha os quadros da placa e diz quais selos ainda não pegos acabaram de acontecer. Não precisa de regra nem de palavra-chave: o modelo recebe o nome do jogo ativo e, de cada selo, o id, o nome e a descrição. Código em `detector/trofeus_detector/ai_judge.py`.
+
+- **Quando olha:** só se a tela mudou desde o último quadro enviado (miniatura 64×36), no máximo uma vez por intervalo (padrão 8 s, de 3 a 120 s) e no máximo 600 chamadas por hora. Falha de rede ou do modelo aumenta a espera (2×, 4×… até 5 min); erro de chave ou modelo inexistente desliga a IA até reiniciar o detector. Quadros de até 1280 px de largura, JPEG.
+- **Modelos:** `anthropic` (nuvem; chave em `ANTHROPIC_API_KEY` no ambiente do hub; padrão `claude-haiku-5-5`) ou `ollama` (neste PC, `OLLAMA_HOST`, padrão `http://localhost:11434`; padrão `qwen3-vl:4b`, escolhido por medição: ver "Avaliar a IA"). Só na nuvem o quadro sai do PC; o log do detector avisa. O nome do modelo pode ser trocado na tela.
+- **Decisão:** o modelo responde JSON com os selos e a confiança de cada um. Confiança ≥ 0,75 cola o selo sozinho (`via = ai`, com som, pop-up, prova e o "Desfazer" do "Confirmar depois"); abaixo disso é ignorado: a IA nunca manda candidato para o painel. Cooldown de 120 s por selo; selo desfeito fica mudo até o detector reiniciar. O pedido manda ignorar objetivo só citado, em menu, loja ou diálogo.
+- **Texto primeiro, imagem depois:** a leitura da tela inteira (OCR local, a cada ~1,5 s) alimenta a IA. Quando aparece uma linha de texto nova (que não estava na tela nos últimos 20 s), só o **texto** vai ao modelo, sem imagem: é mais rápido e exato. A IA só vale se citar, palavra por palavra, uma das linhas lidas. A olhada com imagem continua, mais espaçada, para o que não tem palavras na tela (cena, chefe caindo).
+- **Resposta forçada:** na olhada de texto o Ollama recebe um esquema JSON em que o selo só pode ser um dos nomes da lista (nome nunca sai errado). Na olhada com imagem não se usa esquema: com modelos de visão o Ollama trava nessa combinação (medido aqui com o qwen2.5vl).
+- **Olhar nos momentos que importam:** além do intervalo, a olhada com imagem é antecipada por dois sinais: um **corte de cena** (a tela muda muito de um quadro para o outro, como numa tela de resultado ou cutscene; espera 0,8 s para a tela nova assentar) e um **letreiro novo** (linha de texto grande que acabou de aparecer). No máximo uma olhada assim a cada 3 s, dentro do limite por hora. O detector guarda os últimos 3 s de quadros e manda o **mais nítido** (letreiro e caixa de texto aumentam as bordas; fade e borrão diminuem), não o quadro do instante em que o OCR terminou.
+- **Nuvem confirma (opcional):** com "Conferir na nuvem antes de colar" ligado e `ANTHROPIC_API_KEY` definida, cada selo que o modelo local achar passa antes por uma segunda opinião do Claude (revisor rígido, responde `completed` verdadeiro ou falso). Se recusar, o selo não é concedido (log: `nuvem recusou …`); se a nuvem falhar ou responder algo confuso, vale a leitura local. Só nesses momentos, que são poucos por sessão, um quadro sai do PC. Desligado por padrão.
+- **Receita de prova (`proof`):** cada selo pode trazer, no `pack.json`, um texto curto com o que aparece na tela quando o objetivo é concluído ("Mensagem 'You got a Power Moon!' com a lua girando"). Ele vai para o pedido da IA, ao lado da descrição, como `(on screen: …)`. `pnpm selos:receitas <pasta ou id do pack> [--dry-run] [--force]` pede um primeiro rascunho a um modelo (o mesmo escolhido para os packs automáticos: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` ou Ollama); só o título do jogo e os nomes e descrições dos selos vão no pedido. Pula selos com contador e desafios, e os que já têm receita (sem `--force`). **Leia o resultado:** o modelo pode errar o que o jogo escreve; um modelo local pequeno (3B) devolve poucas receitas, prefira o Claude. Já vêm com receita à mão 5 selos do Odyssey e 4 do Link's Awakening.
+- **Aprender com o "Desfazer":** o banco guarda `unlock.via` (rule, keywords, ai, counter). Quando você desfaz um selo que a **IA** colou, isso vira uma lição (tabela `ai_feedback`, que sobrevive a reiniciar). Desfeito **1 vez**, o selo passa a exigir prova escrita na tela (citação conferida, confiança ≥ 0,9, como um selo de total). Desfeito **2 vezes**, a IA para de ler esse selo (fica só pelo painel). O detector busca as lições a cada ~10 s (`GET /api/detector/ai-feedback?gameId=`). Desfazer um selo manual ou de regra não conta.
+- **Como o álbum mostra isso:** cada selo diz, na ficha ("Como pega") e no ícone de automático, como é pego: contador, regra ou palavras-chave, "a IA lê a tela e cola quando vê o momento", "a IA só cola se o total aparecer escrito" ou "só pelo painel: uma imagem não prova isso". O topo do álbum separa **Automáticos** de **Só manual**. As regras que dizem o que uma imagem prova (`seloKind`) existem em TypeScript e em Python; o arquivo `schema/selo-kinds.golden.json` mantém as duas iguais (`pnpm selos:tipos` o refaz depois de mudar as regras).
+- **Como ler o log:** cada olhada aparece como `IA olhou em 2.4 s: nada a premiar` ou com o selo, a confiança e o texto citado. Também aparecem `IA ignorada em …` (sem prova na tela) e `IA citou um selo que não existe`. Se o log não mostrar nenhuma linha "IA olhou", a IA não está olhando (tela parada, modelo fora do ar ou erro, que também aparece no log).
+- **Como o modelo cita o selo:** pelo nome (casado de forma aproximada com o nome do selo), não pelo id: modelos pequenos (o 3b) erram ids longos e números.
+- **O que uma imagem consegue provar** (`selo_kind` em `ai_judge.py`, pelo texto do nome e da descrição do selo):
+  - **Evento** (um momento: "derrote o chefe", "pegue sua primeira lua"): a IA cola com confiança ≥ 0,75.
+  - **Progresso** (total: "todas as moedas", "100 luas", "visite todos os reinos"): o pedido marca o selo com `[PROGRESSO]` e exige uma citação (`quote`) do texto ou número que aparece na tela, como "50/50". A citação é conferida pelo OCR local no mesmo quadro, **tem de mostrar o total** (o número da meta, uma fração cheia como "50/50", "100%" ou uma palavra de conclusão: "Você obteve um coração!" só diz que veio mais um, não que são 20), a confiança precisa ser ≥ 0,9 e o mesmo selo tem de aparecer em **duas olhadas seguidas**. Sem isso, ele é ignorado (o log diz o motivo).
+  - **Desafio** (condição sobre o tempo ou algo que não aconteceu: "sem dano", "em menos de 1 hora"): nenhuma imagem prova isso, então a IA nem recebe esses selos; ficam para o painel do celular.
+  - Escreva as descrições dos selos de forma literal ("moedas roxas (regionais)", "100 Power Moons"): é o que o modelo lê. O modelo também é instruído a não confundir item parecido (moeda comum não é moeda regional) nem contador de HUD com conclusão.
+- **Limites:** uma imagem não conhece totais
+- Roda em paralelo às regras e às palavras-chave; quem acertar primeiro cola o selo.
+
+## Avaliar a IA (medir antes de ajustar)
+
+Dois comandos rodam a IA **fora do jogo**, num relógio que acompanha o vídeo (`detector/trofeus_detector/evaluate.py` e `bench.py`): leitura de tela por OCR, olhada de texto e olhada com imagem, como no detector. O resultado é, por modelo, **precisão** (dos selos que ele deu, quantos estavam certos), **recall** (dos que aconteceram, quantos ele deu), **atraso** e **segundos por chamada**. Cada modelo roda em sequência sobre os mesmos quadros; o Ollama só mantém um na memória, então não rode outra coisa com ele ao mesmo tempo (isso embaralha os tempos).
+
+- **Numa gravação sua:** `pnpm ia:avaliar --video gravacao.mp4 --truth verdade.json --pack <id do jogo> --models qwen2.5vl:3b,qwen2.5vl:7b --details`. A verdade é um JSON com o momento em que cada objetivo foi concluído: `{"game":"la","tolerance":12,"events":[{"t":"1:23.5","selo":"gancho"}]}` (`t` em segundos ou `m:ss`; só os selos listados devem sair, qualquer outro é erro). Uma saída vale se vier de 2 s antes até `tolerance` s depois do evento. Formatos de vídeo: os que o OpenCV abre (MP4, e MKV do OBS costuma abrir também).
+- **Sem gravação (sintético):** `pnpm ia:bench --game all --models a,b`. Gera quadros de jogo desenhados (cenário que se move, HUD, letreiros de item e de reino em inglês e português, em tamanhos e fontes diferentes) com eventos conhecidos e **negativos difíceis**: diálogo que cita o item, loja, menu, rótulo de mapa, contador. Sem arte de jogo. Serve para comparar modelos e prompts; as fontes de verdade de um jogo real são mais difíceis, então não o trate como nota final.
+- Opções úteis: `--provider anthropic` (usa o Claude; custa), `--interval 8`, `--keywords` (inclui as palavras-chave do pack), `--no-ocr` (só a olhada com imagem), `--fps 3`. O resultado completo vai para `data/avaliacoes/*.json` (fora do git).
+- **Medição (bench sintético, GPU livre, 9 eventos de Link's Awakening e Odyssey):** `qwen3-vl:4b` pegou 9 de 9 sem nenhum erro (100% de precisão e de recall), em ~15 s por chamada; `qwen2.5vl:7b` pegou 7 de 9 com 2 erros (~6,5 s); `qwen2.5vl:3b` pegou 5 de 9 com 2 erros (~4 s). Depois das correções de "frase repetida" e "citação do pedido" (abaixo), o Link's Awakening foi remedido: 3b e 7b passaram a **4 de 4 sem erros**; o Odyssey não foi remedido (o 3b continua perdendo os letreiros de reino lá). O `qwen3-vl:4b` precisa de um limite de resposta maior porque "pensa" antes de responder (800 tokens contra 160 dos outros; com 160 ele marcou 0 de 9). Os tempos só valem com a GPU livre: com outro programa usando a placa, as olhadas com imagem foram de 4 s para 53 s.
+- O bench achou erros que viraram correções: o mesmo letreiro valendo para dois selos (na mesma resposta, e em olhadas seguidas: uma frase que completou um selo não vale para outro por 30 s), a citação copiada da descrição ou da receita do selo ("Obtenha as bombas"; um trecho do `proof` só vale se estiver mesmo na tela) e o modelo devolvendo a linha inteira do pedido ("Partida: Chegue ao Sand Kingdom…") no lugar do nome, que fazia perder o selo.
+- Modelos que não estão instalados são pulados com o aviso do `ollama pull` que falta.
+
+## Selos da história (lugares, masmorras, copas, insígnias)
+
+Cada álbum ganhou selos que acompanham a história, um por lugar ou etapa, com o nome que o jogo escreve na tela como palavra-chave e receita (`proof`), e a ordem em `requires`. São 147 a mais nos 16 álbuns:
+
+- **Mario Odyssey:** os reinos (Cap, Lake, Wooded, Cloud, Lost, Metro, Snow, Seaside, Luncheon, Ruined, Bowser's, Moon), além dos que já existiam (Cascade, Sand, Mushroom, Dark Side). **Mario 64:** os 15 cursos. **Mario Kart 8 Deluxe e World:** as 8 copas (1º lugar).
+- **Zelda:** Breath of the Wild (vilas e as 4 Bestas Divinas, Castelo de Hyrule), Tears of the Kingdom (Lookout Landing, os 5 templos, Castelo), Ocarina of Time (as masmorras, Campo de Hyrule, Kakariko), Link's Awakening (as 8 masmorras), Skyward Sword (templos, regiões, Sky Keep).
+- **Metroid Dread:** as áreas de ZDR. **Donkey Kong Bananza:** as camadas. **Luigi's Mansion 3:** os andares temáticos. **Kirby:** os mundos e Forgo Dreams. **Hyrule Warriors:** os campos de batalha. **Pokémon Sword/Shield:** as 8 insígnias e as cidades. **Animal Crossing:** Resident Services, Blathers, Able Sisters e o show do K.K.
+- Nomes em inglês (e em português onde o jogo tem tradução que eu conheço). **Conferir:** os nomes das camadas do Donkey Kong Bananza, dos andares do Luigi's Mansion 3 e dos campos do Hyrule Warriors são os que tenho menos certeza; onde não tinha certeza da ordem, o selo só depende do primeiro da história.
+
+## Ordem da história (`requires`)
+
+Um selo pode trazer `requires: ["outro-selo", …]` (ids do mesmo pack, de 1 a 6). Enquanto algum deles não estiver pego, o detector não concede este: a IA nem o vê no pedido, as palavras-chave e as regras do Calibrar o ignoram, e o servidor recusa um desbloqueio automático dele (HTTP 412, "só vale depois de: …"). Exemplo: no Odyssey, a primeira lua só vale depois do primeiro reino; no Link's Awakening, a espada vem antes dos instrumentos, e estes antes do fim.
+
+- **O painel do celular nunca espera:** marcar à mão, ou aceitar um candidato, vale sempre (regra 3 do `CLAUDE.md`). Se um selo da cabeça da fila não for detectado, o resto fica parado até você marcá-lo à mão.
+- **Selos com contador não esperam:** um total conta desde o começo; por isso o campo não vale neles (a validação não os impede, o detector os ignora).
+- O pack é validado: o id tem de existir, não pode apontar para si nem formar ciclo. O álbum mostra "depois: X" no selo e, na ficha, "só vale depois de: …".
+- Já vêm com ordem os 16 álbuns (119 dependências), seguindo o caminho natural da história de cada jogo. São palpites meus pelo que conheço dos jogos: se uma ordem estiver errada para você, apague ou ajuste o `requires` no `pack.json`.
+
+## Contadores (selos de total)
+
+Um selo pode trazer `counter: { target, events, gapSec }`. Cada vez que um dos `events` (frase que o jogo escreve ao pegar o item, em inglês ou português) aparece na leitura da tela inteira, o total sobe 1, no máximo uma vez por `gapSec` (padrão 6 s: um letreiro que fica na tela conta uma vez). Ao chegar em `target`, o servidor cola o selo sozinho (`source = auto`, com o "Desfazer" do "Confirmar depois"; desfazer zera a contagem).
+
+- **Porcentagem e ajuste:** o selo mostra a contagem com a porcentagem ("37/100 · 37%") e uma barra, no cartão e na ficha. Como o detector só conta a partir de quando foi ligado, na ficha há "Já tenho" para dizer quantos você já tinha (0 até a meta menos 1; para completar, cole o selo): `PUT /api/counters/:jogo/:selo {count}`, só neste PC.
+- O total fica no SQLite do servidor (tabela `counter`), então sobrevive a reiniciar o hub. `POST /api/counters/:jogo/:selo/add` (só neste PC). O álbum mostra "37/100" no selo e na ficha dele.
+- A IA não julga selos com contador: quem decide é a contagem, não uma imagem.
+- Já vêm com contador: luas do Odyssey (100, 500 e 999), Korok Seeds do Breath of the Wild (100 e 900) e do Tears of the Kingdom (1000), Gold Skulltulas do Ocarina of Time (100) e conchas secretas do Link's Awakening (20 e 50). As frases vieram do conhecimento dos jogos e não foram conferidas jogando; uma Multi Moon do Odyssey vale 3 luas no jogo e aqui conta 1.
+- Limites: uma frase que o jogo mostra sem ter pegado o item, ou que o OCR leia errado, muda a contagem; o selo pode ser desfeito pelo painel, e a contagem não corrige sozinha para baixo.
+
 ## Pack automático
 
 Quando aparece um jogo sem `packs/<id>/pack.json`, o servidor pode montar o pack sozinho (`POST /api/packs/auto-generate { gameName }`), validado contra o schema:
@@ -177,7 +243,7 @@ Se o Replay Buffer estiver desligado no OBS, o detector registra o motivo no log
 
 ## Estado atual dos packs
 
-Os 11 packs vêm com regra `manual` (ou rascunhos de texto) e ainda sem `keywords`; packs criados pelo gerador automático já vêm com `keywords` em todos os selos. Eles já funcionam pelo painel do celular desde a Fase 1, e as regras automáticas entram com o calibrador nas Fases 3 e 4.
+Os 16 packs (11 originais + Luigi's Mansion 3, Mario Kart 8 Deluxe, Kirby and the Forgotten Land, Hyrule Warriors e Pokémon Sword/Shield, estes cinco só com selos manuais, sem rascunhos nem palavras-chave: a IA os pega) vêm com regra `manual` (ou rascunhos de texto). Os selos cujo texto de conclusão aparece na tela (item obtido, nome de reino, letreiro, canção, voto de sábio…) também trazem `keywords` (38 no total, em inglês e, onde o nome em PT-BR é conhecido, em português), então ficam automáticos sem Calibrar; os que não mostram texto (contagens, "sem dano", tempos, coletar tudo) seguem manuais. As palavras vieram do conhecimento dos jogos e ainda não foram conferidas em gameplay real: se um selo disparar errado ou não disparar, ajuste as `keywords` no `pack.json`. Packs criados pelo gerador automático já vêm com `keywords` em todos os selos. Eles já funcionam pelo painel do celular desde a Fase 1, e as regras automáticas entram com o calibrador nas Fases 3 e 4.
 
 ## Juiz opcional por IA (Fase 6)
 

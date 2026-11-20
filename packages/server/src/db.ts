@@ -56,6 +56,22 @@ CREATE TABLE IF NOT EXISTS session (
   capture_device TEXT
 );
 
+CREATE TABLE IF NOT EXISTS counter (
+  game_id TEXT NOT NULL,
+  selo_id TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (game_id, selo_id)
+);
+
+-- An AI unlock that was undone: the detector reads these to be stricter (or silent) about that selo.
+CREATE TABLE IF NOT EXISTS ai_feedback (
+  id INTEGER PRIMARY KEY,
+  game_id TEXT NOT NULL,
+  selo_id TEXT NOT NULL,
+  at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
@@ -67,6 +83,8 @@ export function openDb(path: string): DB {
   // unlock.clip_path: the OBS Replay Buffer file saved at the unlock (docs/DADOS.md). Older databases lack it.
   const cols = db.prepare('PRAGMA table_info(unlock)').all() as { name: string }[];
   if (!cols.some((c) => c.name === 'clip_path')) db.exec('ALTER TABLE unlock ADD COLUMN clip_path TEXT');
+  // unlock.via: what found it (rule, keywords, ai, counter); older databases lack it.
+  if (!cols.some((c) => c.name === 'via')) db.exec('ALTER TABLE unlock ADD COLUMN via TEXT');
   return db;
 }
 

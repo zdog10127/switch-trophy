@@ -14,7 +14,7 @@ das coroas e os efeitos são deste projeto.
 | Uso | Ícones |
 | --- | --- |
 | Selos | trophy-cup, hook, broadsword, medal, spider-alt, hearts, round-star, moon, oak-leaf, round-shield, ocarina, unlit-bomb, skeleton-key, open-treasure-chest, bow-arrow, leather-boot, temple-door, sprout, cooking-pot, peaks, feathered-wing, horseshoe, crossed-swords, watchtower, paw-print, flying-flag, steering-wheel, power-lightning, war-pick, gems, battery-pack, archery-target, house, tropical-fish, butterfly, sunflower, two-coins, top-hat, treasure-map, suitcase, fluffy-cloud, feather, lyre, cube |
-| Coroas | moon, falling-star, ancient-sword, shield-reflect, harp, ocarina, nautilus-shell, checkered-flag, banana-bunch, ringed-planet, island |
+| Coroas | moon, falling-star, ancient-sword, shield-reflect, harp, ocarina, nautilus-shell, checkered-flag, banana-bunch, ringed-planet, island, ghost, car-wheel, castle, ancient-ruins, dragon-head, floating-platforms |
 
 ## Restante da arte
 

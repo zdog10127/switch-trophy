@@ -155,8 +155,11 @@ describe('calibrator', () => {
       expect(existsSync(join(work, 'packs/zelda-breath-of-the-wild/refs/escalador.png'))).toBe(true);
 
       const game = (await app!.inject('/api/games/botw')).json();
-      // the pack's draft text rules count too; the calibrated one is added on top
-      const drafts = pack.selos.filter((x: { rule: { type: string } }) => x.rule.type === 'ocr').length;
+      // the pack's draft text rules and counters count too; the calibrated one is added on top
+      const drafts = pack.selos.filter(
+        (x: { rule: { type: string }; counter?: unknown; keywords?: unknown }) =>
+          x.rule.type === 'ocr' || x.counter || x.keywords,
+      ).length;
       expect(game.automatic).toBe(drafts + 1);
       expect(game.selos.find((x: { id: string }) => x.id === 'escalador').detection).toBe('template');
     },
@@ -270,6 +273,7 @@ describe('learning by marking', () => {
 
   it('queues manual unlocks while the detector runs, then promotes or disables the learned rule', async () => {
     await make(() => manualOnly(packFile()));
+    await app!.inject({ method: 'PUT', url: '/api/detector/config', payload: { learn: true } }); // learning is off by default now
     const selos = (await app!.inject('/api/games/oot')).json().selos;
     const [a, b] = [selos[0].id, selos[1].id];
 

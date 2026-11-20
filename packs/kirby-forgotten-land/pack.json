@@ -1,0 +1,485 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "kfl",
+  "title": "Kirby and the Forgotten Land",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "aconchego",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Herói de Terra Esquecida",
+    "emblem": "estrela",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todos os selos começam manuais e são pegos pela IA que lê a placa; ajuste ou use o painel do celular quando precisar.",
+  "identify": {
+    "texts": [
+      "Kirby and the Forgotten Land",
+      "Kirby e a Terra Esquecida"
+    ]
+  },
+  "selos": [
+    {
+      "id": "primeira-fase",
+      "name": "Primeira Fase",
+      "description": "Conclua a primeira fase",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-waddle-dee",
+      "name": "Primeiro Waddle Dee",
+      "description": "Resgate seu primeiro Waddle Dee",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copiar-habilidade",
+      "name": "Copiar Habilidade",
+      "description": "Engula um inimigo e copie sua habilidade",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "boca-gigante",
+      "name": "Modo Boca Gigante",
+      "description": "Use o Modo Boca Gigante pela primeira vez",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "cubo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "elfilin",
+      "name": "Elfilin",
+      "description": "Conheça seu novo amigo",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "borboleta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cidade-waddle",
+      "name": "Cidade Waddle Dee",
+      "description": "Visite a cidade dos Waddle Dees",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "moedas-estrela",
+      "name": "Moedas Estrela",
+      "description": "Junte moedas estrela",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "flutuar",
+      "name": "Voo de Balão",
+      "description": "Flutue para alcançar um lugar alto",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "inflar",
+      "name": "Bochechas Cheias",
+      "description": "Infle e cuspa um inimigo",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "dois-jogadores",
+      "name": "Dupla de Kirbys",
+      "description": "Jogue com um amigo",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-evolucao",
+      "name": "Primeira Evolução",
+      "description": "Evolua uma habilidade de cópia",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chefe-1",
+      "name": "Primeiro Chefe",
+      "description": "Derrote o primeiro chefe",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-fase"
+      ]
+    },
+    {
+      "id": "cinquenta-waddles",
+      "name": "Cinquenta Waddle Dees",
+      "description": "Resgate 50 Waddle Dees",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeiro-waddle-dee"
+      ]
+    },
+    {
+      "id": "estrada-do-tesouro",
+      "name": "Estrada do Tesouro",
+      "description": "Conclua uma Estrada do Tesouro",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "coliseu",
+      "name": "Coliseu",
+      "description": "Vença uma rodada do coliseu",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "missao-especial",
+      "name": "Missão Especial",
+      "description": "Conclua uma missão especial de uma fase",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fase-sem-dano",
+      "name": "Fase Sem Dano",
+      "description": "Conclua uma fase sem perder vida",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "boca-de-carro",
+      "name": "Boca de Carro",
+      "description": "Transforme-se em um carro",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "boca-gigante"
+      ]
+    },
+    {
+      "id": "pedras-de-forma",
+      "name": "Pedras de Forma",
+      "description": "Colecione peças de evolução",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fim-da-terra-esquecida",
+      "name": "Fim da Terra Esquecida",
+      "description": "Vença o confronto final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "requires": [
+        "lab-discovera"
+      ],
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todos-os-waddles",
+      "name": "Todos os Waddle Dees",
+      "description": "Resgate todos os Waddle Dees",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "cinquenta-waddles"
+      ]
+    },
+    {
+      "id": "evolucao-total",
+      "name": "Evolução Total",
+      "description": "Evolua todas as habilidades ao máximo",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-evolucao"
+      ]
+    },
+    {
+      "id": "coliseu-completo",
+      "name": "Coliseu Completo",
+      "description": "Vença todas as rodadas do coliseu",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "coliseu"
+      ]
+    },
+    {
+      "id": "cem-por-cento",
+      "name": "Cem Por Cento",
+      "description": "Complete todos os objetivos do jogo",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "planicies-naturais",
+      "name": "Planícies Naturais",
+      "description": "Chegue a Natural Plains pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "keywords": [
+        "Natural Plains"
+      ],
+      "proof": "Letreiro grande com NATURAL PLAINS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "costa-everbay",
+      "name": "Costa Everbay",
+      "description": "Chegue a Everbay Coast pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "planicies-naturais"
+      ],
+      "keywords": [
+        "Everbay Coast"
+      ],
+      "proof": "Letreiro grande com EVERBAY COAST ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ruinas-wondaria",
+      "name": "Ruínas de Wondaria",
+      "description": "Chegue a Wondaria Remains pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "requires": [
+        "costa-everbay"
+      ],
+      "keywords": [
+        "Wondaria Remains"
+      ],
+      "proof": "Letreiro grande com WONDARIA REMAINS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chifres-do-inverno",
+      "name": "Chifres do Inverno",
+      "description": "Chegue a Winter Horns pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "ruinas-wondaria"
+      ],
+      "keywords": [
+        "Winter Horns"
+      ],
+      "proof": "Letreiro grande com WINTER HORNS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ermo-originull",
+      "name": "Ermo de Originull",
+      "description": "Chegue a Originull Wasteland pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "chifres-do-inverno"
+      ],
+      "keywords": [
+        "Originull Wasteland"
+      ],
+      "proof": "Letreiro grande com ORIGINULL WASTELAND ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "terras-redgar",
+      "name": "Terras de Redgar",
+      "description": "Chegue a Redgar Forbidden Lands pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "ermo-originull"
+      ],
+      "keywords": [
+        "Redgar Forbidden Lands"
+      ],
+      "proof": "Letreiro grande com REDGAR FORBIDDEN LANDS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "lab-discovera",
+      "name": "Lab Discovera",
+      "description": "Chegue a Lab Discovera pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "bateria",
+      "hidden": false,
+      "requires": [
+        "terras-redgar"
+      ],
+      "keywords": [
+        "Lab Discovera"
+      ],
+      "proof": "Letreiro grande com LAB DISCOVERA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sonhos-de-forgo",
+      "name": "Sonhos de Forgo",
+      "description": "Chegue a Forgo Dreams pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "fim-da-terra-esquecida"
+      ],
+      "keywords": [
+        "Forgo Dreams"
+      ],
+      "proof": "Letreiro grande com FORGO DREAMS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

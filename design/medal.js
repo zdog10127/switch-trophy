@@ -314,6 +314,65 @@ var EMBLEMS = {
     ],
     lines: [{ d: 'M14 94q8-4 16 0M70 95q8-4 16 0', light: true }],
     dots: [{ x: 58, y: 34, r: 3.5 }, { x: 66, y: 35, r: 3.5 }]
+  },
+  fantasma: {
+    label: 'fantasma',
+    parts: [
+      { d: 'M16 94V46C16 22 31 6 50 6S84 22 84 46V94L72 84L61 94L50 84L39 94L28 84Z', fill: 'gold' }
+    ],
+    lines: [{ d: 'M40 62Q50 72 60 62' }, { d: 'M26 30C30 18 38 12 46 10', light: true }],
+    dots: [{ x: 38, y: 44, r: 6 }, { x: 62, y: 44, r: 6 }]
+  },
+  roda: {
+    label: 'roda',
+    parts: [
+      { d: 'M50 4A46 46 0 1 1 50 96A46 46 0 1 1 50 4Z', fill: 'dark' },
+      { d: 'M50 14A36 36 0 1 1 50 86A36 36 0 1 1 50 14Z', fill: 'gold' },
+      { d: 'M50 38A12 12 0 1 1 50 62A12 12 0 1 1 50 38Z', fill: 'velvet' }
+    ],
+    lines: [{ d: 'M50 16V38M50 62V84M16 50H38M62 50H84M26 26L41 41M59 59L74 74M74 26L59 41M41 59L26 74', light: true }]
+  },
+  castelo: {
+    label: 'castelo',
+    parts: [
+      { d: 'M12 94V46H88V94Z', fill: 'gold' },
+      { d: 'M12 46V28H24V35H34V28H46V35H54V28H66V35H76V28H88V46Z', fill: 'gold' },
+      { d: 'M41 94V70Q50 56 59 70V94Z', fill: 'velvet' },
+      { d: 'M48 6H52V28H48ZM52 8L66 14L52 20Z', fill: 'accent' }
+    ],
+    lines: [{ d: 'M24 58V64M76 58V64', light: true }]
+  },
+  ruinas: {
+    label: 'ruínas',
+    parts: [
+      { d: 'M6 96V86H94V96Z', fill: 'gold' },
+      { d: 'M14 86V32H28V86Z', fill: 'gold' },
+      { d: 'M43 86V14H57V86Z', fill: 'gold' },
+      { d: 'M72 86V50L78 42L86 52V86Z', fill: 'gold' },
+      { d: 'M8 32V22H34V32ZM37 14V6H63V14Z', fill: 'velvet' }
+    ],
+    lines: [{ d: 'M21 36V82M50 18V82', light: true }],
+    dots: [{ x: 90, y: 40, r: 3 }, { x: 66, y: 30, r: 2.5 }]
+  },
+  criatura: {
+    label: 'criatura',
+    parts: [
+      { d: 'M10 8C26 6 38 16 40 28L60 28C62 16 74 6 90 8C86 24 84 36 86 48C90 70 72 92 50 92C28 92 10 70 14 48C16 36 14 24 10 8Z', fill: 'gold' },
+      { d: 'M36 66Q50 78 64 66L60 80Q50 86 40 80Z', fill: 'velvet' }
+    ],
+    lines: [{ d: 'M30 36C34 30 42 30 46 36', light: true }, { d: 'M54 36C58 30 66 30 70 36', light: true }],
+    dots: [{ x: 38, y: 46, r: 5 }, { x: 62, y: 46, r: 5 }]
+  },
+  ilhas: {
+    label: 'ilhas flutuantes',
+    parts: [
+      { d: 'M8 42Q50 24 92 42Q50 54 8 42Z', fill: 'leaf' },
+      { d: 'M16 46Q50 56 84 46L64 86Q50 98 36 86Z', fill: 'gold' },
+      { d: 'M70 14Q82 6 94 14Q82 22 70 14Z', fill: 'leaf' },
+      { d: 'M10 8Q20 2 30 8Q20 14 10 8Z', fill: 'leaf' }
+    ],
+    lines: [{ d: 'M42 62L50 80L58 62', light: true }],
+    dots: [{ x: 82, y: 70, r: 3 }, { x: 22, y: 76, r: 2.5 }]
   }
 };
 var EMBLEM_NAMES = Object.keys(EMBLEMS);

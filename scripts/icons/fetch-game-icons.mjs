@@ -69,6 +69,12 @@ export const EMBLEM_ICONS = {
   banana: 'banana-bunch',
   planeta: 'ringed-planet',
   palmeira: 'island',
+  fantasma: 'ghost',
+  roda: 'car-wheel',
+  castelo: 'castle',
+  ruinas: 'ancient-ruins',
+  criatura: 'dragon-head',
+  ilhas: 'floating-platforms',
 };
 
 const names = [...new Set([...Object.values(GLYPH_ICONS), ...Object.values(EMBLEM_ICONS)])];

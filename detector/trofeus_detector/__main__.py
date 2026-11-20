@@ -1,4 +1,4 @@
-"""Command line: run | check | simulate | store-password."""
+"""Command line: run | check | simulate | evaluate | bench | store-password."""
 
 from __future__ import annotations
 
@@ -261,6 +261,128 @@ def cmd_store_password(_args: argparse.Namespace) -> int:
     return 0
 
 
+# ---- evaluating the AI on a recording or on the synthetic benchmark (docs/DETECCAO.md, "Avaliar a IA") ----
+
+def _ollama_has(model: str) -> bool:
+    import os
+    import urllib.request
+
+    host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{host}/api/tags", timeout=5) as r:
+            names = {m["name"] for m in json.loads(r.read()).get("models", [])}
+    except Exception:  # noqa: BLE001
+        return False
+    return model in names or f"{model}:latest" in names
+
+
+def _run_models(frames_fn, truth, selos, title, args, label: str) -> list[dict]:
+    """The same frames through each model, one after the other; returns one summary row per model."""
+    from .ai_judge import make_ask
+    from .evaluate import format_details, run_pipeline, score, summarize
+
+    rows = []
+    for model in [m.strip() for m in args.models.split(",") if m.strip()]:
+        if args.provider == "ollama" and not _ollama_has(model):
+            print(f"- {model}: não está instalado no Ollama (ollama pull {model}); pulei", file=sys.stderr)
+            continue
+        ask, name = make_ask(args.provider, model)
+        if ask is None:
+            print(f"- {model}: {name}", file=sys.stderr)
+            continue
+        print(f"[{label}] {name}: lendo {len(truth.events)} evento(s) esperados…", file=sys.stderr, flush=True)
+        stats = run_pipeline(
+            frames_fn(), selos, title, ask, _ocr if not args.no_ocr else None,
+            interval=args.interval, keywords=args.keywords,
+            on_progress=lambda t: print(f"    …{t:.0f} s de vídeo", file=sys.stderr, flush=True),
+        )  # fmt: skip
+        row = summarize(name, stats, score(truth, stats.hits))
+        if args.details:
+            print(format_details(row), file=sys.stderr)
+        rows.append(row)
+    return rows
+
+
+def _save_results(root: Path, rows: list[dict], meta: dict, args) -> None:
+    from .evaluate import result_json, slug
+
+    out = Path(args.out) if args.out else root / "data" / "avaliacoes"
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    path = out / f"{stamp}-{slug(meta.get('what', 'avaliacao'))}.json"
+    path.write_text(result_json(rows, meta), "utf-8")
+    print(f"\nresultado completo em {path}", file=sys.stderr)
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    from .evaluate import format_table, load_truth, video_frames
+    from .packs import find_pack
+
+    root = Path(__file__).resolve().parents[2]
+    truth = load_truth(Path(args.truth))
+    game = args.pack or truth.game
+    pack = find_pack(Path(args.packs), game) if game else None
+    if pack is None:
+        print("informe --pack <id do jogo> (ou ponha \"game\" no arquivo de verdade)", file=sys.stderr)
+        return 2
+    rows = _run_models(lambda: video_frames(Path(args.video), args.fps), truth, pack.selos, pack.title, args, pack.id)
+    print(format_table(rows))
+    _save_results(root, rows, {"what": f"video-{pack.id}", "video": args.video, "truth": args.truth, "provider": args.provider}, args)
+    return 0 if rows else 1
+
+
+def cmd_bench(args: argparse.Namespace) -> int:
+    from .bench import BENCH, make_bench
+    from .evaluate import format_table
+    from .packs import find_pack
+
+    root = Path(__file__).resolve().parents[2]
+    games = list(BENCH) if args.game == "all" else [args.game]
+    per_game: dict[str, list[dict]] = {}
+    for g in games:
+        pack = find_pack(Path(args.packs), g)
+        if pack is None:
+            print(f"pack {g} não encontrado", file=sys.stderr)
+            return 2
+        frames, truth = make_bench(g, pack.selos, args.fps, args.seed)
+        per_game[g] = _run_models(lambda fr=frames: iter(fr), truth, pack.selos, pack.title, args, g)
+        print(f"\n{pack.title}")
+        print(format_table(per_game[g]))
+    if len(games) > 1:
+        total = _combine(per_game)
+        print("\nJuntos")
+        print(format_table(total))
+    else:
+        total = next(iter(per_game.values()))
+    _save_results(root, total, {"what": f"bench-{args.game}", "games": games, "provider": args.provider, "seed": args.seed}, args)
+    return 0 if total else 1
+
+
+def _combine(per_game: dict[str, list[dict]]) -> list[dict]:
+    """Sums the per-game rows of each model into one row."""
+    by_model: dict[str, list[dict]] = {}
+    for rows in per_game.values():
+        for r in rows:
+            by_model.setdefault(r["model"], []).append(r)
+    out = []
+    for model, rs in by_model.items():
+        tp, fp, fn = (sum(r[k] for r in rs) for k in ("tp", "fp", "fn"))
+        precision = tp / (tp + fp) if tp + fp else None
+        recall = tp / (tp + fn) if tp + fn else None
+        f1 = 2 * precision * recall / (precision + recall) if precision and recall else (0.0 if tp + fp and tp + fn else None)
+        delays = [r["median_delay_s"] for r in rs if r["median_delay_s"] is not None]
+        calls = [r["median_call_s"] for r in rs if r["median_call_s"] is not None]
+        out.append({
+            "model": model, "tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1,
+            "median_delay_s": sorted(delays)[len(delays) // 2] if delays else None,
+            "calls": sum(r["calls"] for r in rs),
+            "median_call_s": round(sum(calls) / len(calls), 2) if calls else None,
+            "wall_s": round(sum(r["wall_s"] for r in rs), 1), "video_s": round(sum(r["video_s"] for r in rs), 1),
+            "details": {k: [x for r in rs for x in r["details"][k]] for k in ("found", "missed", "false_positives")},
+        })  # fmt: skip
+    return out
+
+
 def configure_logging(stream) -> logging.Handler:
     """Logs to `stream`, dropping obsws_python records: that library logs the connection parameters
     (password included) and a full traceback on every failed attempt. Our own messages explain it."""
@@ -294,6 +416,26 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--ocr", action="store_true", help="carrega o OCR para regras counter")
     s.add_argument("images", nargs="+")
     s.set_defaults(fn=cmd_simulate)
+
+    ev = sub.add_parser("evaluate", help="mede a IA numa gravação, contra um arquivo com o que realmente aconteceu")
+    bn = sub.add_parser("bench", help="mede a IA em quadros sintéticos de jogo (cenas, diálogos, menus), sem gravação")
+    for sp_ in (ev, bn):
+        sp_.add_argument("--packs", default=str(root / "packs"))
+        sp_.add_argument("--models", default="qwen2.5vl:3b", help="nomes separados por vírgula; cada um roda em sequência")
+        sp_.add_argument("--provider", default="ollama", choices=["ollama", "anthropic"])
+        sp_.add_argument("--fps", type=float, default=3.0)
+        sp_.add_argument("--interval", type=float, default=8.0, help="intervalo entre olhadas com imagem (s de vídeo)")
+        sp_.add_argument("--keywords", action="store_true", help="inclui também as palavras-chave do pack")
+        sp_.add_argument("--no-ocr", action="store_true", help="sem OCR: só a olhada com imagem")
+        sp_.add_argument("--details", action="store_true", help="lista o que pegou, o que perdeu e os erros")
+        sp_.add_argument("--out", default="", help="pasta do resultado (padrão: data/avaliacoes)")
+    ev.add_argument("--video", required=True)
+    ev.add_argument("--truth", required=True, help="JSON com os eventos esperados")
+    ev.add_argument("--pack", default="", help="id do jogo (ou \"game\" no arquivo de verdade)")
+    ev.set_defaults(fn=cmd_evaluate)
+    bn.add_argument("--game", default="all", choices=["all", "la", "smo"])
+    bn.add_argument("--seed", type=int, default=0)
+    bn.set_defaults(fn=cmd_bench)
 
     cap = sub.add_parser("capture", help="captura um quadro da placa (calibrador)")
     cap.add_argument("--server", default="http://127.0.0.1:4777")

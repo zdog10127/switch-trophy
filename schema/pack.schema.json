@@ -83,7 +83,13 @@
             "bandeira",
             "banana",
             "planeta",
-            "palmeira"
+            "palmeira",
+            "fantasma",
+            "roda",
+            "castelo",
+            "ruinas",
+            "criatura",
+            "ilhas"
           ],
           "description": "Emblema genérico que substitui a coroa simples (ver design/medal.js, EMBLEMS)"
         }
@@ -312,6 +318,35 @@
           "minimum": 1,
           "default": 1,
           "description": "quantas palavras-chave diferentes precisam aparecer no mesmo quadro"
+        },
+        "requires": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "description": "ordem da história: o detector e a IA só concedem este selo depois destes (ids do mesmo pack); o painel manual nunca é bloqueado; não vale para selos com counter"
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "o que aparece na tela quando o objetivo é concluído (textos em EN/PT ou o tipo de cena): dica para a IA"
+        },
+        "counter": {
+          "type": "object",
+          "description": "total contado pelo detector: cada vez que um dos textos de events aparece na tela (OCR de tela cheia, no máximo uma vez por gapSec) a contagem sobe; ao chegar em target o selo é pego sozinho",
+          "required": ["target", "events"],
+          "properties": {
+            "target": { "type": "integer", "minimum": 2, "maximum": 10000 },
+            "events": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": { "type": "string", "minLength": 3, "maxLength": 80 }
+            },
+            "gapSec": { "type": "integer", "minimum": 2, "maximum": 60, "default": 6 }
+          },
+          "additionalProperties": false
         },
         "rule": {
           "$ref": "#/$defs/rule"

@@ -31,26 +31,42 @@
       "glyph": "bandeira",
       "hidden": false,
       "rule": {
-        "type": "ocr",
+        "type": "template",
+        "ref": "refs/largada.png",
         "region": [
-          360,
-          280,
-          1200,
-          420
+          0,
+          0,
+          1920,
+          1080
         ],
-        "texts": [
-          "FINISH"
-        ],
-        "confidence": 0.8,
-        "confirm": true,
-        "cooldownSec": 30,
+        "confidence": 0.7,
         "stableFrames": 2,
-        "learned": {
-          "from": "pack:rascunho",
-          "confirmations": 0,
-          "rejections": 0
+        "cooldownSec": 30,
+        "confirm": false,
+        "fingerprint": {
+          "box": [
+            12,
+            16,
+            1905,
+            1064
+          ],
+          "hash": "dce191de6184ace6e099849555312070",
+          "colors": [
+            "#a49388",
+            "#aa9f87",
+            "#92887c",
+            "#9f7870",
+            "#7f645e",
+            "#745859",
+            "#7a6562",
+            "#ac9382",
+            "#8c796d"
+          ]
         }
-      }
+      },
+      "keywords": [
+        "FINISH"
+      ]
     },
     {
       "id": "primeira-copa",
@@ -74,7 +90,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-copa"
+      ]
     },
     {
       "id": "copa-perfeita",
@@ -86,7 +105,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-copa"
+      ]
     },
     {
       "id": "volante-de-ouro",
@@ -98,7 +120,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "todas-as-copas"
+      ]
     },
     {
       "id": "rei-da-eliminacao",
@@ -108,6 +133,134 @@
       "category": "historia",
       "glyph": "bandeira",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-cogumelo",
+      "name": "Copa Cogumelo",
+      "description": "Vença a Mushroom Cup (Copa Cogumelo) em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Mushroom Cup / Copa Cogumelo",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-flor",
+      "name": "Copa Flor",
+      "description": "Vença a Flower Cup (Copa Flor) em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "flor",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Flower Cup / Copa Flor",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-estrela",
+      "name": "Copa Estrela",
+      "description": "Vença a Star Cup (Copa Estrela) em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Star Cup / Copa Estrela",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-especial",
+      "name": "Copa Especial",
+      "description": "Vença a Special Cup (Copa Especial) em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Special Cup / Copa Especial",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-casco",
+      "name": "Copa Casco",
+      "description": "Vença a Shell Cup (Copa Casco) em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "escudo",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Shell Cup / Copa Casco",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-banana",
+      "name": "Copa Banana",
+      "description": "Vença a Banana Cup (Copa Banana) em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "moeda",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Banana Cup / Copa Banana",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-folha",
+      "name": "Copa Folha",
+      "description": "Vença a Leaf Cup (Copa Folha) em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Leaf Cup / Copa Folha",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-raio",
+      "name": "Copa Raio",
+      "description": "Vença a Lightning Cup (Copa Raio) em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "largada"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Lightning Cup / Copa Raio",
       "rule": {
         "type": "manual"
       }
@@ -206,7 +359,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "garagem"
+      ]
     },
     {
       "id": "pilotos",
@@ -242,7 +398,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "moedas"
+      ]
     },
     {
       "id": "fotos-de-viagem",

@@ -50,7 +50,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Lagoon Layer",
+        "Camada da Lagoa"
+      ]
     },
     {
       "id": "nova-amiga",
@@ -96,7 +100,14 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Kong Bananza",
+        "Zebra Bananza",
+        "Ostrich Bananza",
+        "Elephant Bananza",
+        "Snake Bananza"
+      ]
     },
     {
       "id": "todas-as-transformacoes",
@@ -108,7 +119,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-transformacao"
+      ]
     },
     {
       "id": "nucleo",
@@ -138,7 +152,14 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Planet Core",
+        "Núcleo do Planeta"
+      ],
+      "requires": [
+        "queda-no-subsolo"
+      ]
     },
     {
       "id": "chefe-das-profundezas",
@@ -150,7 +171,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "nucleo"
+      ]
     },
     {
       "id": "primeira-escavacao",
@@ -174,7 +198,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "queda-no-subsolo"
+      ]
     },
     {
       "id": "todas-as-camadas",
@@ -186,7 +213,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "camadas"
+      ]
     },
     {
       "id": "demolidor",
@@ -225,6 +255,158 @@
       }
     },
     {
+      "id": "camada-colina",
+      "name": "Camada da Colina",
+      "description": "Desça até Hilltop Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Hilltop Layer"
+      ],
+      "proof": "Letreiro grande com HILLTOP LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-canyon",
+      "name": "Camada do Cânion",
+      "description": "Desça até Canyon Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "picareta",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Canyon Layer"
+      ],
+      "proof": "Letreiro grande com CANYON LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-gelada",
+      "name": "Camada Gelada",
+      "description": "Desça até Freezer Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Freezer Layer"
+      ],
+      "proof": "Letreiro grande com FREEZER LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-floresta",
+      "name": "Camada da Floresta",
+      "description": "Desça até Forest Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Forest Layer"
+      ],
+      "proof": "Letreiro grande com FOREST LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-resort",
+      "name": "Camada do Resort",
+      "description": "Desça até Resort Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "flor",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Resort Layer"
+      ],
+      "proof": "Letreiro grande com RESORT LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-tempestade",
+      "name": "Camada da Tempestade",
+      "description": "Desça até Tempest Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Tempest Layer"
+      ],
+      "proof": "Letreiro grande com TEMPEST LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-lixao",
+      "name": "Camada do Lixão",
+      "description": "Desça até Landfill Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "bau",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Landfill Layer"
+      ],
+      "proof": "Letreiro grande com LANDFILL LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "camada-radiante",
+      "name": "Camada Radiante",
+      "description": "Desça até Radiance Layer pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "estrela",
+      "hidden": false,
+      "requires": [
+        "queda-no-subsolo"
+      ],
+      "keywords": [
+        "Radiance Layer"
+      ],
+      "proof": "Letreiro grande com RADIANCE LAYER ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
       "id": "cacador-de-gemas",
       "name": "Caçador de Gemas",
       "description": "Encontre 50 gemas",
@@ -246,7 +428,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "cacador-de-gemas"
+      ]
     },
     {
       "id": "fosseis",
@@ -270,7 +455,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "fosseis"
+      ]
     },
     {
       "id": "roupas",

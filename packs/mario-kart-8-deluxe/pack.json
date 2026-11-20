@@ -1,0 +1,466 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "mk8d",
+  "title": "Mario Kart 8 Deluxe",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "pista",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Campeão da Pista",
+    "emblem": "roda",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todos os selos começam manuais e são pegos pela IA que lê a placa; ajuste ou use o painel do celular quando precisar.",
+  "identify": {
+    "texts": [
+      "Mario Kart 8 Deluxe"
+    ]
+  },
+  "selos": [
+    {
+      "id": "primeira-corrida",
+      "name": "Primeira Corrida",
+      "description": "Complete sua primeira corrida",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-item",
+      "name": "Primeiro Item",
+      "description": "Pegue um item numa caixa",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "cubo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-derrapada",
+      "name": "Primeira Derrapada",
+      "description": "Faça um turbo de derrapagem",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-moeda",
+      "name": "Primeira Moeda",
+      "description": "Pegue moedas durante uma corrida",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "planador",
+      "name": "Planador",
+      "description": "Plane depois de uma rampa",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "asa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "antigravidade",
+      "name": "Antigravidade",
+      "description": "Passe por um trecho de antigravidade",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "podio",
+      "name": "No Pódio",
+      "description": "Termine uma corrida no pódio",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-corrida"
+      ]
+    },
+    {
+      "id": "kart-novo",
+      "name": "Kart Novo",
+      "description": "Desbloqueie uma peça de kart",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "piloto-novo",
+      "name": "Piloto Novo",
+      "description": "Desbloqueie um piloto",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "volta-rapida",
+      "name": "Volta Rápida",
+      "description": "Faça uma volta em menos de 1 min 30",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bota",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-copa",
+      "name": "Primeira Copa",
+      "description": "Vença uma copa em primeiro lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-corrida"
+      ]
+    },
+    {
+      "id": "tres-estrelas",
+      "name": "Três Estrelas",
+      "description": "Termine uma copa com três estrelas",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-copa"
+      ]
+    },
+    {
+      "id": "batalha",
+      "name": "Batalha de Balões",
+      "description": "Vença uma batalha de balões",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "contra-o-relogio",
+      "name": "Contra o Relógio",
+      "description": "Bata um tempo fantasma",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "bateria",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "de-ultimo-a-primeiro",
+      "name": "De Último a Primeiro",
+      "description": "Vença uma corrida largando em último",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "casco-azul",
+      "name": "Casco Azul",
+      "description": "Sofra ou acerte um casco azul",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "turbo-perfeito",
+      "name": "Turbo Perfeito",
+      "description": "Faça três turbos seguidos",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "multiplayer-local",
+      "name": "Corrida em Dupla",
+      "description": "Corra com um amigo na mesma tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "online",
+      "name": "Pista Online",
+      "description": "Termine uma corrida online",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "todas-as-copas",
+      "name": "Todas as Copas",
+      "description": "Vença todas as copas em 150cc",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-copa"
+      ]
+    },
+    {
+      "id": "copa-cogumelo",
+      "name": "Copa Cogumelo",
+      "description": "Vença a Mushroom Cup em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Mushroom Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-flor",
+      "name": "Copa Flor",
+      "description": "Vença a Flower Cup em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "flor",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Flower Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-estrela",
+      "name": "Copa Estrela",
+      "description": "Vença a Star Cup em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Star Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-especial",
+      "name": "Copa Especial",
+      "description": "Vença a Special Cup em 1º lugar",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Special Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-casco",
+      "name": "Copa Casco",
+      "description": "Vença a Shell Cup em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "escudo",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Shell Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-banana",
+      "name": "Copa Banana",
+      "description": "Vença a Banana Cup em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "moeda",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Banana Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-folha",
+      "name": "Copa Folha",
+      "description": "Vença a Leaf Cup em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Leaf Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "copa-raio",
+      "name": "Copa Raio",
+      "description": "Vença a Lightning Cup em 1º lugar",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "primeira-corrida"
+      ],
+      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Lightning Cup",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "galeria-de-estrelas",
+      "name": "Galeria de Estrelas",
+      "description": "Três estrelas em todas as copas",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "tres-estrelas"
+      ]
+    },
+    {
+      "id": "duzentos-cc",
+      "name": "Duzentos CC",
+      "description": "Vença uma copa em 200cc",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-copa"
+      ]
+    },
+    {
+      "id": "todos-os-pilotos",
+      "name": "Todos os Pilotos",
+      "description": "Desbloqueie todos os pilotos",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "piloto-novo"
+      ]
+    },
+    {
+      "id": "garagem-completa",
+      "name": "Garagem Completa",
+      "description": "Desbloqueie todas as peças de kart",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "kart-novo"
+      ]
+    }
+  ]
+}

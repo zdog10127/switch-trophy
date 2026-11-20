@@ -1,0 +1,491 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "hw",
+  "title": "Hyrule Warriors: Definitive Edition",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "campo",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Herói de Hyrule",
+    "emblem": "espada",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todos os selos começam manuais e são pegos pela IA que lê a placa; ajuste ou use o painel do celular quando precisar.",
+  "identify": {
+    "texts": [
+      "Hyrule Warriors: Definitive Edition",
+      "Hyrule Warriors"
+    ]
+  },
+  "selos": [
+    {
+      "id": "primeiro-ko",
+      "name": "Primeiro KO",
+      "description": "Derrote seu primeiro inimigo",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-batalha",
+      "name": "Primeira Batalha",
+      "description": "Conclua o primeiro capítulo do Modo Lenda",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeiro-ko"
+      ]
+    },
+    {
+      "id": "tomar-base",
+      "name": "Tomar a Base",
+      "description": "Conquiste uma fortaleza inimiga",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ataque-especial",
+      "name": "Ataque Especial",
+      "description": "Use o ataque especial",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "arma-nova",
+      "name": "Arma Nova",
+      "description": "Consiga uma arma nova",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "armas",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fada",
+      "name": "Fada Amiga",
+      "description": "Use uma fada",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "borboleta",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "coracao-extra",
+      "name": "Coração Extra",
+      "description": "Encontre um recipiente de coração",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "combo-100",
+      "name": "Combo de 100",
+      "description": "Faça um combo de 100 golpes",
+      "rarity": "comum",
+      "category": "desafio",
+      "glyph": "bomba",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "novo-heroi",
+      "name": "Novo Herói",
+      "description": "Desbloqueie um personagem",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mapa-aventura",
+      "name": "Mapa da Aventura",
+      "description": "Jogue o primeiro quadrado do Modo Aventura",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "rei-dodongo",
+      "name": "Rei Dodongo",
+      "description": "Derrote um chefe gigante",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mil-kos",
+      "name": "Mil KOs",
+      "description": "Derrote 1000 inimigos",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "general",
+      "name": "Derrubando Generais",
+      "description": "Derrote um general inimigo",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pontos-fracos",
+      "name": "Pontos Fracos",
+      "description": "Quebre o ponto fraco de um chefe",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tesouro",
+      "name": "Tesouro Escondido",
+      "description": "Encontre um baú no mapa",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "bau",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "aventura-bronze",
+      "name": "Aventura em Bronze",
+      "description": "Ganhe a nota máxima numa missão do Modo Aventura",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cinco-herois",
+      "name": "Cinco Heróis",
+      "description": "Desbloqueie cinco personagens",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "novo-heroi"
+      ]
+    },
+    {
+      "id": "arma-lendaria",
+      "name": "Arma Lendária",
+      "description": "Consiga uma arma de nível alto",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "arma-nova"
+      ]
+    },
+    {
+      "id": "modo-lenda-metade",
+      "name": "Metade da Lenda",
+      "description": "Conclua metade do Modo Lenda",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-batalha"
+      ]
+    },
+    {
+      "id": "fim-do-modo-lenda",
+      "name": "Fim do Modo Lenda",
+      "description": "Conclua o Modo Lenda",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "modo-lenda-metade"
+      ]
+    },
+    {
+      "id": "dez-mil-kos",
+      "name": "Dez Mil KOs",
+      "description": "Derrote 10000 inimigos",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "mil-kos"
+      ]
+    },
+    {
+      "id": "todos-os-herois",
+      "name": "Todos os Heróis",
+      "description": "Desbloqueie todos os personagens",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "cinco-herois"
+      ]
+    },
+    {
+      "id": "aventura-completa",
+      "name": "Aventura Completa",
+      "description": "Conclua todos os mapas do Modo Aventura",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "mapa-aventura"
+      ]
+    },
+    {
+      "id": "campo-de-hyrule",
+      "name": "Campo de Hyrule",
+      "description": "Lute em Hyrule Field pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mapa",
+      "hidden": false,
+      "requires": [
+        "primeiro-ko"
+      ],
+      "keywords": [
+        "Hyrule Field"
+      ],
+      "proof": "Letreiro grande com HYRULE FIELD ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vale-dos-videntes",
+      "name": "Vale dos Videntes",
+      "description": "Lute em Valley of Seers pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "portal",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Valley of Seers"
+      ],
+      "proof": "Letreiro grande com VALLEY OF SEERS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bosque-de-faron",
+      "name": "Bosque de Faron",
+      "description": "Lute em Faron Woods pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Faron Woods"
+      ],
+      "proof": "Letreiro grande com FARON WOODS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cavernas-de-eldin",
+      "name": "Cavernas de Eldin",
+      "description": "Lute em Eldin Caves pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "picareta",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Eldin Caves"
+      ],
+      "proof": "Letreiro grande com ELDIN CAVES ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-das-almas",
+      "name": "Templo das Almas",
+      "description": "Lute em Temple of Souls pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Temple of Souls"
+      ],
+      "proof": "Letreiro grande com TEMPLE OF SOULS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "campo-do-crepusculo",
+      "name": "Campo do Crepúsculo",
+      "description": "Lute em Twilight Field pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "lua",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Twilight Field"
+      ],
+      "proof": "Letreiro grande com TWILIGHT FIELD ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "skyloft",
+      "name": "Skyloft",
+      "description": "Lute em Skyloft pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Skyloft"
+      ],
+      "proof": "Letreiro grande com SKYLOFT ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-da-espada",
+      "name": "Templo da Espada Sagrada",
+      "description": "Lute em Temple of the Sacred Sword pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "espada",
+      "hidden": false,
+      "requires": [
+        "primeira-batalha"
+      ],
+      "keywords": [
+        "Temple of the Sacred Sword"
+      ],
+      "proof": "Letreiro grande com TEMPLE OF THE SACRED SWORD ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "mestre-de-hyrule",
+      "name": "Mestre de Hyrule",
+      "description": "Complete todos os objetivos do jogo",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

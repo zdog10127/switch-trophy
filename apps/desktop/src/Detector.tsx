@@ -28,6 +28,11 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
     keywords: true,
     keywordInterval: '1.5',
     completionTerms: '',
+    aiJudge: false,
+    aiProvider: 'anthropic' as 'anthropic' | 'ollama',
+    aiModel: '',
+    aiInterval: '8',
+    aiConfirm: false,
     confirmLater: true,
     autoSaveReplay: false,
   });
@@ -55,6 +60,11 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
       keywords: c.keywords,
       keywordInterval: String(c.keywordInterval),
       completionTerms: c.completionTerms.join(', '),
+      aiJudge: c.aiJudge,
+      aiProvider: c.aiProvider,
+      aiModel: c.aiModel,
+      aiInterval: String(c.aiInterval),
+      aiConfirm: c.aiConfirm,
       confirmLater: c.confirmLater,
       autoSaveReplay: c.autoSaveReplay,
     });
@@ -100,6 +110,11 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
           .split(',')
           .map((s) => s.trim())
           .filter((s) => s.length >= 2),
+        aiJudge: form.aiJudge,
+        aiProvider: form.aiProvider,
+        aiModel: form.aiModel.trim(),
+        aiInterval: Number(form.aiInterval),
+        aiConfirm: form.aiConfirm,
         confirmLater: form.confirmLater,
         autoSaveReplay: form.autoSaveReplay,
       };
@@ -370,10 +385,78 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
               <input
                 type="checkbox"
                 checked={form.confirmLater}
-                disabled={!form.keywords}
+                disabled={!form.keywords && !form.aiJudge}
                 onChange={(e) => setForm({ ...form, confirmLater: e.target.checked })}
               />
               Confirmar depois: o selo entra colado e o celular mostra um “Desfazer” rápido
+            </label>
+          </fieldset>
+
+          <fieldset className="fieldset">
+            <legend>IA assiste</legend>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.aiJudge}
+                onChange={(e) => setForm({ ...form, aiJudge: e.target.checked })}
+              />
+              Um modelo com visão olha a placa e cola os selos que aparecerem concluídos, mesmo sem regra
+            </label>
+            <div className="field">
+              <label htmlFor="det-ai-provider">Modelo</label>
+              <select
+                id="det-ai-provider"
+                className="input"
+                value={form.aiProvider}
+                disabled={!form.aiJudge}
+                aria-describedby="det-ai-help"
+                onChange={(e) => setForm({ ...form, aiProvider: e.target.value as 'anthropic' | 'ollama' })}
+              >
+                <option value="anthropic">Claude, na nuvem (os quadros saem deste PC)</option>
+                <option value="ollama">Local, com Ollama (nada sai deste PC)</option>
+              </select>
+              <p id="det-ai-help" className="muted" style={{ margin: 0 }}>
+                Nuvem: defina ANTHROPIC_API_KEY no ambiente do hub; a chamada tem custo. Local: instale o
+                Ollama e um modelo com visão (por exemplo qwen3-vl:4b). Só vai quadro quando a tela muda, no
+                máximo 600 por hora, e só pela placa de captura.
+              </p>
+            </div>
+            <div className="field">
+              <label htmlFor="det-ai-model">Nome do modelo (vazio = padrão do modelo escolhido)</label>
+              <input
+                id="det-ai-model"
+                className="input"
+                value={form.aiModel}
+                disabled={!form.aiJudge}
+                placeholder={form.aiProvider === 'ollama' ? 'qwen3-vl:4b' : 'claude-haiku-5-5'}
+                onChange={(e) => setForm({ ...form, aiModel: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="det-ai-interval">No mínimo, esperar entre duas olhadas</label>
+              <select
+                id="det-ai-interval"
+                className="input"
+                value={form.aiInterval}
+                disabled={!form.aiJudge}
+                onChange={(e) => setForm({ ...form, aiInterval: e.target.value })}
+              >
+                {['3', '5', '8', '15', '30', '60'].map((n) => (
+                  <option key={n} value={n}>
+                    {n} s{n === '8' ? ' (padrão)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.aiConfirm}
+                disabled={!form.aiJudge}
+                onChange={(e) => setForm({ ...form, aiConfirm: e.target.checked })}
+              />
+              Conferir na nuvem antes de colar: o Claude dá uma segunda opinião (só quando o modelo local achar um
+              selo; o quadro daquele momento sai do PC; precisa de ANTHROPIC_API_KEY)
             </label>
           </fieldset>
 

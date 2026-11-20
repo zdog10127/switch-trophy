@@ -89,7 +89,7 @@ def test_same_name_in_two_packs_is_not_a_decision(pack_dir):
 
 def test_real_packs_each_know_their_own_name():
     games, problems = load_games(REAL_PACKS)
-    assert problems == [] and len(games) == 11
+    assert problems == [] and len(games) == 16
     for g in games:
         hit = best_text_match(games, g.title)
         assert hit is not None and hit[0].id == g.id, g.title

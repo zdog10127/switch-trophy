@@ -25,7 +25,7 @@
     {
       "id": "partida",
       "name": "Partida",
-      "description": "Embarque na nave pela primeira vez",
+      "description": "Chegue ao Sand Kingdom (Reino das Areias) pela primeira vez: o nome do reino aparece escrito na tela",
       "rarity": "comum",
       "category": "historia",
       "glyph": "mala",
@@ -48,16 +48,32 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Sand Kingdom",
+        "Reino das Areias"
+      ],
+      "proof": "Letreiro grande com SAND KINGDOM (Reino das Areias) ao chegar",
+      "requires": [
+        "primeiro-reino"
+      ]
     },
     {
       "id": "primeiro-reino",
       "name": "Primeiro Reino",
-      "description": "Conclua o primeiro reino",
+      "description": "Chegue ao Cascade Kingdom (Reino das Cascatas) pela primeira vez: o nome do reino aparece escrito na tela",
       "rarity": "comum",
       "category": "historia",
       "glyph": "mapa",
       "hidden": false,
+      "keywords": [
+        "Cascade Kingdom",
+        "Reino das Cascatas"
+      ],
+      "proof": "Letreiro grande com CASCADE KINGDOM (Reino das Cascatas) ao chegar",
+      "requires": [
+        "reino-do-chapeu"
+      ],
       "rule": {
         "type": "ocr",
         "region": [
@@ -81,11 +97,14 @@
     {
       "id": "casamento-interrompido",
       "name": "Casamento Interrompido",
-      "description": "Termine a história principal",
+      "description": "Derrote o chefe final da história principal e veja o final do jogo",
       "rarity": "lendaria",
       "category": "historia",
       "glyph": "casa",
       "hidden": false,
+      "requires": [
+        "reino-da-lua"
+      ],
       "rule": {
         "type": "manual"
       }
@@ -93,7 +112,7 @@
     {
       "id": "lado-oculto",
       "name": "Lado Oculto",
-      "description": "Chegue ao reino escondido depois do final",
+      "description": "Chegue ao Dark Side Kingdom (Reino do Lado Escuro), liberado depois do final",
       "rarity": "rara",
       "category": "historia",
       "glyph": "lua",
@@ -116,24 +135,34 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Dark Side Kingdom"
+      ],
+      "proof": "Letreiro grande com DARK SIDE (Lado Escuro) ao chegar",
+      "requires": [
+        "casamento-interrompido"
+      ]
     },
     {
       "id": "lado-mais-oculto",
       "name": "Lado Mais Oculto",
-      "description": "Conclua o desafio final mais difícil",
+      "description": "Conclua o desafio final do Darker Side (Lado Mais Escuro), a parte mais difícil do jogo",
       "rarity": "lendaria",
       "category": "historia",
       "glyph": "lua",
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "lado-oculto"
+      ]
     },
     {
       "id": "volta-para-casa",
       "name": "Volta para Casa",
-      "description": "Visite o reino do castelo",
+      "description": "Chegue ao Mushroom Kingdom (Reino dos Cogumelos) pela primeira vez",
       "rarity": "rara",
       "category": "historia",
       "glyph": "casa",
@@ -156,24 +185,273 @@
           "confirmations": 0,
           "rejections": 0
         }
+      },
+      "keywords": [
+        "Mushroom Kingdom",
+        "Reino dos Cogumelos"
+      ],
+      "proof": "Letreiro grande com MUSHROOM KINGDOM (Reino dos Cogumelos) ao chegar",
+      "requires": [
+        "casamento-interrompido"
+      ]
+    },
+    {
+      "id": "reino-do-chapeu",
+      "name": "Reino do Chapéu",
+      "description": "Chegue a Cap Kingdom (Reino do Chapéu) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "chapeu",
+      "hidden": false,
+      "keywords": [
+        "Cap Kingdom",
+        "Reino do Chapéu"
+      ],
+      "proof": "Letreiro grande com CAP KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-do-lago",
+      "name": "Reino do Lago",
+      "description": "Chegue a Lake Kingdom (Reino do Lago) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "partida"
+      ],
+      "keywords": [
+        "Lake Kingdom",
+        "Reino do Lago"
+      ],
+      "proof": "Letreiro grande com LAKE KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-da-floresta",
+      "name": "Reino da Floresta",
+      "description": "Chegue a Wooded Kingdom (Reino da Floresta) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "partida"
+      ],
+      "keywords": [
+        "Wooded Kingdom",
+        "Reino da Floresta"
+      ],
+      "proof": "Letreiro grande com WOODED KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-das-nuvens",
+      "name": "Reino das Nuvens",
+      "description": "Chegue a Cloud Kingdom (Reino das Nuvens) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "reino-da-floresta"
+      ],
+      "keywords": [
+        "Cloud Kingdom",
+        "Reino das Nuvens"
+      ],
+      "proof": "Letreiro grande com CLOUD KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-perdido",
+      "name": "Reino Perdido",
+      "description": "Chegue a Lost Kingdom (Reino Perdido) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "mapa",
+      "hidden": false,
+      "requires": [
+        "reino-das-nuvens"
+      ],
+      "keywords": [
+        "Lost Kingdom",
+        "Reino Perdido"
+      ],
+      "proof": "Letreiro grande com LOST KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-metro",
+      "name": "Reino Metrô",
+      "description": "Chegue a Metro Kingdom (Reino Metrô) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "reino-perdido"
+      ],
+      "keywords": [
+        "Metro Kingdom",
+        "Reino Metrô"
+      ],
+      "proof": "Letreiro grande com METRO KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-da-neve",
+      "name": "Reino da Neve",
+      "description": "Chegue a Snow Kingdom (Reino da Neve) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "reino-metro"
+      ],
+      "keywords": [
+        "Snow Kingdom",
+        "Reino da Neve"
+      ],
+      "proof": "Letreiro grande com SNOW KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-do-litoral",
+      "name": "Reino Litorâneo",
+      "description": "Chegue a Seaside Kingdom (Reino Litorâneo) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "borboleta",
+      "hidden": false,
+      "requires": [
+        "reino-metro"
+      ],
+      "keywords": [
+        "Seaside Kingdom",
+        "Reino Litorâneo"
+      ],
+      "proof": "Letreiro grande com SEASIDE KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-culinario",
+      "name": "Reino Culinário",
+      "description": "Chegue a Luncheon Kingdom (Reino Culinário) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "panela",
+      "hidden": false,
+      "requires": [
+        "reino-da-neve",
+        "reino-do-litoral"
+      ],
+      "keywords": [
+        "Luncheon Kingdom",
+        "Reino Culinário"
+      ],
+      "proof": "Letreiro grande com LUNCHEON KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-em-ruinas",
+      "name": "Reino em Ruínas",
+      "description": "Chegue a Ruined Kingdom (Reino em Ruínas) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "requires": [
+        "reino-culinario"
+      ],
+      "keywords": [
+        "Ruined Kingdom",
+        "Reino em Ruínas"
+      ],
+      "proof": "Letreiro grande com RUINED KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-do-bowser",
+      "name": "Reino do Bowser",
+      "description": "Chegue a Bowser's Kingdom (Reino do Bowser) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "requires": [
+        "reino-em-ruinas"
+      ],
+      "keywords": [
+        "Bowser's Kingdom",
+        "Reino do Bowser"
+      ],
+      "proof": "Letreiro grande com BOWSER'S KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "reino-da-lua",
+      "name": "Reino da Lua",
+      "description": "Chegue a Moon Kingdom (Reino da Lua) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "lua",
+      "hidden": false,
+      "requires": [
+        "reino-do-bowser"
+      ],
+      "keywords": [
+        "Moon Kingdom",
+        "Reino da Lua"
+      ],
+      "proof": "Letreiro grande com MOON KINGDOM ao chegar",
+      "rule": {
+        "type": "manual"
       }
     },
     {
       "id": "turista",
       "name": "Turista",
-      "description": "Visite todos os reinos",
+      "description": "Visite todos os reinos do jogo pelo menos uma vez",
       "rarity": "rara",
       "category": "exploracao",
       "glyph": "mala",
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "partida"
+      ]
     },
     {
       "id": "cartoes-postais",
       "name": "Cartões-Postais",
-      "description": "Tire uma foto em cada reino",
+      "description": "Tire pelo menos uma foto com o modo foto em cada reino",
       "rarity": "rara",
       "category": "exploracao",
       "glyph": "mapa",
@@ -185,7 +463,7 @@
     {
       "id": "primeira-lua",
       "name": "Primeira Lua",
-      "description": "Pegue sua primeira lua",
+      "description": "Pegue sua primeira Power Moon: aparece \"You got a Power Moon\" na tela",
       "rarity": "comum",
       "category": "exploracao",
       "glyph": "lua",
@@ -212,72 +490,111 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "You got a Power Moon",
+        "You got a Multi Moon",
+        "Power Moon"
+      ],
+      "proof": "Mensagem \"You got a Power Moon!\" com a lua girando na tela",
+      "requires": [
+        "primeiro-reino"
+      ]
     },
     {
       "id": "cem-luas",
       "name": "Cem Luas",
-      "description": "Pegue 100 luas",
+      "description": "Chegue a 100 Power Moons no total (contador de luas)",
       "rarity": "comum",
       "category": "exploracao",
       "glyph": "lua",
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 100,
+        "events": [
+          "You got a Power Moon",
+          "You got a Multi Moon"
+        ],
+        "gapSec": 6
       }
     },
     {
       "id": "quinhentas-luas",
       "name": "Quinhentas Luas",
-      "description": "Pegue 500 luas",
+      "description": "Chegue a 500 Power Moons no total (contador de luas)",
       "rarity": "rara",
       "category": "exploracao",
       "glyph": "lua",
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 500,
+        "events": [
+          "You got a Power Moon",
+          "You got a Multi Moon"
+        ],
+        "gapSec": 6
       }
     },
     {
       "id": "999",
       "name": "999",
-      "description": "Pegue todas as luas",
+      "description": "Chegue a 999 Power Moons no total (contador de luas)",
       "rarity": "lendaria",
       "category": "exploracao",
       "glyph": "lua",
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 999,
+        "events": [
+          "You got a Power Moon",
+          "You got a Multi Moon"
+        ],
+        "gapSec": 6
       }
     },
     {
       "id": "moedas-regionais",
       "name": "Moedas Regionais",
-      "description": "Junte todas as moedas de um reino",
+      "description": "Junte TODAS as moedas roxas (regionais) de um reino: o contador roxo do reino precisa chegar ao total. Moedas douradas comuns não contam",
       "rarity": "comum",
       "category": "colecao",
       "glyph": "moeda",
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeiro-reino"
+      ]
     },
     {
       "id": "todas-as-moedas",
       "name": "Todas as Moedas",
-      "description": "Junte todas as moedas de todos os reinos",
+      "description": "Junte TODAS as moedas roxas (regionais) de TODOS os reinos. Moedas douradas comuns não contam",
       "rarity": "lendaria",
       "category": "colecao",
       "glyph": "moeda",
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "moedas-regionais"
+      ]
     },
     {
       "id": "guarda-roupa",
       "name": "Guarda-Roupa",
-      "description": "Compre 20 roupas",
+      "description": "Compre 20 roupas ou bonés nas lojas",
       "rarity": "rara",
       "category": "colecao",
       "glyph": "chapeu",
@@ -289,14 +606,17 @@
     {
       "id": "colecao-completa",
       "name": "Coleção Completa",
-      "description": "Compre todas as roupas",
+      "description": "Compre todas as roupas e bonés das lojas",
       "rarity": "lendaria",
       "category": "colecao",
       "glyph": "chapeu",
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "guarda-roupa"
+      ]
     },
     {
       "id": "lembrancas",
@@ -313,7 +633,7 @@
     {
       "id": "adesivos",
       "name": "Adesivos",
-      "description": "Cole todos os adesivos na nave",
+      "description": "Compre e cole todos os adesivos na parede da nave",
       "rarity": "comum",
       "category": "colecao",
       "glyph": "estrela",
@@ -325,7 +645,7 @@
     {
       "id": "capturas",
       "name": "Capturas",
-      "description": "Controle 20 criaturas diferentes",
+      "description": "Capture com o Cappy 20 criaturas ou objetos diferentes",
       "rarity": "comum",
       "category": "desafio",
       "glyph": "alvo",
@@ -337,19 +657,22 @@
     {
       "id": "todas-as-capturas",
       "name": "Todas as Capturas",
-      "description": "Controle todas as criaturas possíveis",
+      "description": "Capture com o Cappy todos os tipos de criaturas e objetos possíveis",
       "rarity": "rara",
       "category": "desafio",
       "glyph": "alvo",
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "capturas"
+      ]
     },
     {
       "id": "corrida",
       "name": "Corrida",
-      "description": "Vença uma corrida a pé num reino",
+      "description": "Vença uma corrida a pé num reino: a tela de vitória aparece",
       "rarity": "comum",
       "category": "desafio",
       "glyph": "bota",
@@ -361,7 +684,7 @@
     {
       "id": "pular-corda",
       "name": "Pular Corda",
-      "description": "Faça 100 pulos seguidos",
+      "description": "Faça 100 pulos seguidos na corda: o contador aparece na tela",
       "rarity": "rara",
       "category": "desafio",
       "glyph": "raio",
@@ -373,7 +696,7 @@
     {
       "id": "fotografo",
       "name": "Fotógrafo",
-      "description": "Use o modo foto 50 vezes",
+      "description": "Tire 50 fotos com o modo foto",
       "rarity": "comum",
       "category": "desafio",
       "glyph": "mapa",
@@ -385,7 +708,7 @@
     {
       "id": "sem-dano",
       "name": "Sem Dano",
-      "description": "Vença um chefe sem tomar dano",
+      "description": "Vença um chefe sem perder nenhum coração. O app não detecta sozinho: marque pelo celular",
       "rarity": "rara",
       "category": "desafio",
       "glyph": "escudo",

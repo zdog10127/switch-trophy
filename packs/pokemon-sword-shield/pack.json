@@ -1,0 +1,558 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "pkswsh",
+  "title": "Pokémon Sword / Shield",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "neon",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Campeão de Galar",
+    "emblem": "criatura",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todos os selos começam manuais e são pegos pela IA que lê a placa; ajuste ou use o painel do celular quando precisar.",
+  "identify": {
+    "texts": [
+      "Pokémon Sword",
+      "Pokémon Shield",
+      "Pokémon Espada",
+      "Pokémon Escudo"
+    ]
+  },
+  "selos": [
+    {
+      "id": "parceiro",
+      "name": "Parceiro Inicial",
+      "description": "Escolha seu primeiro Pokémon",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-captura",
+      "name": "Primeira Captura",
+      "description": "Capture seu primeiro Pokémon",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "alvo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "parceiro"
+      ]
+    },
+    {
+      "id": "primeira-batalha",
+      "name": "Primeira Batalha",
+      "description": "Vença sua primeira batalha",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "espada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "parceiro"
+      ]
+    },
+    {
+      "id": "area-selvagem",
+      "name": "Área Selvagem",
+      "description": "Chegue à Área Selvagem",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "acampamento",
+      "name": "Acampamento",
+      "description": "Acampe com seus Pokémon",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "curry",
+      "name": "Curry de Galar",
+      "description": "Cozinhe seu primeiro curry",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "panela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-evolucao",
+      "name": "Primeira Evolução",
+      "description": "Evolua um Pokémon",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "semente",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-captura"
+      ]
+    },
+    {
+      "id": "dynamax",
+      "name": "Dynamax",
+      "description": "Use o Dynamax pela primeira vez",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "area-selvagem"
+      ]
+    },
+    {
+      "id": "troca",
+      "name": "Troca",
+      "description": "Troque um Pokémon com alguém",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "bicicleta",
+      "name": "Rotom Bike",
+      "description": "Use a bicicleta",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "volante",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-insignia",
+      "name": "Primeira Insígnia",
+      "description": "Vença o líder do primeiro ginásio",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "quatro-insignias",
+      "name": "Quatro Insígnias",
+      "description": "Conquiste quatro insígnias",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-insignia"
+      ]
+    },
+    {
+      "id": "reide",
+      "name": "Reide Dynamax",
+      "description": "Vença uma reide Max",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cem-pokemon",
+      "name": "Cem Registrados",
+      "description": "Registre 100 Pokémon na Pokédex",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "brilhante",
+      "name": "Brilhante",
+      "description": "Encontre um Pokémon brilhante",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "rivais",
+      "name": "Rivais",
+      "description": "Vença seu rival",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeira-batalha"
+      ]
+    },
+    {
+      "id": "ilha-da-armadura",
+      "name": "Ilha da Armadura",
+      "description": "Visite a Ilha da Armadura",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pesca",
+      "name": "Pescaria",
+      "description": "Pesque um Pokémon",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "peixe",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "oito-insignias",
+      "name": "Oito Insígnias",
+      "description": "Conquiste as oito insígnias",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "quatro-insignias"
+      ]
+    },
+    {
+      "id": "campeao",
+      "name": "Campeão de Galar",
+      "description": "Vença o campeão da liga",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "oito-insignias"
+      ]
+    },
+    {
+      "id": "pokedex-completa",
+      "name": "Pokédex Completa",
+      "description": "Registre todos os Pokémon de Galar",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "mapa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "cem-pokemon"
+      ]
+    },
+    {
+      "id": "tundra-da-coroa",
+      "name": "Tundra da Coroa",
+      "description": "Visite a Tundra da Coroa",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "motostoke",
+      "name": "Motostoke",
+      "description": "Chegue a Motostoke pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "parceiro"
+      ],
+      "keywords": [
+        "Motostoke"
+      ],
+      "proof": "Letreiro grande com MOTOSTOKE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "hammerlocke",
+      "name": "Hammerlocke",
+      "description": "Chegue a Hammerlocke pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "motostoke"
+      ],
+      "keywords": [
+        "Hammerlocke"
+      ],
+      "proof": "Letreiro grande com HAMMERLOCKE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pokemon-lendario",
+      "name": "Pokémon Lendário",
+      "description": "Capture um Pokémon lendário",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "treinador-supremo",
+      "name": "Treinador Supremo",
+      "description": "Complete todos os objetivos do jogo",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "chapeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "campeao"
+      ]
+    },
+    {
+      "id": "insignia-planta",
+      "name": "Insígnia Planta",
+      "description": "Receba a Grass Badge (Insígnia Planta) no ginásio de Turffield",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "motostoke"
+      ],
+      "keywords": [
+        "Grass Badge"
+      ],
+      "proof": "Mensagem 'You received the Grass Badge!'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-agua",
+      "name": "Insígnia Água",
+      "description": "Receba a Water Badge (Insígnia Água) no ginásio de Hulbury",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "insignia-planta"
+      ],
+      "keywords": [
+        "Water Badge"
+      ],
+      "proof": "Mensagem 'You received the Water Badge!'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-fogo",
+      "name": "Insígnia Fogo",
+      "description": "Receba a Fire Badge (Insígnia Fogo) no ginásio de Motostoke",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "insignia-agua"
+      ],
+      "keywords": [
+        "Fire Badge"
+      ],
+      "proof": "Mensagem 'You received the Fire Badge!'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-luta-fantasma",
+      "name": "Insígnia Luta ou Fantasma",
+      "description": "Receba a Fighting Badge (Sword) ou a Ghost Badge (Shield) em Stow-on-Side",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "armas",
+      "hidden": false,
+      "requires": [
+        "insignia-fogo"
+      ],
+      "keywords": [
+        "Fighting Badge",
+        "Ghost Badge"
+      ],
+      "proof": "Mensagem 'You received the Fighting Badge!' ou 'Ghost Badge'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-fada",
+      "name": "Insígnia Fada",
+      "description": "Receba a Fairy Badge (Insígnia Fada) em Ballonlea",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "borboleta",
+      "hidden": false,
+      "requires": [
+        "insignia-luta-fantasma"
+      ],
+      "keywords": [
+        "Fairy Badge"
+      ],
+      "proof": "Mensagem 'You received the Fairy Badge!'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-pedra-gelo",
+      "name": "Insígnia Pedra ou Gelo",
+      "description": "Receba a Rock Badge (Sword) ou a Ice Badge (Shield) em Circhester",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "insignia-fada"
+      ],
+      "keywords": [
+        "Rock Badge",
+        "Ice Badge"
+      ],
+      "proof": "Mensagem 'You received the Rock Badge!' ou 'Ice Badge'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-sombria",
+      "name": "Insígnia Sombria",
+      "description": "Receba a Dark Badge (Insígnia Sombria) em Spikemuth",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "lua",
+      "hidden": false,
+      "requires": [
+        "insignia-pedra-gelo"
+      ],
+      "keywords": [
+        "Dark Badge"
+      ],
+      "proof": "Mensagem 'You received the Dark Badge!'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "insignia-dragao",
+      "name": "Insígnia Dragão",
+      "description": "Receba a Dragon Badge (Insígnia Dragão) em Hammerlocke",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "asa",
+      "hidden": false,
+      "requires": [
+        "insignia-sombria"
+      ],
+      "keywords": [
+        "Dragon Badge"
+      ],
+      "proof": "Mensagem 'You received the Dragon Badge!'",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "wyndon",
+      "name": "Wyndon",
+      "description": "Chegue a Wyndon pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "requires": [
+        "insignia-dragao"
+      ],
+      "keywords": [
+        "Wyndon"
+      ],
+      "proof": "Letreiro grande com WYNDON ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    }
+  ]
+}

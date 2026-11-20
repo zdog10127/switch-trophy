@@ -83,10 +83,10 @@ def test_build_evaluator_skips_manual_and_flags_later_phases(tmp_path: Path):
 
 def test_all_shipped_packs_load_and_validate():
     packs = Path(__file__).resolve().parents[2] / "packs"
-    ids = ["acnh", "dkb", "mkw", "mdr", "sm64", "smo", "botw", "la", "oot", "ss", "totk"]
+    ids = ["acnh", "dkb", "mkw", "mdr", "sm64", "smo", "botw", "la", "oot", "ss", "totk", "lm3", "mk8d", "kfl", "hw", "pkswsh"]
     for gid in ids:
         pack = find_pack(packs, gid)
-        assert pack is not None and len(pack.selos) == 24, gid
+        assert pack is not None and len(pack.selos) >= 24, gid  # 24 base selos plus the story ones
         assert all(s["rule"]["stableFrames"] == 2 for s in pack.selos)
 
 

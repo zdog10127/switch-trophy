@@ -81,3 +81,23 @@ def test_real_template_end_to_end(pack_dir):
     assert e.step(make_frame(True, 1), set()) == []
     (d,) = e.step(make_frame(True, 2), set())
     assert d.kind == "unlock" and d.selo_id == "evento" and d.confidence > 0.9
+
+
+# ---- story order (`requires`) ----
+
+def test_a_rule_waits_for_the_selos_it_requires(pack_dir):
+    a = {**selo("a", TEMPLATE_RULE), "requires": ["antes"]}
+    pack = find_pack(pack_dir([selo("antes", {"type": "manual"}), a]), "teste")
+    e = Engine(pack, clock=lambda: 0.0, evaluators={"a": Scripted([0.95] * 10)})
+    assert e.step(None, set()) == [] and e.step(None, set()) == []  # the first selo is not unlocked yet
+    assert e.step(None, {"antes"}) == []  # the streak restarts once it is allowed
+    (d,) = e.step(None, {"antes"})
+    assert d.selo_id == "a"
+
+
+def test_prereqs_met_ignores_counted_selos():
+    from trofeus_detector.packs import prereqs_met
+
+    assert prereqs_met({"requires": ["x"]}, {"x"}) and not prereqs_met({"requires": ["x"]}, set())
+    assert prereqs_met({"id": "y"}, set())
+    assert prereqs_met({"requires": ["x"], "counter": {"target": 2, "events": ["abc"]}}, set())

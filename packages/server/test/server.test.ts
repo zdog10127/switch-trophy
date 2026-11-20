@@ -25,14 +25,14 @@ afterEach(async () => {
 const post = (url: string, payload?: object) => app.inject({ method: 'POST', url, payload: payload ?? {} });
 
 describe('games and session', () => {
-  it('lists the 11 packs with progress', async () => {
+  it('lists the 16 packs with progress', async () => {
     const res = await app.inject('/api/games');
     expect(res.statusCode).toBe(200);
     const games = res.json();
-    expect(games).toHaveLength(11);
+    expect(games).toHaveLength(16);
     expect(games.find((g: { id: string }) => g.id === 'botw')).toMatchObject({
       got: 0,
-      total: 24,
+      total: 35,
       theme: 'campo',
     });
   });
@@ -49,7 +49,7 @@ describe('unlocks', () => {
   it('unlocks once and rejects duplicates', async () => {
     const r = await post('/api/unlocks', { gameId: 'botw', seloId: 'despertar' });
     expect(r.statusCode).toBe(201);
-    expect(r.json().progress).toEqual({ got: 1, total: 24 });
+    expect(r.json().progress).toEqual({ got: 1, total: 35 });
     expect((await post('/api/unlocks', { gameId: 'botw', seloId: 'despertar' })).statusCode).toBe(409);
     expect((await post('/api/unlocks', { gameId: 'botw', seloId: 'nao-existe' })).statusCode).toBe(404);
   });
@@ -72,7 +72,7 @@ describe('unlocks', () => {
       gameId: 'smo',
       seloId: await firstSelo('smo'),
       proof,
-      source: 'auto',
+      source: 'confirmed', // 'auto' would wait for the story order (the first selo requires another)
       confidence: 0.95,
     });
     const game = (await app.inject('/api/games/smo')).json();
@@ -87,7 +87,7 @@ async function firstSelo(gameId: string): Promise<string> {
 }
 
 describe('crown and websocket', () => {
-  it('completing all 24 selos fires the crown exactly once', async () => {
+  it('completing every selo fires the crown exactly once', async () => {
     await app.listen({ port: 0, host: '127.0.0.1' });
     const addr = app.server.address() as { port: number };
     const ws = new WebSocket(`ws://127.0.0.1:${addr.port}/ws`);
@@ -108,12 +108,12 @@ describe('crown and websocket', () => {
     await new Promise((r) => setTimeout(r, 100));
     ws.close();
     const crowns = events.filter((e) => e.type === 'crown.unlocked');
-    expect(events.filter((e) => e.type === 'selo.unlocked')).toHaveLength(25);
+    expect(events.filter((e) => e.type === 'selo.unlocked')).toHaveLength(selos.length + 1);
     expect(crowns).toHaveLength(2);
-    // Between the two crowns there was a revert: no crown fired for the 24 plain unlocks beyond the first completion.
+    // Between the two crowns there was a revert: no crown fired for the plain unlocks beyond the first completion.
     const firstCrownIdx = events.findIndex((e) => e.type === 'crown.unlocked');
     const unlockedBefore = events.slice(0, firstCrownIdx).filter((e) => e.type === 'selo.unlocked').length;
-    expect(unlockedBefore).toBe(24);
+    expect(unlockedBefore).toBe(selos.length);
 
     const profile = (await app.inject('/api/profile')).json();
     expect(profile.crowns).toHaveLength(1);
@@ -190,7 +190,7 @@ describe('profile export', () => {
     const data = r.json();
     const { profileExportSchema } = await import('@trofeus/shared');
     expect(profileExportSchema.safeParse(data).success).toBe(true);
-    expect(data.games).toHaveLength(11);
+    expect(data.games).toHaveLength(16);
     const smo = data.games.find((g: { id: string }) => g.id === 'smo');
     expect(smo.crown.emblem).toBe('lua');
     expect(smo.selos[0].unlockedAt).toBeTruthy();
@@ -201,5 +201,123 @@ describe('profile export', () => {
       headers: { 'x-panel-token': app.trofeus.panelToken },
     });
     expect(remote.statusCode).toBe(403);
+  });
+});
+
+describe('running totals counted by the detector', () => {
+  const add = (gameId: string, seloId: string) => post(`/api/counters/${gameId}/${seloId}/add`, {});
+
+  it('counts events, unlocks at the target with the undo flag, and starts over when undone', async () => {
+    for (let i = 1; i < 100; i++) expect((await add('smo', 'cem-luas')).json()).toMatchObject({ count: i, reached: false });
+    let game = (await app.inject('/api/games/smo')).json();
+    expect(game.selos.find((s: { id: string }) => s.id === 'cem-luas')).toMatchObject({
+      detection: 'counter',
+      count: 99,
+      target: 100,
+      unlock: null,
+    });
+
+    const last = await add('smo', 'cem-luas');
+    expect(last.json()).toMatchObject({ count: 100, reached: true });
+    game = (await app.inject('/api/games/smo')).json();
+    const selo = game.selos.find((s: { id: string }) => s.id === 'cem-luas');
+    expect(selo.unlock).toMatchObject({ source: 'auto' });
+    // once unlocked, more events change nothing
+    expect((await add('smo', 'cem-luas')).json()).toMatchObject({ alreadyUnlocked: true, reached: false });
+
+    await post(`/api/unlocks/${selo.unlock.id}/revert`);
+    game = (await app.inject('/api/games/smo')).json();
+    expect(game.selos.find((s: { id: string }) => s.id === 'cem-luas')).toMatchObject({ count: 0, unlock: null });
+  });
+
+  it('refuses a selo without a counter', async () => {
+    expect((await add('smo', 'primeira-lua')).statusCode).toBe(404);
+  });
+});
+
+describe('how each selo is detected and what an undo teaches', () => {
+  it('tells what one frame can prove and whether the AI reads the selo', async () => {
+    const selos = (await app.inject('/api/games/smo')).json().selos as {
+      id: string;
+      kind: string;
+      aiReads: boolean;
+    }[];
+    const by = (id: string) => selos.find((s) => s.id === id)!;
+    expect(by('primeira-lua')).toMatchObject({ kind: 'event', aiReads: true });
+    expect(by('turista')).toMatchObject({ kind: 'progress', aiReads: true });
+    expect(by('sem-dano')).toMatchObject({ kind: 'challenge', aiReads: false });
+    expect(by('cem-luas')).toMatchObject({ kind: 'counted', aiReads: false });
+
+    await app.inject({ method: 'PUT', url: '/api/detector/config', payload: { aiJudge: false } });
+    const off = (await app.inject('/api/games/smo')).json().selos as { id: string; aiReads: boolean }[];
+    expect(off.find((s) => s.id === 'primeira-lua')!.aiReads).toBe(false);
+  });
+
+  it('records an undone AI unlock as a lesson, and not an undone manual one', async () => {
+    const un = await post('/api/unlocks', { gameId: 'smo', seloId: 'reino-do-chapeu', source: 'auto', confidence: 0.9, via: 'ai' });
+    await post(`/api/unlocks/${un.json().unlockId ?? (await app.inject('/api/games/smo')).json().selos.find((s: { id: string }) => s.id === 'reino-do-chapeu').unlock.id}/revert`);
+    expect((await app.inject('/api/detector/ai-feedback?gameId=smo')).json()).toEqual({ 'reino-do-chapeu': 1 });
+    const game = (await app.inject('/api/games/smo')).json();
+    expect(game.selos.find((s: { id: string }) => s.id === 'reino-do-chapeu')).toMatchObject({ aiMisses: 1, aiReads: true });
+
+    const manual = await post('/api/unlocks', { gameId: 'smo', seloId: 'corrida', source: 'manual' });
+    expect(manual.statusCode).toBe(201);
+    const id = (await app.inject('/api/games/smo')).json().selos.find((s: { id: string }) => s.id === 'corrida').unlock.id;
+    await post(`/api/unlocks/${id}/revert`);
+    expect((await app.inject('/api/detector/ai-feedback?gameId=smo')).json()).toEqual({ 'reino-do-chapeu': 1 });
+
+    // undone twice: the AI stops reading it
+    const again = await post('/api/unlocks', { gameId: 'smo', seloId: 'reino-do-chapeu', source: 'auto', via: 'ai' });
+    expect(again.statusCode).toBe(201);
+    const id2 = (await app.inject('/api/games/smo')).json().selos.find((s: { id: string }) => s.id === 'reino-do-chapeu').unlock.id;
+    await post(`/api/unlocks/${id2}/revert`);
+    const muted = (await app.inject('/api/games/smo')).json().selos.find((s: { id: string }) => s.id === 'reino-do-chapeu');
+    expect(muted).toMatchObject({ aiMisses: 2, aiReads: false });
+  });
+});
+
+describe('story order (requires)', () => {
+  const unlockAuto = (seloId: string, via = 'ai') =>
+    post('/api/unlocks', { gameId: 'smo', seloId, source: 'auto', confidence: 0.9, via });
+
+  it('refuses an automatic unlock before the selos it requires, and shows what it waits for', async () => {
+    const before = (await app.inject('/api/games/smo')).json().selos.find((s: { id: string }) => s.id === 'primeira-lua');
+    expect(before.requires).toEqual([{ id: 'primeiro-reino', name: 'Primeiro Reino', done: false }]);
+
+    const refused = await unlockAuto('primeira-lua');
+    expect(refused.statusCode).toBe(412);
+    expect(refused.json().error).toContain('Primeiro Reino');
+
+    // the player's own word (panel) is never blocked
+    expect((await post('/api/unlocks', { gameId: 'smo', seloId: 'primeira-lua', source: 'manual' })).statusCode).toBe(201);
+  });
+
+  it('lets the detector award it once the earlier selo is unlocked', async () => {
+    expect((await unlockAuto('reino-do-chapeu')).statusCode).toBe(201);
+    expect((await unlockAuto('primeiro-reino')).statusCode).toBe(201); // requires reino-do-chapeu
+    expect((await unlockAuto('partida')).statusCode).toBe(201); // requires primeiro-reino
+    const game = (await app.inject('/api/games/smo')).json();
+    expect(game.selos.find((s: { id: string }) => s.id === 'partida').requires).toEqual([
+      { id: 'primeiro-reino', name: 'Primeiro Reino', done: true },
+    ]);
+  });
+});
+
+describe('adjusting a running total by hand', () => {
+  const put = (gameId: string, seloId: string, count: number) =>
+    app.inject({ method: 'PUT', url: `/api/counters/${gameId}/${seloId}`, payload: { count } });
+
+  it('lets the player say how many they already have, and the detector goes on from there', async () => {
+    expect((await put('smo', 'cem-luas', 40)).json()).toEqual({ count: 40, target: 100 });
+    expect(
+      (await app.inject('/api/games/smo')).json().selos.find((s: { id: string }) => s.id === 'cem-luas'),
+    ).toMatchObject({ count: 40, target: 100 });
+    expect((await post('/api/counters/smo/cem-luas/add', {})).json()).toMatchObject({ count: 41 });
+  });
+
+  it('refuses a count that is not below the target or a selo without a counter', async () => {
+    expect((await put('smo', 'cem-luas', 100)).statusCode).toBe(422);
+    expect((await put('smo', 'cem-luas', -1)).statusCode).toBe(400);
+    expect((await put('smo', 'primeira-lua', 3)).statusCode).toBe(404);
   });
 });

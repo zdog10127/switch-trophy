@@ -45,7 +45,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "barraca"
+      ]
     },
     {
       "id": "casa-quitada",
@@ -57,7 +60,15 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "keywords": [
+        "home loan paid off",
+        "paid off your loan",
+        "empréstimo quitado"
+      ],
+      "requires": [
+        "primeira-casa"
+      ]
     },
     {
       "id": "loja-aberta",
@@ -79,6 +90,9 @@
       "category": "historia",
       "glyph": "bau",
       "hidden": false,
+      "requires": [
+        "tenda-do-blathers"
+      ],
       "rule": {
         "type": "manual"
       }
@@ -91,6 +105,75 @@
       "category": "historia",
       "glyph": "estrela",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "keywords": [
+        "five-star island",
+        "five star rating",
+        "ilha cinco estrelas"
+      ]
+    },
+    {
+      "id": "servicos-aos-moradores",
+      "name": "Serviços aos Moradores",
+      "description": "Veja a tenda da Resident Services virar o prédio novo",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "requires": [
+        "barraca"
+      ],
+      "proof": "Cena da inauguração do prédio Resident Services",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "tenda-do-blathers",
+      "name": "Tenda do Blathers",
+      "description": "Receba o Blathers na tenda do museu",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "pena",
+      "hidden": false,
+      "requires": [
+        "barraca"
+      ],
+      "proof": "Fala do Blathers chegando à ilha",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "alfaiataria",
+      "name": "Alfaiataria",
+      "description": "Ajude a abrir a loja das irmãs Able",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "chapeu",
+      "hidden": false,
+      "requires": [
+        "loja-aberta"
+      ],
+      "proof": "Cena da abertura da Able Sisters",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "show-do-kk",
+      "name": "Show do K.K.",
+      "description": "Assista ao primeiro show do K.K. Slider na praça",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "lira",
+      "hidden": false,
+      "requires": [
+        "servicos-aos-moradores"
+      ],
+      "proof": "Show do K.K. Slider e os créditos do jogo",
       "rule": {
         "type": "manual"
       }
@@ -189,7 +272,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "pescador-da-ilha"
+      ]
     },
     {
       "id": "colecionador-de-insetos",
@@ -213,7 +299,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "colecionador-de-insetos"
+      ]
     },
     {
       "id": "paleontologo",
@@ -225,7 +314,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "museu-aberto"
+      ]
     },
     {
       "id": "museu-completo",
@@ -237,7 +329,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "museu-aberto"
+      ]
     },
     {
       "id": "jardineiro",

@@ -12,7 +12,7 @@
   "crown": {
     "id": "coroa",
     "name": "Lenda do Reino",
-    "emblem": "espada",
+    "emblem": "ruinas",
     "description": "Complete o álbum com todos os outros selos"
   },
   "notes": "Lista própria do projeto. Regras de texto (rascunho) em inglês: Great Plateau, Paraglider, Spirit Orb, Korok (\"You found me\") e o Heart Container/poder do campeão da primeira Besta Divina. Entram como candidatas (confirm) e voltam a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
@@ -51,7 +51,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Great Plateau",
+        "Grande Planalto"
+      ]
     },
     {
       "id": "parapente",
@@ -81,7 +85,14 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Paraglider",
+        "Parapente"
+      ],
+      "requires": [
+        "despertar"
+      ]
     },
     {
       "id": "primeira-besta",
@@ -115,7 +126,16 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Mipha's Grace",
+        "Revali's Gale",
+        "Daruk's Protection",
+        "Urbosa's Fury"
+      ],
+      "requires": [
+        "parapente"
+      ]
     },
     {
       "id": "quatro-bestas",
@@ -127,7 +147,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-besta"
+      ]
     },
     {
       "id": "memorias",
@@ -149,6 +172,218 @@
       "category": "historia",
       "glyph": "escudo",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "quatro-bestas"
+      ]
+    },
+    {
+      "id": "kakariko",
+      "name": "Kakariko",
+      "description": "Chegue a Kakariko Village pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "requires": [
+        "despertar"
+      ],
+      "keywords": [
+        "Kakariko Village"
+      ],
+      "proof": "Letreiro grande com KAKARIKO VILLAGE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "hateno",
+      "name": "Hateno",
+      "description": "Chegue a Hateno Village pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "requires": [
+        "kakariko"
+      ],
+      "keywords": [
+        "Hateno Village"
+      ],
+      "proof": "Letreiro grande com HATENO VILLAGE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "dominio-zora",
+      "name": "Domínio Zora",
+      "description": "Chegue a Zora's Domain pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "parapente"
+      ],
+      "keywords": [
+        "Zora's Domain"
+      ],
+      "proof": "Letreiro grande com ZORA'S DOMAIN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vila-rito",
+      "name": "Vila Rito",
+      "description": "Chegue a Rito Village pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "pena",
+      "hidden": false,
+      "requires": [
+        "parapente"
+      ],
+      "keywords": [
+        "Rito Village"
+      ],
+      "proof": "Letreiro grande com RITO VILLAGE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cidade-goron",
+      "name": "Cidade Goron",
+      "description": "Chegue a Goron City pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "picareta",
+      "hidden": false,
+      "requires": [
+        "parapente"
+      ],
+      "keywords": [
+        "Goron City"
+      ],
+      "proof": "Letreiro grande com GORON CITY ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cidade-gerudo",
+      "name": "Cidade Gerudo",
+      "description": "Chegue a Gerudo Town pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "parapente"
+      ],
+      "keywords": [
+        "Gerudo Town"
+      ],
+      "proof": "Letreiro grande com GERUDO TOWN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vah-ruta",
+      "name": "Vah Ruta",
+      "description": "Entre na Divine Beast Vah Ruta pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "requires": [
+        "dominio-zora"
+      ],
+      "keywords": [
+        "Divine Beast Vah Ruta"
+      ],
+      "proof": "Letreiro grande com DIVINE BEAST VAH RUTA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vah-medoh",
+      "name": "Vah Medoh",
+      "description": "Entre na Divine Beast Vah Medoh pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "asa",
+      "hidden": false,
+      "requires": [
+        "vila-rito"
+      ],
+      "keywords": [
+        "Divine Beast Vah Medoh"
+      ],
+      "proof": "Letreiro grande com DIVINE BEAST VAH MEDOH ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vah-rudania",
+      "name": "Vah Rudania",
+      "description": "Entre na Divine Beast Vah Rudania pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "cidade-goron"
+      ],
+      "keywords": [
+        "Divine Beast Vah Rudania"
+      ],
+      "proof": "Letreiro grande com DIVINE BEAST VAH RUDANIA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vah-naboris",
+      "name": "Vah Naboris",
+      "description": "Entre na Divine Beast Vah Naboris pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "alvo",
+      "hidden": false,
+      "requires": [
+        "cidade-gerudo"
+      ],
+      "keywords": [
+        "Divine Beast Vah Naboris"
+      ],
+      "proof": "Letreiro grande com DIVINE BEAST VAH NABORIS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "castelo-de-hyrule",
+      "name": "Castelo de Hyrule",
+      "description": "Entre no Hyrule Castle pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "parapente"
+      ],
+      "keywords": [
+        "Hyrule Castle"
+      ],
+      "proof": "Letreiro grande com HYRULE CASTLE ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -175,7 +410,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-torre"
+      ]
     },
     {
       "id": "escalador",
@@ -241,7 +479,12 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Spirit Orb",
+        "Orbe Espiritual",
+        "Blessing of Light"
+      ]
     },
     {
       "id": "peregrino",
@@ -253,7 +496,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeiro-santuario"
+      ]
     },
     {
       "id": "semente-encontrada",
@@ -284,7 +530,12 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Korok Seed",
+        "Semente Korok",
+        "Yahaha"
+      ]
     },
     {
       "id": "amigo-da-floresta",
@@ -296,6 +547,13 @@
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 100,
+        "events": [
+          "Yahaha! You found me!"
+        ],
+        "gapSec": 6
       }
     },
     {
@@ -308,6 +566,13 @@
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 900,
+        "events": [
+          "Yahaha! You found me!"
+        ],
+        "gapSec": 6
       }
     },
     {
@@ -332,7 +597,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "chef-de-campo"
+      ]
     },
     {
       "id": "rastreador",

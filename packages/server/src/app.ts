@@ -54,7 +54,7 @@ const unlockBody = z.object({
   confidence: z.number().min(0).max(1).optional(),
   proof: z.string().optional(),
   /** "keywords" = found by the full-screen keyword reading (docs/DETECCAO.md). */
-  via: z.enum(['rule', 'keywords']).optional(),
+  via: z.enum(['rule', 'keywords', 'ai']).optional(),
 });
 const sessionBody = z.object({ gameId: z.string().nullable() });
 const candidateBody = z.object({
@@ -118,6 +118,11 @@ const detectorConfigBody = z.object({
   keywords: z.boolean().optional(),
   keywordInterval: z.number().min(0.5).max(10).optional(),
   completionTerms: z.array(z.string().min(2).max(40)).max(40).optional(),
+  aiJudge: z.boolean().optional(),
+  aiProvider: z.enum(['anthropic', 'ollama']).optional(),
+  aiModel: z.string().max(100).optional(),
+  aiInterval: z.number().min(3).max(120).optional(),
+  aiConfirm: z.boolean().optional(),
   confirmLater: z.boolean().optional(),
   autoSaveReplay: z.boolean().optional(),
   password: z.string().nullable().optional(),
@@ -300,9 +305,36 @@ export async function buildApp(opts: AppOptions) {
   app.post('/api/session', async (req) => service.setSession(sessionBody.parse(req.body).gameId));
   app.post('/api/unlocks', async (req, reply) => {
     const { via, ...body } = unlockBody.parse(req.body);
-    const review = via === 'keywords' && body.source === 'auto' && detector.config().confirmLater;
-    const r = service.unlock({ ...body, review });
+    const review = (via === 'keywords' || via === 'ai') && body.source === 'auto' && detector.config().confirmLater;
+    const r = service.unlock({ ...body, via, review });
     return reply.code(201).send(r);
+  });
+  // Running totals counted by the detector (selos with a `counter`); local only.
+  app.post<{ Params: { gameId: string; seloId: string } }>(
+    '/api/counters/:gameId/:seloId/add',
+    async (req) => {
+      localOnly(req);
+      const { frame } = z.object({ frame: z.string().optional() }).parse(req.body ?? {});
+      const { gameId, seloId } = req.params;
+      const r = service.counterAdd(gameId, seloId);
+      if (r.reached) {
+        service.unlock({
+          gameId,
+          seloId,
+          source: 'auto',
+          confidence: 0.9,
+          proof: frame,
+          via: 'counter',
+          review: detector.config().confirmLater,
+        });
+      }
+      return r;
+    },
+  );
+  app.put<{ Params: { gameId: string; seloId: string } }>('/api/counters/:gameId/:seloId', async (req) => {
+    localOnly(req);
+    const { count } = z.object({ count: z.number().int().min(0) }).parse(req.body);
+    return service.counterSet(req.params.gameId, req.params.seloId, count);
   });
   app.post<{ Params: { id: string } }>('/api/unlocks/:id/revert', async (req) =>
     service.revert(Number(req.params.id)),
@@ -493,6 +525,12 @@ export async function buildApp(opts: AppOptions) {
         .send(createReadStream(file, { start, end }));
     }
     return reply.header('content-length', size).send(createReadStream(file));
+  });
+
+  // AI unlocks that were undone, per selo: the detector is stricter about those (docs/DETECCAO.md).
+  app.get<{ Querystring: { gameId?: string } }>('/api/detector/ai-feedback', async (req) => {
+    localOnly(req);
+    return service.aiFeedback(z.string().min(1).parse(req.query.gameId));
   });
 
   // Learning by marking: the detector takes the requests and reports what it learned.

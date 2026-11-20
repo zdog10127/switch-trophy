@@ -29,6 +29,12 @@ export const EMBLEMS = [
   'banana',
   'planeta',
   'palmeira',
+  'fantasma',
+  'roda',
+  'castelo',
+  'ruinas',
+  'criatura',
+  'ilhas',
 ] as const;
 
 export const RARITIES = ['comum', 'rara', 'lendaria'] as const;
@@ -165,6 +171,26 @@ export const seloSchema = z
     keywords: z.array(z.string().min(3).max(80)).min(1).max(12).optional(),
     /** How many different keywords must show in the same frame. */
     minKeywordsMatch: z.number().int().min(1).default(1),
+    /**
+     * Story order: the detector and the AI only award this selo after these (ids of this pack) are unlocked, so the
+     * first moon cannot come before the first kingdom. The panel (manual) is never blocked. Not used on selos with a
+     * `counter`: a running total counts from the start.
+     */
+    requires: z.array(id).min(1).max(6).optional(),
+    /** What shows on screen when the goal is done (texts in EN/PT or the kind of scene): a hint for the AI. */
+    proof: z.string().min(5).max(240).optional(),
+    /**
+     * A running total counted by the detector: each time one of `events` shows up on screen (full-screen
+     * OCR, once per `gapSec`), the count goes up; at `target` the selo unlocks by itself.
+     */
+    counter: z
+      .object({
+        target: z.number().int().min(2).max(10000),
+        events: z.array(z.string().min(3).max(80)).min(1).max(6),
+        gapSec: z.number().int().min(2).max(60).default(6),
+      })
+      .strict()
+      .optional(),
     rule: ruleSchema,
   })
   .strict();
@@ -227,6 +253,31 @@ export const packSchema = z
         });
       }
       seen.add(s.id);
+    });
+    // `requires`: known ids, never itself, no cycles (a selo that waits for itself could never unlock)
+    const needs = new Map(pack.selos.map((s) => [s.id, s.requires ?? []]));
+    pack.selos.forEach((s, i) => {
+      for (const r of s.requires ?? []) {
+        if (r === s.id || !needs.has(r)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['selos', i, 'requires'],
+            message: r === s.id ? `${s.id} depende de si mesmo` : `requires aponta para um selo que não existe: ${r}`,
+          });
+        }
+      }
+      const stack = [...(s.requires ?? [])];
+      const visited = new Set<string>();
+      while (stack.length) {
+        const cur = stack.pop()!;
+        if (cur === s.id) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['selos', i, 'requires'], message: `ciclo de requires em ${s.id}` });
+          break;
+        }
+        if (visited.has(cur)) continue;
+        visited.add(cur);
+        stack.push(...(needs.get(cur) ?? []));
+      }
     });
   });
 

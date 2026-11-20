@@ -12,7 +12,7 @@
   "crown": {
     "id": "coroa",
     "name": "Guardião do Céu",
-    "emblem": "escudo",
+    "emblem": "ilhas",
     "description": "Complete o álbum com todos os outros selos"
   },
   "notes": "Lista própria do projeto. Regras de texto (rascunho) em inglês: Ultrahand, Korok (\"You found me\"), Star Fragment e o Heart Container/voto do sábio do primeiro templo. Entram como candidatas (confirm) e voltam a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
@@ -63,7 +63,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Ultrahand"
+      ]
     },
     {
       "id": "primeiro-templo",
@@ -97,7 +100,16 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Tulin's Vow",
+        "Sidon's Vow",
+        "Riju's Vow",
+        "Yunobo's Vow"
+      ],
+      "requires": [
+        "mao-nova"
+      ]
     },
     {
       "id": "todos-os-templos",
@@ -109,7 +121,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeiro-templo"
+      ]
     },
     {
       "id": "lagrimas",
@@ -131,6 +146,148 @@
       "category": "historia",
       "glyph": "armas",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeiro-templo"
+      ]
+    },
+    {
+      "id": "posto-de-observacao",
+      "name": "Posto de Observação",
+      "description": "Chegue a Lookout Landing pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "queda"
+      ],
+      "keywords": [
+        "Lookout Landing"
+      ],
+      "proof": "Letreiro grande com LOOKOUT LANDING ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-do-vento",
+      "name": "Templo do Vento",
+      "description": "Entre no Wind Temple (Templo do Vento) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "mao-nova"
+      ],
+      "keywords": [
+        "Wind Temple",
+        "Templo do Vento"
+      ],
+      "proof": "Letreiro grande com WIND TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-da-agua",
+      "name": "Templo da Água",
+      "description": "Entre no Water Temple (Templo da Água) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "mao-nova"
+      ],
+      "keywords": [
+        "Water Temple",
+        "Templo da Água"
+      ],
+      "proof": "Letreiro grande com WATER TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-do-fogo",
+      "name": "Templo do Fogo",
+      "description": "Entre no Fire Temple (Templo do Fogo) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "mao-nova"
+      ],
+      "keywords": [
+        "Fire Temple",
+        "Templo do Fogo"
+      ],
+      "proof": "Letreiro grande com FIRE TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-do-raio",
+      "name": "Templo do Raio",
+      "description": "Entre no Lightning Temple (Templo do Raio) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "mao-nova"
+      ],
+      "keywords": [
+        "Lightning Temple",
+        "Templo do Raio"
+      ],
+      "proof": "Letreiro grande com LIGHTNING TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-do-espirito",
+      "name": "Templo do Espírito",
+      "description": "Entre no Spirit Temple (Templo do Espírito) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "cubo",
+      "hidden": false,
+      "requires": [
+        "primeiro-templo"
+      ],
+      "keywords": [
+        "Spirit Temple",
+        "Templo do Espírito"
+      ],
+      "proof": "Letreiro grande com SPIRIT TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "castelo-de-hyrule",
+      "name": "Castelo de Hyrule",
+      "description": "Entre no Hyrule Castle (Castelo de Hyrule) pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "primeiro-templo"
+      ],
+      "keywords": [
+        "Hyrule Castle",
+        "Castelo de Hyrule"
+      ],
+      "proof": "Letreiro grande com HYRULE CASTLE ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -181,7 +338,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "profundezas"
+      ]
     },
     {
       "id": "torres-de-lancamento",
@@ -229,7 +389,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "santuarios-do-ceu"
+      ]
     },
     {
       "id": "semente",
@@ -260,7 +423,12 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Korok Seed",
+        "Semente Korok",
+        "Yahaha"
+      ]
     },
     {
       "id": "mil-sementes",
@@ -272,6 +440,13 @@
       "hidden": false,
       "rule": {
         "type": "manual"
+      },
+      "counter": {
+        "target": 1000,
+        "events": [
+          "Yahaha! You found me!"
+        ],
+        "gapSec": 6
       }
     },
     {
@@ -362,7 +537,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Star Fragment",
+        "Fragmento de Estrela"
+      ]
     },
     {
       "id": "colosso",

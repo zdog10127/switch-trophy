@@ -151,12 +151,17 @@ export function createDetector({
       source: getSetting(db, 'obsSource') ?? '',
       fps: Number(getSetting(db, 'detectorFps') ?? 3),
       autostart: getSetting(db, 'detectorAutostart') === '1',
-      learn: getSetting(db, 'detectorLearn') !== '0',
+      learn: getSetting(db, 'detectorLearn') === '1',
       autoGame: getSetting(db, 'detectorAutoGame') !== '0',
       autoPack: getSetting(db, 'detectorAutoPack') !== '0',
       keywords: getSetting(db, 'detectorKeywords') !== '0',
       keywordInterval: Number(getSetting(db, 'detectorKeywordInterval') ?? 1.5),
       completionTerms: readTerms(),
+      aiJudge: getSetting(db, 'detectorAiJudge') !== '0',
+      aiProvider: getSetting(db, 'detectorAiProvider') === 'anthropic' ? 'anthropic' : 'ollama',
+      aiModel: getSetting(db, 'detectorAiModel') ?? '',
+      aiInterval: Number(getSetting(db, 'detectorAiInterval') ?? 8),
+      aiConfirm: getSetting(db, 'detectorAiConfirm') === '1',
       confirmLater: getSetting(db, 'detectorConfirmLater') !== '0',
       autoSaveReplay: getSetting(db, 'detectorAutoSaveReplay') === '1',
       hasPassword: getSetting(db, 'obsPasswordSet') === '1',
@@ -237,6 +242,11 @@ export function createDetector({
         setSetting(db, 'detectorKeywordInterval', String(input.keywordInterval));
       if (input.completionTerms !== undefined)
         setSetting(db, 'detectorCompletionTerms', JSON.stringify(input.completionTerms));
+      if (input.aiJudge !== undefined) setSetting(db, 'detectorAiJudge', input.aiJudge ? '1' : '0');
+      if (input.aiProvider !== undefined) setSetting(db, 'detectorAiProvider', input.aiProvider);
+      if (input.aiModel !== undefined) setSetting(db, 'detectorAiModel', input.aiModel);
+      if (input.aiInterval !== undefined) setSetting(db, 'detectorAiInterval', String(input.aiInterval));
+      if (input.aiConfirm !== undefined) setSetting(db, 'detectorAiConfirm', input.aiConfirm ? '1' : '0');
       if (input.confirmLater !== undefined)
         setSetting(db, 'detectorConfirmLater', input.confirmLater ? '1' : '0');
       if (input.autoSaveReplay !== undefined)

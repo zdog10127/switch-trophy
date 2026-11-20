@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -16,7 +17,9 @@ from .obs import ANALYSIS_SIZE, ObsApi, ObsError, SourceGuard
 from .packs import find_pack
 from .calibrate import CalibrationError, save_text_rule
 from .learn import FrameBuffer, propose_text_rule
-from .keywords import DEFAULT_COMPLETION_TERMS, DEFAULT_INTERVAL_S, KeywordWatcher
+from .keywords import BANNER_HEIGHT, DEFAULT_COMPLETION_TERMS, DEFAULT_INTERVAL_S, KeywordWatcher
+from .counters import CounterWatcher
+from .ai_judge import DEFAULT_INTERVAL_S as AI_INTERVAL_S, AiJudge, make_ask, make_confirmer, make_verifier
 from .frames import source_name
 from .rules import OcrReader
 
@@ -86,6 +89,13 @@ class Runner:
         # full-screen keywords (docs/DETECCAO.md, "Palavras-chave na tela inteira")
         self.keywords_enabled = bool(self.config.get("keywords", True))
         self.keywords: KeywordWatcher | None = None
+        # AI watcher: a vision model judges the frames (docs/DETECCAO.md, "IA assiste")
+        self.ai_enabled = bool(self.config.get("aiJudge", False))
+        self.ai: AiJudge | None = None
+        # running totals counted from the on-screen text (docs/DETECCAO.md, "Contadores")
+        self.counters: CounterWatcher | None = None
+        self._frame_now = None
+        self._ai_warned = False
         # Replay Buffer clips (docs/DETECCAO.md, "Clipe do selo")
         self.replay_enabled = bool(self.config.get("autoSaveReplay", False))
         self._replays: list[dict] = []
@@ -169,6 +179,8 @@ class Runner:
                 self.game_id = gid
                 self.engine = None
                 self.keywords = None
+                self.ai = None
+                self.counters = None
                 self._next["unlocked"] = 0.0
                 if gid:
                     pack = find_pack(self.packs_dir, gid)
@@ -180,6 +192,8 @@ class Runner:
                         self._pack_mtime = self._mtime(pack)
                         for p in self.engine.problems:
                             log.warning("regra ignorada: %s", p)
+                        self._make_ai(pack)
+                        self._make_counters(pack)
                         self._make_keywords(pack)
                         log.info("jogo ativo: %s (%d selos automáticos)", pack.title, self.engine.automatic)
             if self.learn_enabled:
@@ -189,17 +203,83 @@ class Runner:
         if self.game_id and now >= self._next["unlocked"]:
             self._next["unlocked"] = now + UNLOCKED_EVERY_S
             self.unlocked = self.server.unlocked(self.game_id)
+            if self.ai is not None:
+                try:
+                    self.ai.negatives = self.server.ai_feedback(self.game_id)
+                except ServerError:
+                    pass  # an older server without the route: no lessons, nothing else changes
 
     def _make_keywords(self, pack) -> None:
-        if not self.keywords_enabled or not any(s.get("keywords") for s in pack.selos):
+        """The full-screen reading feeds three things: keywords, counters and the AI's text path."""
+        has_kw = self.keywords_enabled and any(s.get("keywords") for s in pack.selos)
+        shares_text = self.ai is not None or self.counters is not None
+        if not has_kw and not shares_text:
             return
         terms = tuple(self.config.get("completionTerms") or DEFAULT_COMPLETION_TERMS)
         interval = float(self.config.get("keywordInterval") or DEFAULT_INTERVAL_S)
         self.keywords = KeywordWatcher(
-            pack.selos, self.ocr_factory, terms=terms, interval=max(0.5, min(10.0, interval)),
-            clock=self.clock, inline=self.learn_inline,
+            pack.selos if has_kw else [], self.ocr_factory, terms=terms, interval=max(0.5, min(10.0, interval)),
+            clock=self.clock, inline=self.learn_inline, always_read=shares_text, on_reading=self._on_reading,
         )  # fmt: skip
-        log.info("palavras-chave na tela inteira: %d selos, a cada %.1f s", self.keywords.count, self.keywords.interval)
+        log.info(
+            "leitura da tela inteira: %d selos com palavras-chave, %s, a cada %.1f s",
+            self.keywords.count,
+            "alimenta contadores e IA" if shares_text else "só palavras-chave",
+            self.keywords.interval,
+        )
+
+    def _make_counters(self, pack) -> None:
+        w = CounterWatcher(pack.selos, clock=self.clock)
+        if w.count:
+            self.counters = w
+            log.info("contadores: %d selo(s) contados pelo texto da tela", w.count)
+
+    def _on_reading(self, reading) -> None:
+        """A full-screen reading finished: counters tick and the AI gets the new text."""
+        lines = [t for _, t, c in reading.lines if c >= 0.5]
+        if self.ai is not None:
+            big = {t for (_, _, _, bh), t, c in reading.lines if c >= 0.5 and bh >= BANNER_HEIGHT * reading.height}
+            self.ai.feed_text(lines, big)
+        if self.counters is not None:
+            for sid in self.counters.feed(reading.text, self.unlocked):
+                self._counter_tick(sid)
+
+    def _counter_tick(self, selo_id: str) -> None:
+        if not self.game_id:
+            return
+        try:
+            r = self.server.counter_add(self.game_id, selo_id, self._frame_now)
+        except ServerError as e:
+            log.warning("contador de %s: %s", selo_id, e)
+            return
+        log.info("contador de %s: %s/%s", selo_id, r.get("count"), r.get("target"))
+        if r.get("reached") or r.get("alreadyUnlocked"):
+            self.unlocked.add(selo_id)
+
+    def _make_ai(self, pack) -> None:
+        if not self.ai_enabled:
+            return
+        provider = str(self.config.get("aiProvider") or "anthropic")
+        ask, info = make_ask(provider, str(self.config.get("aiModel") or ""))
+        if ask is None:
+            if not self._ai_warned:
+                self._ai_warned = True
+                log.warning("IA assiste ligada, mas indisponível: %s", info)
+            return
+        interval = float(self.config.get("aiInterval") or AI_INTERVAL_S)
+        self.ai = AiJudge(
+            pack.selos, pack.title, ask, interval=max(3.0, min(120.0, interval)), clock=self.clock, inline=self.learn_inline,
+            verify=make_verifier(self.ocr_factory),
+        )  # fmt: skip
+        if self.config.get("aiConfirm", False):
+            key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+            if key:
+                self.ai.confirm_hit = make_confirmer(key)
+                log.info("IA assiste: a nuvem (Claude) confere cada selo antes de colar; só nesses momentos o quadro sai deste PC")
+            else:
+                log.warning("Confirmar na nuvem está ligado, mas falta ANTHROPIC_API_KEY: vale só a leitura local")
+        where = "na nuvem (os quadros saem deste PC)" if provider == "anthropic" else "neste PC"
+        log.info("IA assiste: %s, modelo %s, %d selos, a cada %.0f s %s", provider, info, self.ai.count, self.ai.interval, where)
 
     # ---- Replay Buffer ----
     def _poll_replay(self) -> None:
@@ -397,9 +477,11 @@ class Runner:
             return
         if self.learn_enabled:
             self.buffer.add(frame)
+        self._frame_now = frame
         kw_hits = self.keywords.observe(frame, self.unlocked) if self.keywords is not None else []
+        ai_hits = self.ai.observe(frame, self.unlocked) if self.ai is not None else []
         has_rules = self.engine is not None and self.engine.automatic > 0
-        if not has_rules and self.keywords is None:
+        if not has_rules and self.keywords is None and self.ai is None:
             msg = (
                 "Nenhuma regra automática ainda: cole selos à mão e eu aprendo o que aparece na tela"
                 if self.learn_enabled
@@ -411,6 +493,7 @@ class Runner:
 
         decisions = self.engine.step(frame, self.unlocked) if has_rules and self.engine is not None else []
         decisions += [Decision(h.selo_id, "unlock", h.confidence, h.detail, via="keywords") for h in kw_hits]
+        decisions += [Decision(h.selo_id, h.kind, h.confidence, h.detail, via="ai") for h in ai_hits]
         for d in decisions:
             if d.selo_id in self.unlocked:
                 continue  # a rule and the keywords can agree on the same frame
@@ -420,6 +503,8 @@ class Runner:
                     self.unlocked.add(d.selo_id)
                     if d.via == "keywords" and self.keywords is not None:
                         self.keywords.confirm(d.selo_id)
+                    if d.via == "ai" and self.ai is not None:
+                        self.ai.confirm(d.selo_id)
                     log.info("selo %s desbloqueado (%.2f, %s)", d.selo_id, d.confidence, d.detail)
                 else:
                     self.server.candidate(self.game_id, d.selo_id, d.confidence, frame)

@@ -44,7 +44,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "pouso"
+      ]
     },
     {
       "id": "todas-as-maquinas",
@@ -56,7 +59,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-perseguicao"
+      ]
     },
     {
       "id": "primeiro-chefe",
@@ -68,7 +74,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "pouso"
+      ]
     },
     {
       "id": "fuga-do-planeta",
@@ -80,7 +89,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeiro-chefe"
+      ]
     },
     {
       "id": "final-rapido",
@@ -90,6 +102,177 @@
       "category": "historia",
       "glyph": "bandeira",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "artaria",
+      "name": "Artaria",
+      "description": "Explore Artaria pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "mapa",
+      "hidden": false,
+      "requires": [
+        "pouso"
+      ],
+      "keywords": [
+        "Artaria"
+      ],
+      "proof": "Letreiro grande com ARTARIA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cataris",
+      "name": "Cataris",
+      "description": "Chegue a Cataris pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "artaria"
+      ],
+      "keywords": [
+        "Cataris"
+      ],
+      "proof": "Letreiro grande com CATARIS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "dairon",
+      "name": "Dairon",
+      "description": "Chegue a Dairon pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bateria",
+      "hidden": false,
+      "requires": [
+        "cataris"
+      ],
+      "keywords": [
+        "Dairon"
+      ],
+      "proof": "Letreiro grande com DAIRON ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "burenia",
+      "name": "Burenia",
+      "description": "Chegue a Burenia pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "peixe",
+      "hidden": false,
+      "requires": [
+        "dairon"
+      ],
+      "keywords": [
+        "Burenia"
+      ],
+      "proof": "Letreiro grande com BURENIA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ghavoran",
+      "name": "Ghavoran",
+      "description": "Chegue a Ghavoran pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "picareta",
+      "hidden": false,
+      "requires": [
+        "burenia"
+      ],
+      "keywords": [
+        "Ghavoran"
+      ],
+      "proof": "Letreiro grande com GHAVORAN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "elun",
+      "name": "Elun",
+      "description": "Chegue a Elun pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "ghavoran"
+      ],
+      "keywords": [
+        "Elun"
+      ],
+      "proof": "Letreiro grande com ELUN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "ferenia",
+      "name": "Ferenia",
+      "description": "Chegue a Ferenia pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "requires": [
+        "ghavoran"
+      ],
+      "keywords": [
+        "Ferenia"
+      ],
+      "proof": "Letreiro grande com FERENIA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "hanubia",
+      "name": "Hanubia",
+      "description": "Chegue a Hanubia pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "ferenia"
+      ],
+      "keywords": [
+        "Hanubia"
+      ],
+      "proof": "Letreiro grande com HANUBIA ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "itorash",
+      "name": "Itorash",
+      "description": "Chegue a Itorash pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "portal",
+      "hidden": false,
+      "requires": [
+        "hanubia"
+      ],
+      "keywords": [
+        "Itorash"
+      ],
+      "proof": "Letreiro grande com ITORASH ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -116,7 +299,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-area"
+      ]
     },
     {
       "id": "teleporte",
@@ -164,7 +350,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-area"
+      ]
     },
     {
       "id": "primeiro-upgrade",
@@ -198,7 +387,12 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Charge Beam",
+        "Spider Magnet",
+        "Phantom Cloak"
+      ]
     },
     {
       "id": "tanques-de-energia",
@@ -264,7 +458,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Bomb",
+        "Morph Ball Bomb"
+      ]
     },
     {
       "id": "gancho-de-energia",
@@ -294,7 +492,11 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Grapple Beam",
+        "Raio de Energia"
+      ]
     },
     {
       "id": "cacadora",
@@ -354,7 +556,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "fuga-do-planeta"
+      ]
     },
     {
       "id": "itens-minimos",

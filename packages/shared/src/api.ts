@@ -1,4 +1,5 @@
 import type { Category, Emblem, Glyph, Rarity, Theme } from './pack';
+import type { SeloKind } from './seloKind';
 
 /** 'keywords' = no rule of its own, found by the full-screen keyword reading (docs/DETECCAO.md). */
 export type DetectionType = 'manual' | 'template' | 'ocr' | 'counter' | 'sequence' | 'keywords';
@@ -17,6 +18,17 @@ export interface SeloView {
   detection: DetectionType;
   /** URL of the user's own image for this selo (local, outside git), or null. */
   art: string | null;
+  /** Running total counted by the detector (selos with a `counter`), and the target. */
+  count?: number;
+  target?: number;
+  /** Story order: selos that must be unlocked first (the detector and the AI wait for them). */
+  requires?: { id: string; name: string; done: boolean }[];
+  /** What one frame can prove about this selo (see seloKind). */
+  kind: SeloKind;
+  /** The AI watcher reads this selo off the screen (AI on, and the selo is an event or a total with proof). */
+  aiReads: boolean;
+  /** How many times an AI unlock of this selo was undone: 1 = the AI now needs written proof, 2+ = muted. */
+  aiMisses?: number;
   unlock: null | {
     id: number;
     unlockedAt: string;
@@ -114,6 +126,7 @@ export type ServerEvent =
       };
     }
   | { type: 'progress.updated'; data: { gameId: string; progress: Progress } }
+  | { type: 'counter.updated'; data: { gameId: string; seloId: string; count: number; target: number } }
   | { type: 'game.changed'; data: { gameId: string | null } }
   | {
       /** The detector recognised the game's menu and switched the active game. */
@@ -225,7 +238,17 @@ export interface DetectorConfig {
   keywordInterval: number;
   /** Words that, next to a keyword, say the goal was done. */
   completionTerms: string[];
-  /** Keyword unlocks go in already unlocked; the phone panel shows a quick undo. */
+  /** "IA assiste": a vision model looks at the frames and says which selos happened (docs/DETECCAO.md). Off by default. */
+  aiJudge: boolean;
+  /** `anthropic` (cloud, key in ANTHROPIC_API_KEY) or `ollama` (this PC). */
+  aiProvider: 'anthropic' | 'ollama';
+  /** Model name; empty = the provider's default. */
+  aiModel: string;
+  /** Seconds between two model calls while the screen keeps changing (3–120). */
+  aiInterval: number;
+  /** Cloud second opinion (Claude, needs ANTHROPIC_API_KEY) before an AI hit is awarded. Off by default. */
+  aiConfirm: boolean;
+  /** Keyword and AI unlocks go in already unlocked; the phone panel shows a quick undo. */
   confirmLater: boolean;
   /** Ask OBS to save the Replay Buffer on every unlock and link the clip to the selo. */
   autoSaveReplay: boolean;

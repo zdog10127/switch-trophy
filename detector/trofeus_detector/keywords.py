@@ -108,6 +108,7 @@ class _Selo:
     id: str
     keywords: list[str]
     need: int
+    requires: tuple[str, ...] = ()
     streak: int = 0
     last_fire: float = float("-inf")
 
@@ -123,6 +124,8 @@ class KeywordWatcher:
     clock: Callable[[], float] = time.monotonic
     inline: bool = False
     cooldown: float = COOLDOWN_S
+    always_read: bool = False  # keep reading the screen even with no keywords (counters and the AI use the text)
+    on_reading: Callable[[Reading], None] | None = None  # called with every finished reading
     _runs: list[_Selo] = field(default_factory=list)
     _next: float = 0.0
     _ocr: OcrReader | None = None
@@ -137,7 +140,8 @@ class KeywordWatcher:
             kws = [k for k in s.get("keywords") or [] if normalize_text(k) or "%" in k]
             if kws:
                 need = max(1, min(int(s.get("minKeywordsMatch", 1) or 1), len(kws)))
-                self._runs.append(_Selo(s["id"], kws, need))
+                req = () if s.get("counter") else tuple(s.get("requires") or ())
+                self._runs.append(_Selo(s["id"], kws, need, req))
         self.terms = tuple(t for t in self.terms if t.strip())
 
     @property
@@ -173,7 +177,9 @@ class KeywordWatcher:
             log.warning("leitura da tela inteira falhou: %s", e)
 
     # ---- decision ----
-    def judge(self, reading: Reading, locked: Callable[[str], bool]) -> list[KeywordHit]:
+    def judge(
+        self, reading: Reading, locked: Callable[[str], bool], unlocked: set[str] | None = None
+    ) -> list[KeywordHit]:
         """Applies the debounce to one reading (public so tests can drive it without OCR)."""
         now = self.clock()
         out: list[KeywordHit] = []
@@ -187,7 +193,7 @@ class KeywordWatcher:
         big = [t for (_, _, _, bh), t, _ in reading.lines if bh >= BANNER_HEIGHT * reading.height]
         conf = min(c for _, _, c in reading.lines)
         for r in self._runs:
-            if not locked(r.id) or r.id in self.muted:
+            if not locked(r.id) or r.id in self.muted or (unlocked is not None and not all(q in unlocked for q in r.requires)):
                 r.streak = 0
                 continue
             scores = {k: keyword_score(k, full) for k in r.keywords}
@@ -220,10 +226,12 @@ class KeywordWatcher:
         hits: list[KeywordHit] = []
         if self._pending is not None:
             reading, self._pending = self._pending, None
-            hits = self.judge(reading, lambda sid: sid not in unlocked)
+            hits = self.judge(reading, lambda sid: sid not in unlocked, unlocked)
+            if self.on_reading is not None:
+                self.on_reading(reading)
         now = self.clock()
         busy = self._thread is not None and self._thread.is_alive()
-        if self._runs and now >= self._next and not busy:
+        if (self._runs or self.always_read) and now >= self._next and not busy:
             self._next = now + self.interval
             if self.inline:
                 self._read_async(frame)

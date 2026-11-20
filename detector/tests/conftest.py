@@ -130,6 +130,16 @@ class FakeServer:
         self.unknown: list[str] = []
         self.replay_items: list[dict[str, Any]] = []
         self.replay_results: list[dict[str, Any]] = []
+        self.counts: dict[str, int] = {}
+        self.targets: dict[str, int] = {}
+
+    def ai_feedback(self, game_id: str) -> dict[str, int]:
+        return dict(getattr(self, "feedback", {}))
+
+    def counter_add(self, game_id: str, selo_id: str, frame: Any = None) -> dict[str, Any]:
+        self.counts[selo_id] = self.counts.get(selo_id, 0) + 1
+        target = self.targets.get(selo_id, 100)
+        return {"count": self.counts[selo_id], "target": target, "reached": self.counts[selo_id] >= target}
 
     def config(self) -> dict[str, Any]:
         return self.cfg

@@ -16,6 +16,37 @@ import type { DataVersion } from './App';
 type Status = 'todos' | 'faltando' | 'obtidos';
 type RarityFilter = Rarity | 'todas';
 
+/** Percent done of a running total (0–100, rounded down), or null when the selo has no counter. */
+function percent(s: SeloView): number | null {
+  return s.target ? Math.min(100, Math.floor(((s.count ?? 0) * 100) / s.target)) : null;
+}
+
+/** Whether the detector or the AI picks this selo up by itself (as opposed to "only by the panel"). */
+function isAuto(s: SeloView): boolean {
+  return s.detection !== 'manual' || s.aiReads || s.target !== undefined;
+}
+
+/** In plain words, how a selo is picked up and why (what one frame can or cannot prove). */
+function howText(s: SeloView): string {
+  let t: string;
+  if (s.target !== undefined) t = `O detector conta sozinho (${s.count ?? 0} de ${s.target})`;
+  else if (s.detection === 'keywords')
+    t = 'Palavras-chave na tela' + (s.aiReads ? ', e a IA também lê a tela' : '');
+  else if (s.detection !== 'manual')
+    t = 'O detector cola sozinho' + (s.aiReads ? ', e a IA também lê a tela' : '');
+  else if (s.kind === 'challenge')
+    t = 'Só pelo painel: uma imagem sozinha não prova isso (tempo, "sem dano"…)';
+  else if (s.aiReads && s.kind === 'progress') t = 'A IA lê a tela e só cola se o total aparecer escrito';
+  else if (s.aiReads) t = 'A IA lê a tela e cola quando vê o momento';
+  else if ((s.aiMisses ?? 0) >= 2) t = 'Só pelo painel: a IA errou aqui duas vezes e parou de tentar';
+  else t = 'Só pelo painel (a IA está desligada)';
+  const waiting = (s.requires ?? []).filter((r) => !r.done);
+  if (waiting.length && s.target === undefined)
+    t += `. Só vale depois de: ${waiting.map((r) => r.name).join(', ')} (o painel do celular não espera)`;
+  if (s.aiMisses === 1) t += '. A IA já errou aqui uma vez: agora só cola com prova escrita na tela';
+  return t;
+}
+
 const SOURCE_LABEL: Record<UnlockSource, string> = {
   manual: 'Manual (painel)',
   auto: 'Automático (detector)',
@@ -97,7 +128,17 @@ export function Album({
     const recent = [...got]
       .sort((a, b) => b.unlock!.unlockedAt.localeCompare(a.unlock!.unlockedAt))
       .slice(0, 4);
-    return { got: got.length, total: game.selos.length, byRarity, points, maxPoints, recent };
+    const auto = game.selos.filter(isAuto).length;
+    return {
+      got: got.length,
+      total: game.selos.length,
+      byRarity,
+      points,
+      maxPoints,
+      recent,
+      auto,
+      manual: game.selos.length - auto,
+    };
   }, [game]);
 
   const chapters = useMemo(() => {
@@ -200,10 +241,16 @@ export function Album({
                 <span className="alb-stat-l">{RARITY_PLURAL[x.r]}</span>
               </li>
             ))}
-            <li>
-              <span className="alb-stat-n">{game.automatic}</span>
+            <li title="Selos que o detector ou a IA pegam sozinhos">
+              <span className="alb-stat-n">{stats.auto}</span>
               <span className="alb-stat-l">Automáticos</span>
             </li>
+            {stats.manual > 0 && (
+              <li title="Selos que só o painel do celular pega: uma imagem não prova">
+                <span className="alb-stat-n">{stats.manual}</span>
+                <span className="alb-stat-l">Só manual</span>
+              </li>
+            )}
           </ul>
 
           <div className="alb-actions">
@@ -407,13 +454,38 @@ export function Album({
                           </span>
                           <span className="slot-name">{secret ? 'Selo oculto' : s.name}</span>
                           <span className="slot-desc">{secret ? 'Descubra jogando.' : s.description}</span>
+                          {s.target !== undefined && !s.unlock && !secret && (
+                            <span className="prog slot-prog" aria-hidden="true">
+                              <span style={{ width: `${percent(s)}%` }} />
+                            </span>
+                          )}
+                          {!s.unlock &&
+                            !secret &&
+                            s.target === undefined &&
+                            s.requires?.some((r) => !r.done) && (
+                              <span
+                                className="slot-wait"
+                                title={`Só vale depois de: ${s.requires
+                                  .filter((r) => !r.done)
+                                  .map((r) => r.name)
+                                  .join(', ')}`}
+                              >
+                                <Icon name="seta" size={12} />
+                                depois de {s.requires.find((r) => !r.done)!.name}
+                              </span>
+                            )}
                           <span className="slot-foot">
                             <span className="slot-tag">
                               <span className="alb-gem" aria-hidden="true" />
                               {RARITY_LABEL[s.rarity]} · {POINTS[s.rarity]}
                             </span>
-                            {s.detection !== 'manual' && (
-                              <span className="slot-auto" title="O detector cola este selo sozinho">
+                            {s.target !== undefined && !s.unlock && !secret && (
+                              <span className="slot-count" title="Contagem automática">
+                                {s.count ?? 0}/{s.target} · {percent(s)}%
+                              </span>
+                            )}
+                            {isAuto(s) && (
+                              <span className="slot-auto" title={howText(s)}>
                                 <Icon name="detector" size={14} />
                                 <span className="sr-only">automático</span>
                               </span>
@@ -522,16 +594,47 @@ function SeloDialog({
           </div>
           <div>
             <dt>Como pega</dt>
-            <dd>
-              {selo.unlock
-                ? SOURCE_LABEL[selo.unlock.source]
-                : selo.detection === 'manual'
-                  ? 'Só pelo painel'
-                  : selo.detection === 'keywords'
-                    ? 'Palavras-chave na tela'
-                    : 'O detector cola sozinho'}
-            </dd>
+            <dd>{selo.unlock ? SOURCE_LABEL[selo.unlock.source] : howText(selo)}</dd>
           </div>
+          {selo.target !== undefined && !selo.unlock && (
+            <div>
+              <dt>Progresso</dt>
+              <dd>
+                <span
+                  className="prog"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={selo.target}
+                  aria-valuenow={selo.count ?? 0}
+                  aria-label={`${selo.count ?? 0} de ${selo.target}`}
+                >
+                  <span style={{ width: `${percent(selo)}%` }} />
+                </span>
+                {selo.count ?? 0} de {selo.target} ({percent(selo)}%)
+                <form
+                  className="prog-set"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = Number(new FormData(e.currentTarget).get('count'));
+                    act(() => api(`/counters/${game.id}/${selo.id}`, { method: 'PUT', body: { count: v } }));
+                  }}
+                >
+                  <label htmlFor="prog-count">Já tenho</label>
+                  <input
+                    id="prog-count"
+                    name="count"
+                    type="number"
+                    min={0}
+                    max={selo.target - 1}
+                    defaultValue={selo.count ?? 0}
+                  />
+                  <button type="submit" className="alb-btn" disabled={busy}>
+                    Ajustar
+                  </button>
+                </form>
+              </dd>
+            </div>
+          )}
         </dl>
 
         {selo.unlock?.proofPath ? (

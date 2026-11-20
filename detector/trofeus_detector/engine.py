@@ -9,7 +9,7 @@ from typing import Callable
 
 import numpy as np
 
-from .packs import Pack
+from .packs import Pack, prereqs_met
 from .rules import Evaluator, OcrCache, OcrReader, build_evaluator
 
 log = logging.getLogger("trofeus.engine")
@@ -21,7 +21,7 @@ class Decision:
     kind: str  # "unlock" | "candidate"
     confidence: float
     detail: str = ""
-    via: str = "rule"  # "rule" | "keywords"
+    via: str = "rule"  # "rule" | "keywords" | "ai"
 
 
 @dataclass
@@ -47,6 +47,7 @@ class Engine:
         self.problems: list[str] = []
         self.runs: dict[str, _SeloRun] = {}
         self.ocr_cache = OcrCache()
+        self._selos = {s["id"]: s for s in pack.selos}
         for s in pack.selos:
             rule = s["rule"]
             try:
@@ -69,8 +70,8 @@ class Engine:
         now = self.clock()
         out: list[Decision] = []
         for selo_id, run in self.runs.items():
-            if selo_id in unlocked:
-                run.streak.clear()
+            if selo_id in unlocked or not prereqs_met(self._selos[selo_id], unlocked):
+                run.streak.clear()  # unlocked, or the story has not got there yet
                 continue
             try:
                 ev = run.evaluator.evaluate(frame)

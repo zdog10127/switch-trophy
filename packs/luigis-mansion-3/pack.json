@@ -1,0 +1,528 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "id": "lm3",
+  "title": "Luigi's Mansion 3",
+  "platform": "Switch",
+  "version": 1,
+  "theme": "noite",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "crown": {
+    "id": "coroa",
+    "name": "Hóspede de Honra",
+    "emblem": "fantasma",
+    "description": "Complete o álbum com todos os outros selos"
+  },
+  "notes": "Lista própria do projeto. Todos os selos começam manuais e são pegos pela IA que lê a placa; ajuste ou use o painel do celular quando precisar.",
+  "identify": {
+    "texts": [
+      "Luigi's Mansion 3"
+    ]
+  },
+  "selos": [
+    {
+      "id": "check-in",
+      "name": "Check-in",
+      "description": "Chegue ao hotel Last Resort",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "casa",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-fantasma",
+      "name": "Primeiro Fantasma",
+      "description": "Capture seu primeiro fantasma",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "nuvem",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "aspirador",
+      "name": "Aspirador Potente",
+      "description": "Use o Poltergust para sugar objetos e fantasmas",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "bateria",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "gooigi",
+      "name": "Gooigi",
+      "description": "Controle o Gooigi pela primeira vez",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "folha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "primeiro-fantasma"
+      ]
+    },
+    {
+      "id": "polterpup",
+      "name": "Polterpup",
+      "description": "Conheça o cão fantasma",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "pegada",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "check-in"
+      ]
+    },
+    {
+      "id": "elevador",
+      "name": "Elevador Misterioso",
+      "description": "Use o elevador para trocar de andar",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeira-gema",
+      "name": "Primeira Gema",
+      "description": "Encontre sua primeira gema",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "primeiro-boo",
+      "name": "Primeiro Boo",
+      "description": "Capture um Boo escondido",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cofre",
+      "name": "Cofre Aberto",
+      "description": "Abra um cofre escondido",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "chave",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "troco",
+      "name": "Troco Fantasma",
+      "description": "Junte dinheiro suficiente para encher a carteira",
+      "rarity": "comum",
+      "category": "colecao",
+      "glyph": "moeda",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "chefe-do-andar",
+      "name": "Chefe do Andar",
+      "description": "Derrote o primeiro chefe",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "medalhao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "check-in"
+      ]
+    },
+    {
+      "id": "cacador-de-boos",
+      "name": "Caçador de Boos",
+      "description": "Capture todos os Boos de um andar",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sala-secreta",
+      "name": "Sala Secreta",
+      "description": "Encontre uma passagem escondida",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "portal",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "gemas-do-andar",
+      "name": "Gemas do Andar",
+      "description": "Encontre as três gemas de um andar",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "pancada-dupla",
+      "name": "Pancada Dupla",
+      "description": "Derrube vários fantasmas de uma vez",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "raio",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "resgate",
+      "name": "Resgate",
+      "description": "Salve um amigo preso no hotel",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "coracao",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "torre-do-susto",
+      "name": "Torre do Susto",
+      "description": "Conclua um andar do modo ScareScraper",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "subindo",
+      "name": "Subindo",
+      "description": "Chegue ao décimo andar do hotel",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-lojas",
+      "name": "Lojas do Hotel",
+      "description": "Chegue a Hotel Shops pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "mala",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Hotel Shops"
+      ],
+      "proof": "Letreiro grande com HOTEL SHOPS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-palco",
+      "name": "O Grande Palco",
+      "description": "Chegue a The Great Stage pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "estrela",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "The Great Stage"
+      ],
+      "proof": "Letreiro grande com THE GREAT STAGE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-jardim",
+      "name": "Suítes do Jardim",
+      "description": "Chegue a Garden Suites pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "flor",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Garden Suites"
+      ],
+      "proof": "Letreiro grande com GARDEN SUITES ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-castelo",
+      "name": "Castelo MacFrights",
+      "description": "Chegue a Castle MacFrights pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Castle MacFrights"
+      ],
+      "proof": "Letreiro grande com CASTLE MACFRIGHTS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-tumba",
+      "name": "Suítes da Tumba",
+      "description": "Chegue a Tomb Suites pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "portal",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Tomb Suites"
+      ],
+      "proof": "Letreiro grande com TOMB SUITES ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-estudio",
+      "name": "Estúdio Paranormal",
+      "description": "Chegue a Paranormal Productions pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "bateria",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Paranormal Productions"
+      ],
+      "proof": "Letreiro grande com PARANORMAL PRODUCTIONS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-museu",
+      "name": "Museu Antinatural",
+      "description": "Chegue a Unnatural History Museum pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Unnatural History Museum"
+      ],
+      "proof": "Letreiro grande com UNNATURAL HISTORY MUSEUM ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-salao",
+      "name": "Salão de Dança",
+      "description": "Chegue a Dance Hall pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "lira",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Dance Hall"
+      ],
+      "proof": "Letreiro grande com DANCE HALL ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-caldeiras",
+      "name": "Casa das Caldeiras",
+      "description": "Chegue a Boilerworks pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "exploracao",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Boilerworks"
+      ],
+      "proof": "Letreiro grande com BOILERWORKS ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "andar-suite-master",
+      "name": "Suíte Master",
+      "description": "Chegue a Master Suite pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "exploracao",
+      "glyph": "chave",
+      "hidden": false,
+      "requires": [
+        "check-in"
+      ],
+      "keywords": [
+        "Master Suite"
+      ],
+      "proof": "Letreiro grande com MASTER SUITE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "sem-dano",
+      "name": "Sem Dano",
+      "description": "Derrote um chefe sem tomar dano",
+      "rarity": "rara",
+      "category": "desafio",
+      "glyph": "escudo",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "rei-boo",
+      "name": "Rei Boo",
+      "description": "Vença o confronto final",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "trofeu",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "chefe-do-andar"
+      ]
+    },
+    {
+      "id": "todos-os-boos",
+      "name": "Todos os Boos",
+      "description": "Capture todos os Boos do hotel",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "lua",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "cacador-de-boos"
+      ]
+    },
+    {
+      "id": "todas-as-gemas",
+      "name": "Todas as Gemas",
+      "description": "Encontre todas as gemas do hotel",
+      "rarity": "lendaria",
+      "category": "colecao",
+      "glyph": "gema",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "gemas-do-andar"
+      ]
+    },
+    {
+      "id": "hospede-ilustre",
+      "name": "Hóspede Ilustre",
+      "description": "Conclua todos os andares da ScareScraper",
+      "rarity": "lendaria",
+      "category": "desafio",
+      "glyph": "torre",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "torre-do-susto"
+      ]
+    },
+    {
+      "id": "hotel-limpo",
+      "name": "Hotel Limpo",
+      "description": "Complete todos os objetivos do jogo",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "estrela",
+      "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "rei-boo"
+      ]
+    }
+  ]
+}

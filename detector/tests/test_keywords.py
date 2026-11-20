@@ -298,3 +298,28 @@ def test_identifier_take_unknown_is_empty_without_ocr(pack_dir):
     ident = GameIdentifier(packs, inline=True)
     ident.observe(make_frame(False))
     assert ident.take_unknown() is None
+
+
+def test_runner_counts_events_on_screen_and_follows_the_server_total(pack_dir):
+    sel = {**selo("luas", {"type": "manual"}), "counter": {"target": 2, "events": ["You got a Power Moon"], "gapSec": 2}}
+    packs = pack_dir([sel, selo("outro", {"type": "manual"})])
+    server, obs, ocr, t = FakeServer(), FakeObs(), LinesOcr(), [0.0]
+    server.targets["luas"] = 2
+    obs.frames = [make_frame(False)]
+    runner = make_runner(packs, server, obs, ocr, t)
+    for i in range(16):
+        ocr.lines = [line("You got a Power Moon!")] if i % 6 < 2 else []  # a banner every ~3 s, gone in between
+        runner.tick()
+        t[0] += 0.5
+    assert server.counts["luas"] >= 2
+    assert "luas" in runner.unlocked  # the server said it was reached: the detector stops counting it
+
+
+def test_keywords_wait_for_the_selos_they_require():
+    t = [0.0]
+    sel = {**kw_selo("lua", ["Power Moon"]), "requires": ["reino"]}
+    w = watcher([sel], t)
+    reading = Reading([line("You got a Power Moon!")], H)
+    assert w.judge(reading, lambda sid: True, set()) == []  # the kingdom is not done yet
+    t[0] = 1.0
+    assert [h.selo_id for h in w.judge(reading, lambda sid: True, {"reino"})] == ["lua"]

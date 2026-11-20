@@ -51,7 +51,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Sailcloth"
+      ]
     },
     {
       "id": "espirito-da-espada",
@@ -81,7 +84,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Goddess Sword"
+      ]
     },
     {
       "id": "primeira-masmorra",
@@ -111,7 +117,13 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "keywords": [
+        "Heart Container"
+      ],
+      "requires": [
+        "espirito-da-espada"
+      ]
     },
     {
       "id": "chamas-sagradas",
@@ -153,7 +165,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeira-masmorra"
+      ]
     },
     {
       "id": "fim-do-selamento",
@@ -163,6 +178,142 @@
       "category": "historia",
       "glyph": "armas",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "sete-masmorras"
+      ]
+    },
+    {
+      "id": "templo-celeste",
+      "name": "Templo Celeste",
+      "description": "Entre no Skyview Temple pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "historia",
+      "glyph": "nuvem",
+      "hidden": false,
+      "requires": [
+        "mergulho-nas-nuvens"
+      ],
+      "keywords": [
+        "Skyview Temple"
+      ],
+      "proof": "Letreiro grande com SKYVIEW TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "templo-da-terra",
+      "name": "Templo da Terra",
+      "description": "Entre no Earth Temple pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "vulcao-eldin"
+      ],
+      "keywords": [
+        "Earth Temple"
+      ],
+      "proof": "Letreiro grande com EARTH TEMPLE ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "instalacao-de-lanayru",
+      "name": "Mina de Lanayru",
+      "description": "Entre na Lanayru Mining Facility pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "picareta",
+      "hidden": false,
+      "requires": [
+        "deserto-de-lanayru"
+      ],
+      "keywords": [
+        "Lanayru Mining Facility"
+      ],
+      "proof": "Letreiro grande com LANAYRU MINING FACILITY ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "cisterna-antiga",
+      "name": "Cisterna Antiga",
+      "description": "Entre na Ancient Cistern pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "flor",
+      "hidden": false,
+      "requires": [
+        "instalacao-de-lanayru"
+      ],
+      "keywords": [
+        "Ancient Cistern"
+      ],
+      "proof": "Letreiro grande com ANCIENT CISTERN ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "navio-de-areia",
+      "name": "Navio de Areia",
+      "description": "Entre no Sandship pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "requires": [
+        "cisterna-antiga"
+      ],
+      "keywords": [
+        "Sandship"
+      ],
+      "proof": "Letreiro grande com SANDSHIP ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "santuario-do-fogo",
+      "name": "Santuário do Fogo",
+      "description": "Entre no Fire Sanctuary pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "raio",
+      "hidden": false,
+      "requires": [
+        "navio-de-areia"
+      ],
+      "keywords": [
+        "Fire Sanctuary"
+      ],
+      "proof": "Letreiro grande com FIRE SANCTUARY ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "fortaleza-do-ceu",
+      "name": "Fortaleza do Céu",
+      "description": "Entre na Sky Keep pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "lendaria",
+      "category": "historia",
+      "glyph": "torre",
+      "hidden": false,
+      "requires": [
+        "santuario-do-fogo"
+      ],
+      "keywords": [
+        "Sky Keep"
+      ],
+      "proof": "Letreiro grande com SKY KEEP ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -208,7 +359,10 @@
           "confirmations": 0,
           "rejections": 0
         }
-      }
+      },
+      "requires": [
+        "cerimonia-das-asas"
+      ]
     },
     {
       "id": "tres-regioes",
@@ -244,7 +398,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "reino-silencioso"
+      ]
     },
     {
       "id": "estatuas-de-passaro",
@@ -254,6 +411,44 @@
       "category": "exploracao",
       "glyph": "pena",
       "hidden": false,
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "vulcao-eldin",
+      "name": "Vulcão Eldin",
+      "description": "Chegue a Eldin Volcano pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "montanha",
+      "hidden": false,
+      "requires": [
+        "templo-celeste"
+      ],
+      "keywords": [
+        "Eldin Volcano"
+      ],
+      "proof": "Letreiro grande com ELDIN VOLCANO ao chegar",
+      "rule": {
+        "type": "manual"
+      }
+    },
+    {
+      "id": "deserto-de-lanayru",
+      "name": "Deserto de Lanayru",
+      "description": "Chegue a Lanayru Desert pela primeira vez: o nome aparece escrito na tela",
+      "rarity": "comum",
+      "category": "exploracao",
+      "glyph": "gema",
+      "hidden": false,
+      "requires": [
+        "templo-da-terra"
+      ],
+      "keywords": [
+        "Lanayru Desert"
+      ],
+      "proof": "Letreiro grande com LANAYRU DESERT ao chegar",
       "rule": {
         "type": "manual"
       }
@@ -280,7 +475,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "primeiro-cubo"
+      ]
     },
     {
       "id": "cristais-de-gratidao",
@@ -304,7 +502,10 @@
       "hidden": false,
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "cristais-de-gratidao"
+      ]
     },
     {
       "id": "pecas-de-coracao",

@@ -24,11 +24,13 @@ export interface DraftProvider {
   /** e.g. "anthropic:claude-opus-5-5", "ollama:llama3.1". */
   name: string;
   draft(gameName: string): Promise<AutoPackDraft>;
+  /** Any prompt in, text out (used by scripts/generate-proofs.ts). */
+  ask?(prompt: string): Promise<string>;
 }
 
 /** Wraps a "send this prompt, get text back" function into a provider. */
 function textProvider(name: string, ask: (prompt: string) => Promise<string>): DraftProvider {
-  return { name, draft: async (gameName) => parseDraftReply(await ask(draftPrompt(gameName))) };
+  return { name, ask, draft: async (gameName) => parseDraftReply(await ask(draftPrompt(gameName))) };
 }
 
 type Fetch = typeof fetch;
