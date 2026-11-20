@@ -143,6 +143,9 @@ export function createDetector({
 
   function readConfig(): DetectorConfig {
     return {
+      frameSource: getSetting(db, 'frameSource') === 'obs' ? 'obs' : 'browser',
+      captureDeviceId: getSetting(db, 'captureDeviceId') ?? '',
+      captureDeviceLabel: getSetting(db, 'captureDeviceLabel') ?? '',
       obsHost: getSetting(db, 'obsHost') ?? '127.0.0.1',
       obsPort: Number(getSetting(db, 'obsPort') ?? 4455),
       source: getSetting(db, 'obsSource') ?? '',
@@ -217,6 +220,10 @@ export function createDetector({
     },
 
     async saveConfig(input: Partial<Omit<DetectorConfig, 'hasPassword'>> & { password?: string | null }) {
+      if (input.frameSource !== undefined) setSetting(db, 'frameSource', input.frameSource);
+      if (input.captureDeviceId !== undefined) setSetting(db, 'captureDeviceId', input.captureDeviceId);
+      if (input.captureDeviceLabel !== undefined)
+        setSetting(db, 'captureDeviceLabel', input.captureDeviceLabel);
       if (input.obsHost !== undefined) setSetting(db, 'obsHost', input.obsHost);
       if (input.obsPort !== undefined) setSetting(db, 'obsPort', String(input.obsPort));
       if (input.source !== undefined) setSetting(db, 'obsSource', input.source);

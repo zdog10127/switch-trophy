@@ -187,6 +187,7 @@ export type DetectorState =
   | 'paused'
   | 'invalid_source'
   | 'obs_disconnected'
+  | 'no_frames'
   | 'no_game';
 
 export interface DetectorStatus {
@@ -201,6 +202,11 @@ export interface DetectorStatus {
 }
 
 export interface DetectorConfig {
+  /** Where frames come from: the card opened by the hub in the browser (default) or OBS screenshots. */
+  frameSource: 'browser' | 'obs';
+  /** The video device the hub opens (browser deviceId; stable per origin) and its name. */
+  captureDeviceId: string;
+  captureDeviceLabel: string;
   obsHost: string;
   obsPort: number;
   /** Name of the OBS input that holds the capture card. */

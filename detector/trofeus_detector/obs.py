@@ -11,13 +11,15 @@ import numpy as np
 
 # Only real capture devices are accepted. Anything else (video files, browser, window or
 # screen capture, game capture...) pauses detection.
-ACCEPTED_KINDS = {"dshow_input", "av_capture_input", "v4l2_input"}
+# "browser_device" is the card opened by the hub itself (frames.py), never a virtual camera.
+ACCEPTED_KINDS = {"dshow_input", "av_capture_input", "v4l2_input", "browser_device"}
 
 # Settings key that identifies the physical device, per input kind.
 DEVICE_KEYS = {
     "dshow_input": "video_device_id",
     "av_capture_input": "device",
     "v4l2_input": "device_id",
+    "browser_device": "device",
 }
 
 ANALYSIS_SIZE = (1280, 720)
@@ -184,6 +186,13 @@ class SourceGuard:
         kind = self.obs.input_kind(self.source)
         if kind is None:
             return GuardResult(False, "invalid_source", f'Fonte "{self.source}" não existe no OBS')
+        if kind == "virtual_camera":
+            return GuardResult(
+                False,
+                "invalid_source",
+                "Fonte inválida: o hub está mandando uma câmera virtual, não a placa. Escolha a placa de captura na tela Detector.",
+                kind=kind,
+            )
         if kind not in ACCEPTED_KINDS:
             return GuardResult(
                 False,

@@ -25,10 +25,18 @@ def _password() -> str:
         return ""
 
 
-def _connect(config: dict):
-    from .obs import ObsClient
+def _connector(server_url: str):
+    """Where frames come from: the card opened by the hub (default) or OBS screenshots (frameSource "obs")."""
 
-    return ObsClient(config.get("obsHost", "127.0.0.1"), int(config.get("obsPort", 4455)), _password())
+    def connect(config: dict):
+        from .frames import BrowserFrameSource, uses_browser
+        from .obs import ObsClient
+
+        if uses_browser(config):
+            return BrowserFrameSource(server_url, config, _password)
+        return ObsClient(config.get("obsHost", "127.0.0.1"), int(config.get("obsPort", 4455)), _password())
+
+    return connect
 
 
 def _ocr():
@@ -49,7 +57,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     runner = None
     while runner is None and not stop.is_set():
         try:
-            runner = Runner(server, Path(args.packs), _connect, _ocr)
+            runner = Runner(server, Path(args.packs), _connector(args.server), _ocr)
         except ServerError as e:
             logging.warning("esperando o servidor local: %s", e)
             stop.wait(2)
@@ -61,17 +69,18 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    """Connects to OBS and checks the source once. Useful when setting things up."""
+    """Checks the frame source once (hub or OBS). Useful when setting things up."""
     from .client import ServerClient
+    from .frames import source_name
     from .obs import ObsError, SourceGuard
 
     config = ServerClient(args.server).config()
     try:
-        obs = _connect(config)
+        obs = _connector(args.server)(config)
+        r = SourceGuard(obs, source_name(config)).check()
     except ObsError as e:
-        print(f"OBS: {e}")
+        print(f"fonte: {e}")
         return 2
-    r = SourceGuard(obs, config.get("source", "")).check()
     obs.close()
     print(f"{r.state}: {r.message} (tipo {r.kind or '-'}, dispositivo {r.device or '-'})")
     return 0 if r.ok else 3
@@ -121,12 +130,14 @@ def _capture_frames(server_url: str, res: tuple[int, int], count: int, interval:
     from .calibrate import capture
     from .client import ServerClient
 
+    from .frames import source_name
+
     config = ServerClient(server_url).config()
-    obs = _connect(config)
+    obs = _connector(server_url)(config)
     try:
         frames = []
         for i in range(count):
-            frames.append(capture(obs, config.get("source", ""), res))
+            frames.append(capture(obs, source_name(config), res))
             if i + 1 < count:
                 time.sleep(interval)
         return frames

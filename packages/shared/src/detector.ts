@@ -10,6 +10,7 @@ export const DETECTOR_LABEL: Record<DetectorState, { label: string; tone: Detect
   no_game: { label: 'Sem jogo ativo', tone: 'warn' },
   invalid_source: { label: 'Fonte inválida', tone: 'bad' },
   obs_disconnected: { label: 'OBS desconectado', tone: 'bad' },
+  no_frames: { label: 'Sem imagem da placa', tone: 'warn' },
   crashed: { label: 'Caiu, reiniciando', tone: 'bad' },
   not_installed: { label: 'Não instalado', tone: 'bad' },
 };

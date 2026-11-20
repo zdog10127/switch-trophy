@@ -88,6 +88,9 @@ O nível 1 pede 60 pontos, e cada nível seguinte pede 10% a mais que o anterior
 | `POST /candidates/:id/reject` | Descarta |
 | `GET /profile` | Pontos, nível, contagem por raridade, coroas, últimos selos |
 | `GET /detector/status` | Estado do detector e da fonte |
+| `POST /frames` | Hub manda um quadro da placa (`image/jpeg`, cabeçalho `x-device-label`); só deste PC, só o mais novo fica na memória |
+| `GET /frames/latest` | Detector pega o quadro mais novo (204 se não há quadro dos últimos 3 s) |
+| `GET /frames/status` | Hub: se a placa está chegando, de qual dispositivo e quantos quadros por segundo |
 | `POST /packs/auto-generate` | `{ gameName, activate? }` cria `packs/<id>/pack.json` (Pack automático) e ativa; 201 criado, 200 já existia, 422 não é jogo |
 | `POST /packs/unknown` | Detector avisa um título sem pack visto num menu: `generated`, `suggested` ou `ignored` |
 | `GET /detector/replay` | Desbloqueios esperando o clipe do Replay Buffer (entregues uma vez) |
@@ -109,7 +112,7 @@ Todos no formato `{ "type": "...", "data": { ... } }`.
 | `candidate.created` | Detector criou candidato | painel, hub |
 | `candidate.resolved` | Candidato aceito ou recusado | painel, hub |
 | `game.changed` | Jogo ativo mudou | overlay, hub, painel |
-| `detector.status` | `running`, `paused`, `invalid_source`, `obs_disconnected` | hub, painel |
+| `detector.status` | `running`, `paused`, `invalid_source`, `obs_disconnected`, `no_frames` (hub não está mandando a placa) | hub, painel |
 | `pack.created` | Pack automático criado (e ativado) | hub |
 | `pack.suggested` | Detector viu um jogo sem pack e não criou sozinho | hub |
 | `selo.clip` | Clipe do Replay Buffer ligado a um desbloqueio | hub |

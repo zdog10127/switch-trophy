@@ -247,7 +247,7 @@ export function Calibrar({
         <div className="row">
           <button type="button" className="btn primary" onClick={capture} disabled={!!busy}>
             <Icon name="camera" size={18} />
-            {busy === 'capturar' ? 'Capturando…' : 'Capturar do OBS'}
+            {busy === 'capturar' ? 'Capturando…' : 'Capturar da placa'}
           </button>
           <button type="button" className="btn" onClick={() => fileInput.current?.click()} disabled={!!busy}>
             <Icon name="upload" size={18} />

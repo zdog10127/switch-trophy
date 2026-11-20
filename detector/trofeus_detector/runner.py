@@ -17,6 +17,7 @@ from .packs import find_pack
 from .calibrate import CalibrationError, save_text_rule
 from .learn import FrameBuffer, propose_text_rule
 from .keywords import DEFAULT_COMPLETION_TERMS, DEFAULT_INTERVAL_S, KeywordWatcher
+from .frames import source_name
 from .rules import OcrReader
 
 log = logging.getLogger("trofeus.runner")
@@ -118,19 +119,22 @@ class Runner:
         try:
             self.obs = self.connect_obs(self.config)
         except ObsError as e:
-            self._report(Status("obs_disconnected", str(e)))
+            self._report(Status(getattr(e, "state", "obs_disconnected"), str(e)))
             return False
-        self.guard = SourceGuard(self.obs, self.config.get("source", ""))
+        self.guard = SourceGuard(self.obs, source_name(self.config))
         self.obs.on_scene_change(self.recheck.set)
         self._next["guard"] = 0.0
-        log.info("conectado ao OBS em %s:%s", self.config.get("obsHost"), self.config.get("obsPort"))
+        if source_name(self.config) == self.config.get("source", ""):
+            log.info("conectado ao OBS em %s:%s", self.config.get("obsHost"), self.config.get("obsPort"))
+        else:
+            log.info("lendo a placa pelo hub (o OBS fica só com o overlay)")
         return True
 
-    def _drop_obs(self, reason: str) -> None:
+    def _drop_obs(self, reason: str, state: str = "obs_disconnected") -> None:
         if self.obs is not None:
             self.obs.close()
         self.obs, self.guard, self.guard_ok = None, None, False
-        self._report(Status("obs_disconnected", reason))
+        self._report(Status(state, reason))
 
     def _check_source(self) -> None:
         assert self.guard is not None
@@ -384,7 +388,7 @@ class Runner:
                 return
             frame = self.obs.screenshot(self.guard.source, *ANALYSIS_SIZE)  # type: ignore[union-attr]
         except ObsError as e:
-            self._drop_obs(str(e))
+            self._drop_obs(str(e), getattr(e, "state", "obs_disconnected"))
             return
         self._identify(frame)
         if not self.game_id:

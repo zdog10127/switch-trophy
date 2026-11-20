@@ -9,12 +9,14 @@ import {
 } from '@trofeus/shared';
 import { api, Selo } from '@trofeus/ui';
 import type { DataVersion } from './App';
+import { CaptureCard } from './CaptureCard';
 
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR');
 
 export function Detector({ status, version }: { status: DetectorStatus | null; version: DataVersion }) {
   const [config, setConfig] = useState<DetectorConfig | null>(null);
   const [form, setForm] = useState({
+    frameSource: 'browser' as 'browser' | 'obs',
     obsHost: '',
     obsPort: '4455',
     source: '',
@@ -41,6 +43,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
     const c = await api<DetectorConfig>('/detector/config');
     setConfig(c);
     setForm({
+      frameSource: c.frameSource,
       obsHost: c.obsHost,
       obsPort: String(c.obsPort),
       source: c.source,
@@ -82,6 +85,7 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
     setNotice(null);
     try {
       const body: Record<string, unknown> = {
+        frameSource: form.frameSource,
         obsHost: form.obsHost.trim(),
         obsPort: Number(form.obsPort),
         source: form.source.trim(),
@@ -143,7 +147,8 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
         <p className="eyebrow">Ferramentas</p>
         <h1>Detector</h1>
         <p className="lead">
-          Lê a placa de captura pelo OBS e cola os selos sozinho. Nenhum frame sai deste PC.
+          Lê a placa de captura aberta pelo hub e cola os selos sozinho. O OBS fica só com o overlay da live.
+          Nenhum quadro sai deste PC.
         </p>
       </header>
 
@@ -157,7 +162,11 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
           <p style={{ margin: 0, lineHeight: 1.5 }}>{status?.message}</p>
           <dl className="facts-dark">
             <dt>Tipo da fonte</dt>
-            <dd>{status?.sourceKind ?? '—'}</dd>
+            <dd>
+              {status?.sourceKind === 'browser_device'
+                ? 'placa aberta pelo hub'
+                : (status?.sourceKind ?? '—')}
+            </dd>
             <dt>Dispositivo</dt>
             <dd>{status?.device ?? '—'}</dd>
             <dt>Frames por segundo</dt>
@@ -182,66 +191,22 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
           )}
         </section>
 
+        <CaptureCard
+          config={config}
+          onSaved={(c) => {
+            setConfig(c);
+            setForm((f) => ({ ...f, frameSource: c.frameSource }));
+          }}
+        />
+      </div>
+
+      <div className="cards wide">
         <form className="card" onSubmit={save}>
-          <h2>Conexão com o OBS</h2>
-          <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
-            No OBS: Ferramentas → Configurações do WebSocket → ative o servidor. Use o nome da fonte do tipo
-            “Dispositivo de captura de vídeo” onde está a placa.
-          </p>
+          <h2>Configurações</h2>
           <div className="form-grid">
-            <label htmlFor="obs-host">Endereço</label>
-            <input
-              id="obs-host"
-              className="input"
-              value={form.obsHost}
-              onChange={(e) => setForm({ ...form, obsHost: e.target.value })}
-              required
-            />
-            <label htmlFor="obs-port">Porta</label>
-            <input
-              id="obs-port"
-              className="input"
-              type="number"
-              min={1}
-              max={65535}
-              value={form.obsPort}
-              onChange={(e) => setForm({ ...form, obsPort: e.target.value })}
-              required
-            />
-            <label htmlFor="obs-pass">Senha</label>
-            <div>
-              <input
-                id="obs-pass"
-                className="input"
-                type="password"
-                autoComplete="off"
-                placeholder={config?.hasPassword ? 'Guardada no cofre do sistema' : 'Sem senha'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              {config?.hasPassword && (
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={clearPassword}
-                    onChange={(e) => setClearPassword(e.target.checked)}
-                    disabled={!!password}
-                  />
-                  Remover a senha guardada
-                </label>
-              )}
-            </div>
-            <label htmlFor="obs-source">Fonte da placa</label>
-            <input
-              id="obs-source"
-              className="input"
-              placeholder="ex.: Placa de captura"
-              value={form.source}
-              onChange={(e) => setForm({ ...form, source: e.target.value })}
-            />
-            <label htmlFor="obs-fps">Frames por segundo</label>
+            <label htmlFor="det-fps">Quadros por segundo</label>
             <select
-              id="obs-fps"
+              id="det-fps"
               className="input"
               value={form.fps}
               onChange={(e) => setForm({ ...form, fps: e.target.value })}
@@ -254,6 +219,78 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
               ))}
             </select>
           </div>
+          <details className="obs-more" open={form.frameSource === 'obs' || undefined}>
+            <summary>OBS (opcional)</summary>
+            <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
+              Só precisa disto para salvar o Replay Buffer a cada selo, ou para voltar ao modo antigo, em que
+              o detector pede a imagem ao OBS. No OBS: Ferramentas → Configurações do WebSocket → ative o
+              servidor.
+            </p>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.frameSource === 'obs'}
+                onChange={(e) => setForm({ ...form, frameSource: e.target.checked ? 'obs' : 'browser' })}
+              />
+              Modo antigo: ler a placa pelo OBS em vez do hub
+            </label>
+            <div className="form-grid">
+              <label htmlFor="obs-host">Endereço</label>
+              <input
+                id="obs-host"
+                className="input"
+                value={form.obsHost}
+                onChange={(e) => setForm({ ...form, obsHost: e.target.value })}
+                required={form.frameSource === 'obs'}
+              />
+              <label htmlFor="obs-port">Porta</label>
+              <input
+                id="obs-port"
+                className="input"
+                type="number"
+                min={1}
+                max={65535}
+                value={form.obsPort}
+                onChange={(e) => setForm({ ...form, obsPort: e.target.value })}
+                required={form.frameSource === 'obs'}
+              />
+              <label htmlFor="obs-pass">Senha</label>
+              <div>
+                <input
+                  id="obs-pass"
+                  className="input"
+                  type="password"
+                  autoComplete="off"
+                  placeholder={config?.hasPassword ? 'Guardada no cofre do sistema' : 'Sem senha'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                {config?.hasPassword && (
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={clearPassword}
+                      onChange={(e) => setClearPassword(e.target.checked)}
+                      disabled={!!password}
+                    />
+                    Remover a senha guardada
+                  </label>
+                )}
+              </div>
+              {form.frameSource === 'obs' && (
+                <>
+                  <label htmlFor="obs-source">Fonte da placa no OBS</label>
+                  <input
+                    id="obs-source"
+                    className="input"
+                    placeholder="ex.: Placa de captura"
+                    value={form.source}
+                    onChange={(e) => setForm({ ...form, source: e.target.value })}
+                  />
+                </>
+              )}
+            </div>
+          </details>
           <label className="check">
             <input
               type="checkbox"

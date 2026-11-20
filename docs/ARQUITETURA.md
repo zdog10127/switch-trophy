@@ -2,17 +2,16 @@
 
 ## Visão geral
 
-O vídeo do Switch segue o caminho normal até a live. O detector lê cópias dos frames pelo OBS, decide se um selo foi conquistado e avisa o servidor local. O servidor grava no SQLite e avisa overlay, perfil e painel pelo WebSocket. O overlay já está dentro do OBS como Browser Source.
+O hub abre a placa de captura direto (no navegador ou no app) e manda os quadros ao servidor local. O detector pega o quadro mais novo, decide se um selo foi conquistado e avisa o servidor, que grava no SQLite e avisa overlay, perfil e painel pelo WebSocket. O OBS fica só com o overlay (Browser Source) e, se quiser, com o Replay Buffer. O modo antigo, em que o detector pede prints ao OBS pelo obs-websocket, continua disponível na tela Detector.
 
 ```
-Switch / Switch 2 ──HDMI──▶ Placa de captura ──USB──▶ OBS (fonte "Dispositivo de Captura de Vídeo")
+Switch / Switch 2 ──HDMI──▶ Placa de captura ──USB──▶ Hub (getUserMedia, só neste PC)
+                                                        │  POST /api/frames (JPEG, só o mais novo fica, na memória)
+                                                        ▼
+                                              Servidor local (Node + SQLite) ◀── GET /api/frames/latest ── Detector (Python)
+                                                        ▲                                                       │
+                                                        └──────────── POST /api/candidates  ou  /api/unlocks ◀──┘
                                                         │
-                                   obs-websocket v5     │  GetSourceScreenshot 2–4×/s
-                                                        ▼
-                                                 Detector (Python)
-                                                        │  POST /api/candidates  ou  /api/unlocks
-                                                        ▼
-                                              Servidor local (Node + SQLite)
                               ┌─────────────────────────┼─────────────────────────┐
                               ▼ WebSocket               ▼ WebSocket               ▼ HTTP/WebSocket
                       Overlay (Browser Source)    Perfil / álbum (hub)     Painel no celular (LAN)
@@ -26,7 +25,8 @@ Switch / Switch 2 ──HDMI──▶ Placa de captura ──USB──▶ OBS (f
 | --- | --- | --- |
 | Hub desktop | Tauri + React | Janela principal: escolhe o jogo ativo, gerencia pacotes, mostra perfil e álbum, inicia servidor e detector |
 | Servidor local | Node + Fastify + ws + SQLite | API REST, WebSocket de eventos, persistência, regras de negócio (coroa, desfazer, pontos) |
-| Detector | Python + OpenCV + OCR | Lê frames pelo obs-websocket, valida a fonte, roda as regras do pack, envia candidatos ou desbloqueios |
+| Captura no hub | `getUserMedia` (navegador ou app) | Abre a placa, manda os quadros ao servidor local e mostra a imagem na tela Detector |
+| Detector | Python + OpenCV + OCR | Lê os quadros do servidor (ou do OBS no modo antigo), valida a fonte, roda as regras do pack, envia candidatos ou desbloqueios |
 | Overlay | React (Browser Source) | Pop-up do selo no tema do jogo, barra "Rumo à coroa", celebração da coroa |
 | Perfil e álbum | React (no hub) | Lista de álbuns, progresso, filtros, linha do tempo, prova (print) de cada selo |
 | Painel no celular | React responsivo | Fila de candidatos (aceitar ou recusar), desbloqueio manual, desfazer |

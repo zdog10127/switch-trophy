@@ -4,14 +4,15 @@ Leia isto antes de qualquer tarefa. Os detalhes estão em `docs/`.
 
 ## O produto em uma frase
 
-App local que lê a gameplay do Switch pela placa de captura dentro do OBS, desbloqueia selos próprios em tempo real, mostra o pop-up na live e guarda tudo num álbum por jogo, com uma coroa para quem completa o álbum.
+App local que lê a gameplay do Switch direto da placa de captura (aberta pelo hub), desbloqueia selos próprios em tempo real, mostra o pop-up na live pelo overlay do OBS e guarda tudo num álbum por jogo, com uma coroa para quem completa o álbum.
 
 ## Stack
 
 - **Monorepo** com pnpm workspaces.
 - **Hub desktop:** Tauri 2 + React 18 + TypeScript + Vite. Se empacotar o Python ficar difícil no Tauri, trocar para Electron é aceitável: registre a decisão em `docs/DECISOES.md`.
 - **Servidor local:** Node 20 + Fastify + `@fastify/websocket` + `better-sqlite3`, embutido no hub (sidecar).
-- **Detector:** Python 3.11 + `obsws-python` + OpenCV + `rapidocr-onnxruntime` (ou Tesseract), processo separado iniciado pelo hub.
+- **Captura:** o hub abre a placa com `getUserMedia` e manda os quadros (JPEG) ao servidor local; o OBS só recebe o overlay (e, se quiser, salva o Replay Buffer). Ler pelo OBS (`obsws-python`) continua como modo antigo.
+- **Detector:** Python 3.11 + OpenCV + `rapidocr-onnxruntime` (ou Tesseract), processo separado iniciado pelo hub, lendo os quadros do servidor local.
 - **Overlay, perfil e painel do celular:** React + Vite, servidos pelo servidor local.
 - **Validação:** `zod` no TypeScript (espelhando `schema/pack.schema.json`) e `jsonschema` no Python.
 - **Testes:** Vitest no TS, pytest no Python, Playwright para overlay e perfil.
@@ -26,14 +27,14 @@ apps/site           site do perfil público na Vercel (lê o Gist do usuário); 
 packages/server     Fastify + ws + SQLite
 packages/shared     tipos, schema zod do pack, eventos, constantes de raridade
 packages/ui         componente de selo (portar design/medal.js para React), temas
-detector/           Python: captura via obs-websocket, regras, cliente HTTP
+detector/           Python: quadros do hub (ou do OBS no modo antigo), regras, cliente HTTP
 workers/github-oauth  alternativa em Cloudflare Worker para o login (mesmo código de apps/site/api)
 packs/              um diretório por jogo (já existem 11)
 ```
 
 ## Regras que não mudam
 
-1. **Só placa de captura.** O detector só aceita frames de fontes do tipo dispositivo de captura (`dshow_input`, `av_capture_input`, `v4l2_input`). Qualquer outro tipo pausa a detecção. Ver `docs/DETECCAO.md`.
+1. **Só placa de captura.** O detector só aceita quadros de um dispositivo de captura de verdade: a placa aberta pelo hub (câmeras virtuais, como a do OBS, são recusadas pelo nome) ou, no modo antigo pelo OBS, fontes `dshow_input`, `av_capture_input` ou `v4l2_input`. Qualquer outra coisa pausa a detecção. Ver `docs/DETECCAO.md`.
 2. **Detecção local.** Nada de mandar frames para serviços externos por padrão. Um "juiz" por IA é opcional, desligado por padrão e só para candidatos de baixa confiança.
 3. **Manual sempre existe.** Todo selo pode ser marcado ou desfeito pelo painel do celular.
 4. **Motor genérico.** O motor não conhece nenhum jogo. Tudo que é específico vive em `packs/<id>/`.

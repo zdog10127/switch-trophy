@@ -20,6 +20,7 @@ import { createLearning } from './learning';
 import { createIdentify } from './identify';
 import { createAutoPack, providerFromEnv, type DraftProvider } from './autoPack';
 import { createReplay } from './replay';
+import { createFrames } from './frames';
 
 export interface AppOptions {
   packsDir: string;
@@ -62,7 +63,14 @@ const candidateBody = z.object({
   confidence: z.number().min(0).max(1),
   frame: z.string().min(1),
 });
-const detectorStates = ['running', 'paused', 'invalid_source', 'obs_disconnected', 'no_game'] as const;
+const detectorStates = [
+  'running',
+  'paused',
+  'invalid_source',
+  'obs_disconnected',
+  'no_frames',
+  'no_game',
+] as const;
 const detectorReport = z.object({
   state: z.enum(detectorStates),
   message: z.string(),
@@ -96,6 +104,9 @@ const calSaveBody = z.object({
 });
 const preferencesBody = z.object({ artStyle: z.enum(['icones', 'vetor', 'pixel']).optional() });
 const detectorConfigBody = z.object({
+  frameSource: z.enum(['browser', 'obs']).optional(),
+  captureDeviceId: z.string().max(200).optional(),
+  captureDeviceLabel: z.string().max(200).optional(),
   obsHost: z.string().min(1).optional(),
   obsPort: z.number().int().min(1).max(65535).optional(),
   source: z.string().optional(),
@@ -202,6 +213,8 @@ export async function buildApp(opts: AppOptions) {
     getSession: () => service.getSession(),
     setSession: (id) => service.setSession(id),
   });
+
+  const frames = createFrames({ now: opts.now });
 
   replay = createReplay({ enabled: () => detector.config().autoSaveReplay, now: opts.now });
 
@@ -397,6 +410,42 @@ export async function buildApp(opts: AppOptions) {
   app.post('/api/packs/unknown', async (req) => {
     localOnly(req);
     return autoPack.unknownTitle(z.object({ title: z.string().min(1).max(120) }).parse(req.body).title);
+  });
+
+  // Capture card read by the hub (docs/DETECCAO.md, "Captura no hub"): latest JPEG in memory only.
+  app.addContentTypeParser(
+    'image/jpeg',
+    { parseAs: 'buffer', bodyLimit: 4 * 1024 * 1024 },
+    (_req, body, done) => done(null, body),
+  );
+  app.post('/api/frames', async (req, reply) => {
+    localOnly(req);
+    const jpeg = req.body as Buffer;
+    if (!Buffer.isBuffer(jpeg) || jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8)
+      throw new HttpError(400, 'envie um quadro JPEG');
+    let label = '';
+    try {
+      label = decodeURIComponent(String(req.headers['x-device-label'] ?? '')).slice(0, 200);
+    } catch {
+      label = '';
+    }
+    frames.push(jpeg, label);
+    return reply.code(204).send();
+  });
+  app.get('/api/frames/latest', async (req, reply) => {
+    localOnly(req);
+    const f = frames.latest();
+    if (!f) return reply.code(204).send();
+    return reply
+      .type('image/jpeg')
+      .header('cache-control', 'no-store')
+      .header('x-device-label', encodeURIComponent(f.label))
+      .header('x-frame-age', String(f.age))
+      .send(f.jpeg);
+  });
+  app.get('/api/frames/status', async (req) => {
+    localOnly(req);
+    return frames.status();
   });
 
   // Replay Buffer clips: the detector saves them in OBS and reports the file.

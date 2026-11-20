@@ -3,6 +3,7 @@ import {
   DETECTOR_LABEL,
   TONE_COLOR,
   type CandidateView,
+  type DetectorConfig,
   type DetectorStatus,
   type GameSummary,
   type Preferences,
@@ -35,7 +36,7 @@ import { Detector } from './Detector';
 import { Calibrar } from './Calibrar';
 import { Conta, loadAccountConfig, syncNow } from './Conta';
 import { NewAlbum, type AutoPackResult } from './NewAlbum';
-import { PlacaTeste } from './PlacaTeste';
+import { applyCaptureConfig, usePump } from './capture';
 
 export type Route =
   | { page: 'perfil' }
@@ -43,7 +44,6 @@ export type Route =
   | { page: 'detector' }
   | { page: 'calibrar' }
   | { page: 'conta' }
-  | { page: 'placa' }
   | { page: 'album'; id: string };
 
 function parseRoute(): Route | null {
@@ -53,7 +53,6 @@ function parseRoute(): Route | null {
   if (page === 'detector') return { page: 'detector' };
   if (page === 'calibrar') return { page: 'calibrar' };
   if (page === 'conta') return { page: 'conta' };
-  if (page === 'placa') return { page: 'placa' };
   if (page === 'album' && id) return { page: 'album', id: decodeURIComponent(id) };
   return null;
 }
@@ -169,6 +168,11 @@ export function App() {
   }, [loadPending]);
 
   useEffect(() => primeAudioOnGesture(), []);
+
+  // The hub reads the capture card and feeds the detector (docs/DETECCAO.md, "Captura no hub").
+  useEffect(() => {
+    api<DetectorConfig>('/detector/config').then(applyCaptureConfig, () => undefined);
+  }, []);
 
   useEffect(() => {
     const onHash = () => setRoute(parseRoute());
@@ -327,13 +331,6 @@ export function App() {
             onClick={() => go({ page: 'calibrar' })}
           />
           <NavItem
-            icon="camera"
-            title="Teste da placa"
-            sub="Ler a placa no navegador"
-            current={route?.page === 'placa'}
-            onClick={() => go({ page: 'placa' })}
-          />
-          <NavItem
             icon="celular"
             title="Celular"
             sub="Parear o painel da live"
@@ -454,7 +451,6 @@ export function App() {
         {route?.page === 'celular' && <Pairing />}
         {route?.page === 'detector' && <Detector status={detector} version={version} />}
         {route?.page === 'calibrar' && <Calibrar games={games} session={session} github={github} />}
-        {route?.page === 'placa' && <PlacaTeste games={games} session={session} />}
         {route?.page === 'conta' && (
           <Conta session={github} onSession={setGithub} lastSync={lastSync} onSynced={setLastSync} />
         )}
@@ -545,6 +541,9 @@ function NowPlaying({
   onOpenDetector: () => void;
 }) {
   const st = detector ? DETECTOR_LABEL[detector.state] : null;
+  const pump = usePump();
+  const cardTone =
+    pump.state === 'on' ? 'ok' : pump.state === 'busy' || pump.state === 'error' ? 'bad' : 'idle';
   return (
     <section className="now" aria-label="Jogando agora">
       <p className="now-label">Jogando agora</p>
@@ -578,6 +577,23 @@ function NowPlaying({
         <button type="button" className="status-pill" onClick={onOpenDetector}>
           <span className="nav-dot" style={{ background: st ? TONE_COLOR[st.tone] : undefined }} />
           {st ? st.label : 'Detector…'}
+        </button>
+        <button
+          type="button"
+          className="status-pill"
+          onClick={onOpenDetector}
+          title={pump.state === 'busy' || pump.state === 'error' ? pump.message : undefined}
+        >
+          <span className="nav-dot" style={{ background: TONE_COLOR[cardTone] }} />
+          {pump.state === 'on'
+            ? 'Placa ligada'
+            : pump.state === 'starting'
+              ? 'Abrindo placa…'
+              : pump.state === 'busy'
+                ? 'Placa em uso'
+                : pump.state === 'error'
+                  ? 'Placa com erro'
+                  : 'Placa desligada'}
         </button>
         {pending > 0 && (
           <button type="button" className="status-pill" onClick={onOpenDetector}>

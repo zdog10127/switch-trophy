@@ -1,8 +1,18 @@
 # Detecção
 
-## Captura pelo OBS
+## Captura no hub (padrão)
 
-A placa de captura fica presa ao OBS, então o detector não abre o dispositivo direto. Ele pede imagens ao OBS pelo **obs-websocket v5** (vem no OBS 28+).
+O hub abre a placa direto, com `getUserMedia` (no Chrome, no Edge ou no app do hub), e manda os quadros em JPEG para o servidor local (`POST /api/frames`). O servidor guarda **só o quadro mais novo, na memória**; nada vai para o disco nem sai do PC. O detector pega esse quadro (`GET /api/frames/latest`) no mesmo ritmo de antes, e todo o resto (regras, palavras-chave, identificação do jogo, aprendizado, Calibrar) funciona igual.
+
+- **Na tela Detector**, cartão "Placa de captura": "Procurar placas" → escolher → "Ligar a placa". A escolha fica salva (`captureDeviceId`), e o hub religa a placa sozinho ao abrir. A barra lateral mostra "Placa ligada", "Placa em uso" etc.
+- **O OBS fica só com o overlay.** Quase toda placa só abre em um programa por vez no Windows: se o OBS também estiver com a fonte da placa, o hub mostra "A placa está em uso por outro programa". Tire a fonte da placa do OBS.
+- **O hub precisa ficar aberto** (pode ficar minimizado). Com `MediaStreamTrackProcessor` (Chrome, Edge e o app) os quadros continuam saindo com a janela em segundo plano; em outro navegador um timer é usado, e a aba escondida manda menos quadros.
+- Quadros de até 1920 px de largura, qualidade 0,82, no ritmo do detector + 1 por segundo. Um quadro com mais de 3 s conta como "sem imagem": o detector mostra **Sem imagem da placa** e nada é desbloqueado sozinho; o manual continua.
+- O **Replay Buffer** continua no OBS: com a opção ligada, o detector abre uma conexão rápida no obs-websocket só para salvá-lo (precisa do OBS configurado em "OBS (opcional)").
+
+## Captura pelo OBS (modo antigo)
+
+Em "OBS (opcional)" → "Modo antigo", o detector volta a pedir imagens ao OBS pelo **obs-websocket v5** (vem no OBS 28+), como antes. Serve para placas que não abrem no navegador.
 
 ```python
 from obsws_python import ReqClient
@@ -17,7 +27,9 @@ img = cl.get_source_screenshot(name=FONTE, img_format="jpg", width=1280, height=
 
 ## Garantia de fonte
 
-Antes de ler frames e a cada 30 segundos (e a cada troca de cena):
+**Captura no hub:** o navegador dá o nome do dispositivo. Câmeras virtuais (OBS Virtual Camera, DroidCam, Snap Camera, XSplit, ManyCam, NDI…) e dispositivos sem nome são recusados (`invalid_source`), porque mostram qualquer coisa de outro programa, até um vídeo. É uma checagem mais fraca que a do OBS (um programa pode se chamar como uma placa), aceitável para uso pessoal, como o caso do PC por HDMI abaixo.
+
+**Modo antigo pelo OBS**, antes de ler frames e a cada 30 segundos (e a cada troca de cena):
 
 1. `GetInputList` e localizar a fonte configurada pelo nome.
 2. Conferir `inputKind`. Aceitar só `dshow_input` (Windows), `av_capture_input` (macOS) ou `v4l2_input` (Linux). Recusar `ffmpeg_source`, `vlc_source`, `browser_source`, `window_capture`, `monitor_capture`, `game_capture` e qualquer outro.
