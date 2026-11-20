@@ -63,6 +63,7 @@ Cada fase entrega algo usável sozinho. Só avance quando todos os critérios de
 - Regras para os 11 packs onde fizer sentido. O resto fica `manual`.
 - Atalho de teclado ou Stream Deck chamando a API.
 - Sons por raridade (originais ou livres de direitos).
+- Automação sem configurar (feita): palavras-chave na tela inteira, pack automático para jogo novo e clipe do Replay Buffer do OBS em cada selo. Ver `DETECCAO.md`.
 
 **Aceite:** cada pack tem pelo menos 8 selos automáticos e os demais claramente marcados como manuais.
 

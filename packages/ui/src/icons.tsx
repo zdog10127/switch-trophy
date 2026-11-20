@@ -28,6 +28,8 @@ const PATHS = {
   ao_vivo:
     'M12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M8.2 8.2a5.4 5.4 0 0 0 0 7.6 M15.8 8.2a5.4 5.4 0 0 1 0 7.6 M5.4 5.4a9.3 9.3 0 0 0 0 13.2 M18.6 5.4a9.3 9.3 0 0 1 0 13.2',
   coroa: 'M3.5 8l4.2 3.5L12 5l4.3 6.5L20.5 8l-1.7 10.5H5.2z M5.5 21h13',
+  mais: 'M12 5v14 M5 12h14',
+  video: 'M3.5 6.5h12v11h-12z M15.5 10.5l5-3v9l-5-3',
 } as const;
 
 export type IconName = keyof typeof PATHS;

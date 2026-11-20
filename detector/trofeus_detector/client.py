@@ -70,12 +70,26 @@ class ServerClient:
     def report(self, state: str, message: str, **extra: Any) -> None:
         self._call("POST", "/detector/status", {"state": state, "message": message, **extra})
 
-    def unlock(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
+    def unlock(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray, via: str = "rule") -> None:
         self._call(
             "POST",
             "/unlocks",
-            {"gameId": game_id, "seloId": selo_id, "source": "auto", "confidence": confidence, "proof": encode_frame(frame)},
-        )
+            {
+                "gameId": game_id, "seloId": selo_id, "source": "auto", "confidence": confidence,
+                "proof": encode_frame(frame), "via": via,
+            },
+        )  # fmt: skip
+
+    def unknown_title(self, title: str) -> dict[str, Any]:
+        """A title with no pack showed on a menu: the server may create the pack (docs/DETECCAO.md)."""
+        return self._call("POST", "/packs/unknown", {"title": title[:120]}) or {}
+
+    def replay_queue(self) -> list[dict[str, Any]]:
+        """Unlocks waiting for an OBS Replay Buffer clip."""
+        return self._call("GET", "/detector/replay") or []
+
+    def replay_result(self, unlock_id: int, ok: bool, **extra: Any) -> None:
+        self._call("POST", f"/detector/replay/{unlock_id}", {"ok": ok, **extra})
 
     def learn_queue(self) -> list[dict[str, Any]]:
         """Selos unlocked by hand that the detector should try to learn."""

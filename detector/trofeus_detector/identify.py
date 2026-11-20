@@ -32,6 +32,20 @@ TEXT_MATCH = 0.86  # similarity of a name to what was read
 MIN_TEXT = 6  # shorter names (normalised) are too easy to read by chance
 STABLE = 2  # consecutive checks that must agree
 
+# Unknown games (docs/DETECCAO.md, "Pack automático"): a title-like line on a screen with little text
+# (the HOME menu writes the highlighted game's name; title screens often show it big) that no pack knows.
+UNKNOWN_STABLE = 3  # text checks in a row with the same line (~9 s)
+UNKNOWN_MAX_LINES = 8
+UNKNOWN_MIN_HEIGHT = 0.02  # share of the frame height
+UNKNOWN_MIN_LETTERS = 8
+# Words of the Switch's own screens and of menus that are never a game name.
+UI_WORDS = {
+    "press", "start", "continue", "continuar", "options", "opcoes", "settings", "configuracoes", "loading",
+    "carregando", "news", "noticias", "eshop", "album", "controllers", "controles", "sleep", "suspender",
+    "user", "usuario", "save", "salvar", "new game", "novo jogo", "load", "quit", "sair", "back", "voltar",
+    "menu", "pause", "pausa", "nintendo switch online", "system settings", "configuracoes do console",
+}  # fmt: skip
+
 
 @dataclass
 class Identified:
@@ -85,6 +99,25 @@ def load_games(packs_dir: Path) -> tuple[list[_Game], list[str]]:
     return games, problems
 
 
+def title_candidate(lines: list, frame_height: int) -> str | None:
+    """The line most likely to be a game's name on a menu/title screen, or None."""
+    if not lines or len(lines) > UNKNOWN_MAX_LINES:
+        return None
+    best: tuple[int, str] | None = None
+    for (_, _, _, h), text, conf in lines:
+        n = normalize_text(text)
+        letters = sum(c.isalpha() for c in n)
+        if conf < 0.8 or h < UNKNOWN_MIN_HEIGHT * frame_height or letters < UNKNOWN_MIN_LETTERS:
+            continue
+        if len(n.split()) < 2 or letters < 0.7 * len(n.replace(" ", "")):
+            continue  # one word, or mostly digits (clock, battery, counters)
+        if n in UI_WORDS or any(w in UI_WORDS for w in (n.split()[0], n)):
+            continue
+        if best is None or h > best[0]:
+            best = (h, text.strip())
+    return best[1] if best else None
+
+
 def best_text_match(games: list[_Game], read: str) -> tuple[_Game, float, str] | None:
     """The game whose name is on screen. Longer (more specific) names win; a tie means "not sure"."""
     if len(normalize_text(read)) < MIN_TEXT:
@@ -134,6 +167,10 @@ class GameIdentifier:
         self._streak: tuple[str, str, int] | None = None  # (game id, how, count)
         self.last: str | None = None  # game reported for the current sighting
         self._absent = 0  # text checks in a row with nothing recognised
+        self._unknown: tuple[str, int] | None = None  # (normalised line, checks in a row)
+        self._unknown_text: str | None = None
+        self._unknown_pending = False
+        self.reported_unknown: set[str] = set()
         self._load()
 
     # ---- packs ----
@@ -169,16 +206,22 @@ class GameIdentifier:
     def _read_text(self, frame: np.ndarray) -> None:
         ocr = self._reader_ocr()
         result = None
+        unknown = None
         if ocr is not None:
             try:
                 if hasattr(ocr, "read_lines"):
-                    text = " | ".join(t for _, t, c in ocr.read_lines(frame) if c >= 0.5)  # type: ignore[attr-defined]
+                    lines = ocr.read_lines(frame)  # type: ignore[attr-defined]
+                    text = " | ".join(t for _, t, c in lines if c >= 0.5)
                 else:
-                    text = ocr.read(frame)[0]
+                    lines, text = [], ocr.read(frame)[0]
                 result = best_text_match(self.games, text)
+                if result is None:
+                    unknown = title_candidate(lines, frame.shape[0])
             except Exception as e:  # noqa: BLE001
                 log.warning("leitura do menu falhou: %s", e)
         self._text_result = result
+        self._unknown_text = unknown
+        self._unknown_pending = True
         self._text_pending = True
 
     # ---- one frame ----
@@ -209,6 +252,25 @@ class GameIdentifier:
             return None
         return Identified(game.id, game.title, how, round(score, 3), detail)
 
+    def _track_unknown(self, text: str | None) -> None:
+        n = normalize_text(text) if text else None
+        if n is None:
+            self._unknown = None
+        elif self._unknown and self._unknown[0] == n:
+            self._unknown = (n, self._unknown[1] + 1)
+        else:
+            self._unknown = (n, 1)
+        if text and self._unknown and self._unknown[1] >= UNKNOWN_STABLE and n not in self.reported_unknown:
+            self.reported_unknown.add(n)  # once per title per run
+            self.unknown_title = text
+
+    unknown_title: str | None = None
+
+    def take_unknown(self) -> str | None:
+        """A title with no pack seen on a menu-like screen in UNKNOWN_STABLE checks in a row (once each)."""
+        t, self.unknown_title = self.unknown_title, None
+        return t
+
     def observe(self, frame: np.ndarray) -> Identified | None:
         now = self.clock()
         if now >= self._next["reload"]:
@@ -224,6 +286,9 @@ class GameIdentifier:
                 self._absent = 0
                 found = self._vote(m[0], "imagem", m[1], "marca do menu")
 
+        if self._unknown_pending:
+            self._unknown_pending = False
+            self._track_unknown(self._unknown_text)
         if found is None and self._text_pending:
             self._text_pending = False
             t = self._text_result

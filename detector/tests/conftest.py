@@ -82,6 +82,16 @@ class FakeObs:
         self.screenshots = 0
         self.fail: Exception | None = None
         self.scene_cb: Callable[[], None] | None = None
+        self.replay_path: str | None = "C:/Videos/Replay 2026-11-19.mkv"
+        self.replays = 0
+
+    def save_replay(self, wait_s: float = 6.0) -> str:
+        from trofeus_detector.obs import ObsError
+
+        self.replays += 1
+        if self.replay_path is None:
+            raise ObsError("O Replay Buffer está desligado no OBS")
+        return self.replay_path
 
     def input_kind(self, name: str) -> str | None:
         if self.fail:
@@ -116,6 +126,10 @@ class FakeServer:
         self.learn_results: list[dict[str, Any]] = []
         self.detections: list[tuple[str, str]] = []
         self.auto_game = True
+        self.vias: list[str] = []
+        self.unknown: list[str] = []
+        self.replay_items: list[dict[str, Any]] = []
+        self.replay_results: list[dict[str, Any]] = []
 
     def config(self) -> dict[str, Any]:
         return self.cfg
@@ -136,8 +150,20 @@ class FakeServer:
     def report(self, state: str, message: str, **extra: Any) -> None:
         self.reports.append((state, message))
 
-    def unlock(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray) -> None:
+    def unlock(self, game_id: str, selo_id: str, confidence: float, frame: np.ndarray, via: str = "rule") -> None:
         self.unlocks.append((selo_id, confidence))
+        self.vias.append(via)
+
+    def unknown_title(self, title: str) -> dict[str, Any]:
+        self.unknown.append(title)
+        return {"action": "suggested"}
+
+    def replay_queue(self) -> list[dict[str, Any]]:
+        items, self.replay_items = self.replay_items, []
+        return items
+
+    def replay_result(self, unlock_id: int, ok: bool, **extra: Any) -> None:
+        self.replay_results.append({"unlockId": unlock_id, "ok": ok, **extra})
 
     def learn_queue(self) -> list[dict[str, Any]]:
         items, self.learn_items = self.learn_items, []

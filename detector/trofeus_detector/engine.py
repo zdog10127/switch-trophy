@@ -21,6 +21,7 @@ class Decision:
     kind: str  # "unlock" | "candidate"
     confidence: float
     detail: str = ""
+    via: str = "rule"  # "rule" | "keywords"
 
 
 @dataclass

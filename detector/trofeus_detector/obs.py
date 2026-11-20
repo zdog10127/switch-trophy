@@ -82,6 +82,50 @@ class ObsClient:
             raise ObsError(_describe(e)) from e
         return decode_image(r.image_data)
 
+    def save_replay(self, wait_s: float = 6.0) -> str:
+        """SaveReplayBuffer and the file OBS wrote (docs/DETECCAO.md, "Clipe do selo").
+
+        Runs on its own connection: it is called from a worker thread while the main loop keeps taking
+        screenshots, and one obs-websocket client must not be shared between threads.
+        """
+        import time
+
+        try:
+            req = self._obs.ReqClient(host=self._host, port=self._port, password=self._password, timeout=3.0)
+        except Exception as e:  # noqa: BLE001
+            raise ObsError(_describe(e)) from e
+        try:
+            try:
+                active = bool(req.get_replay_buffer_status().output_active)
+            except Exception as e:  # noqa: BLE001
+                raise ObsError(_describe(e)) from e
+            if not active:
+                raise ObsError("O Replay Buffer está desligado no OBS (Controles → Iniciar Replay Buffer)")
+
+            def last() -> str | None:
+                try:
+                    return req.get_last_replay_buffer_replay().saved_replay_path or None
+                except Exception:  # noqa: BLE001 - OBS answers an error before the first save
+                    return None
+
+            before = last()
+            try:
+                req.save_replay_buffer()
+            except Exception as e:  # noqa: BLE001
+                raise ObsError(_describe(e)) from e
+            deadline = time.monotonic() + wait_s
+            while time.monotonic() < deadline:  # the file is written asynchronously
+                path = last()
+                if path and path != before:
+                    return path
+                time.sleep(0.25)
+            raise ObsError("O OBS não disse onde salvou o replay")
+        finally:
+            try:
+                req.disconnect()
+            except Exception:  # noqa: BLE001
+                pass
+
     def on_scene_change(self, fn: Callable[[], None]) -> None:
         try:
             self._events = self._obs.EventClient(host=self._host, port=self._port, password=self._password)

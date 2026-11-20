@@ -22,6 +22,12 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
     autostart: false,
     learn: true,
     autoGame: true,
+    autoPack: true,
+    keywords: true,
+    keywordInterval: '1.5',
+    completionTerms: '',
+    confirmLater: true,
+    autoSaveReplay: false,
   });
   const [password, setPassword] = useState('');
   const [clearPassword, setClearPassword] = useState(false);
@@ -42,6 +48,12 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
       autostart: c.autostart,
       learn: c.learn,
       autoGame: c.autoGame,
+      autoPack: c.autoPack,
+      keywords: c.keywords,
+      keywordInterval: String(c.keywordInterval),
+      completionTerms: c.completionTerms.join(', '),
+      confirmLater: c.confirmLater,
+      autoSaveReplay: c.autoSaveReplay,
     });
   }, []);
 
@@ -77,6 +89,15 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
         autostart: form.autostart,
         learn: form.learn,
         autoGame: form.autoGame,
+        autoPack: form.autoPack,
+        keywords: form.keywords,
+        keywordInterval: Number(form.keywordInterval),
+        completionTerms: form.completionTerms
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => s.length >= 2),
+        confirmLater: form.confirmLater,
+        autoSaveReplay: form.autoSaveReplay,
       };
       if (password) body.password = password;
       else if (clearPassword) body.password = null;
@@ -256,6 +277,77 @@ export function Detector({ status, version }: { status: DetectorStatus | null; v
               onChange={(e) => setForm({ ...form, autoGame: e.target.checked })}
             />
             Reconhecer o jogo pelo menu e trocar o álbum ativo sozinho
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.autoPack}
+              onChange={(e) => setForm({ ...form, autoPack: e.target.checked })}
+            />
+            Criar o álbum sozinho quando aparecer um jogo sem álbum (precisa de um modelo de linguagem)
+          </label>
+
+          <fieldset className="fieldset">
+            <legend>Palavras-chave na tela inteira</legend>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.keywords}
+                onChange={(e) => setForm({ ...form, keywords: e.target.checked })}
+              />
+              Procurar as palavras-chave dos selos na tela toda, sem calibrar
+            </label>
+            <div className="field">
+              <label htmlFor="det-kw-interval">Ler a tela a cada</label>
+              <select
+                id="det-kw-interval"
+                className="input"
+                value={form.keywordInterval}
+                disabled={!form.keywords}
+                onChange={(e) => setForm({ ...form, keywordInterval: e.target.value })}
+              >
+                {['1', '1.5', '2', '3', '5'].map((n) => (
+                  <option key={n} value={n}>
+                    {n.replace('.', ',')} s{n === '1.5' ? ' (padrão)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="det-kw-terms">Termos de conclusão (separados por vírgula)</label>
+              <textarea
+                id="det-kw-terms"
+                className="input"
+                rows={2}
+                value={form.completionTerms}
+                disabled={!form.keywords}
+                aria-describedby="det-kw-terms-help"
+                onChange={(e) => setForm({ ...form, completionTerms: e.target.value })}
+              />
+              <p id="det-kw-terms-help" className="muted" style={{ margin: 0 }}>
+                A palavra-chave só vale junto de um destes termos, ou num letreiro grande por 2 leituras
+                seguidas. Assim um chefe citado num diálogo não cola o selo.
+              </p>
+            </div>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.confirmLater}
+                disabled={!form.keywords}
+                onChange={(e) => setForm({ ...form, confirmLater: e.target.checked })}
+              />
+              Confirmar depois: o selo entra colado e o celular mostra um “Desfazer” rápido
+            </label>
+          </fieldset>
+
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.autoSaveReplay}
+              onChange={(e) => setForm({ ...form, autoSaveReplay: e.target.checked })}
+            />
+            Salvar o Replay Buffer do OBS a cada selo e guardar o clipe no álbum (ligue o Replay Buffer no
+            OBS)
           </label>
           <div className="row">
             <button type="submit" className="btn primary" disabled={saving}>

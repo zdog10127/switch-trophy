@@ -1,7 +1,13 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { DetectorConfig, DetectorState, DetectorStatus, ServerEvent } from '@trofeus/shared';
+import {
+  DEFAULT_COMPLETION_TERMS,
+  type DetectorConfig,
+  type DetectorState,
+  type DetectorStatus,
+  type ServerEvent,
+} from '@trofeus/shared';
 import { getSetting, setSetting, type DB } from './db';
 
 export interface DetectorOptions {
@@ -125,6 +131,16 @@ export function createDetector({
     });
   }
 
+  function readTerms(): string[] {
+    try {
+      const v = JSON.parse(getSetting(db, 'detectorCompletionTerms') ?? 'null') as unknown;
+      if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v as string[];
+    } catch {
+      // fall through to the defaults
+    }
+    return [...DEFAULT_COMPLETION_TERMS];
+  }
+
   function readConfig(): DetectorConfig {
     return {
       obsHost: getSetting(db, 'obsHost') ?? '127.0.0.1',
@@ -134,6 +150,12 @@ export function createDetector({
       autostart: getSetting(db, 'detectorAutostart') === '1',
       learn: getSetting(db, 'detectorLearn') !== '0',
       autoGame: getSetting(db, 'detectorAutoGame') !== '0',
+      autoPack: getSetting(db, 'detectorAutoPack') !== '0',
+      keywords: getSetting(db, 'detectorKeywords') !== '0',
+      keywordInterval: Number(getSetting(db, 'detectorKeywordInterval') ?? 1.5),
+      completionTerms: readTerms(),
+      confirmLater: getSetting(db, 'detectorConfirmLater') !== '0',
+      autoSaveReplay: getSetting(db, 'detectorAutoSaveReplay') === '1',
       hasPassword: getSetting(db, 'obsPasswordSet') === '1',
     };
   }
@@ -202,6 +224,16 @@ export function createDetector({
       if (input.autostart !== undefined) setSetting(db, 'detectorAutostart', input.autostart ? '1' : '0');
       if (input.learn !== undefined) setSetting(db, 'detectorLearn', input.learn ? '1' : '0');
       if (input.autoGame !== undefined) setSetting(db, 'detectorAutoGame', input.autoGame ? '1' : '0');
+      if (input.autoPack !== undefined) setSetting(db, 'detectorAutoPack', input.autoPack ? '1' : '0');
+      if (input.keywords !== undefined) setSetting(db, 'detectorKeywords', input.keywords ? '1' : '0');
+      if (input.keywordInterval !== undefined)
+        setSetting(db, 'detectorKeywordInterval', String(input.keywordInterval));
+      if (input.completionTerms !== undefined)
+        setSetting(db, 'detectorCompletionTerms', JSON.stringify(input.completionTerms));
+      if (input.confirmLater !== undefined)
+        setSetting(db, 'detectorConfirmLater', input.confirmLater ? '1' : '0');
+      if (input.autoSaveReplay !== undefined)
+        setSetting(db, 'detectorAutoSaveReplay', input.autoSaveReplay ? '1' : '0');
       if (input.password !== undefined) {
         await storePassword(input.password ?? '');
         setSetting(db, 'obsPasswordSet', input.password ? '1' : '0');

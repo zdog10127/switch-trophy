@@ -449,6 +449,8 @@ function SeloDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
+  const [showClip, setShowClip] = useState(false);
+  const [clipFailed, setClipFailed] = useState(false);
   const secret = selo.hidden && !selo.unlock && !reveal;
 
   useEffect(() => {
@@ -525,7 +527,9 @@ function SeloDialog({
                 ? SOURCE_LABEL[selo.unlock.source]
                 : selo.detection === 'manual'
                   ? 'Só pelo painel'
-                  : 'O detector cola sozinho'}
+                  : selo.detection === 'keywords'
+                    ? 'Palavras-chave na tela'
+                    : 'O detector cola sozinho'}
             </dd>
           </div>
         </dl>
@@ -538,6 +542,38 @@ function SeloDialog({
         ) : selo.unlock ? (
           <p className="alb-note">Sem print de prova: colado à mão.</p>
         ) : null}
+
+        {selo.unlock?.clip && (
+          <div className="alb-clip">
+            {showClip ? (
+              clipFailed ? (
+                <p className="alb-note">
+                  Este clipe não abre aqui (MKV do OBS não toca no navegador).{' '}
+                  <a className="alb-link" href={selo.unlock.clip} download>
+                    Baixar o clipe
+                  </a>{' '}
+                  ou use Arquivo → Remux de gravações no OBS para virar MP4.
+                </p>
+              ) : (
+                <video
+                  className="alb-clip-video"
+                  src={selo.unlock.clip}
+                  controls
+                  autoPlay
+                  preload="metadata"
+                  aria-label={`Clipe do momento em que ${selo.name} foi colado`}
+                  onError={() => setClipFailed(true)}
+                />
+              )
+            ) : (
+              <button type="button" className="alb-btn" onClick={() => setShowClip(true)}>
+                <Icon name="video" size={16} />
+                Ver clipe
+              </button>
+            )}
+            <span className="alb-clip-note">Replay Buffer do OBS salvo na hora do pop-up</span>
+          </div>
+        )}
 
         {!secret && (
           <div className="alb-dialog-art">

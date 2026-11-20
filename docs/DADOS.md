@@ -32,6 +32,7 @@ CREATE TABLE unlock (
   confidence REAL,
   proof_path TEXT,
   reverted_at TEXT,
+  clip_path TEXT,                    -- arquivo do Replay Buffer do OBS (Clipe do selo); bancos antigos ganham a coluna ao abrir
   FOREIGN KEY (game_id, selo_id) REFERENCES selo(game_id, id)
 );
 CREATE UNIQUE INDEX unlock_active ON unlock(game_id, selo_id) WHERE reverted_at IS NULL;
@@ -79,7 +80,7 @@ O nível 1 pede 60 pontos, e cada nível seguinte pede 10% a mais que o anterior
 | `GET /games` | Lista packs instalados com progresso |
 | `GET /games/:id` | Álbum completo: selos, estado, datas, provas |
 | `POST /session` | `{ gameId }` define o jogo ativo |
-| `POST /unlocks` | `{ gameId, seloId, source, confidence?, proof? }` desbloqueia |
+| `POST /unlocks` | `{ gameId, seloId, source, confidence?, proof?, via? }` desbloqueia (`via: "keywords"` = palavras-chave na tela inteira) |
 | `POST /unlocks/:id/revert` | Desfaz (até 10 minutos depois) |
 | `GET /candidates?status=pending` | Fila do painel |
 | `POST /candidates` | Detector cria candidato `{ gameId, seloId, confidence, frame }` |
@@ -87,6 +88,11 @@ O nível 1 pede 60 pontos, e cada nível seguinte pede 10% a mais que o anterior
 | `POST /candidates/:id/reject` | Descarta |
 | `GET /profile` | Pontos, nível, contagem por raridade, coroas, últimos selos |
 | `GET /detector/status` | Estado do detector e da fonte |
+| `POST /packs/auto-generate` | `{ gameName, activate? }` cria `packs/<id>/pack.json` (Pack automático) e ativa; 201 criado, 200 já existia, 422 não é jogo |
+| `POST /packs/unknown` | Detector avisa um título sem pack visto num menu: `generated`, `suggested` ou `ignored` |
+| `GET /detector/replay` | Desbloqueios esperando o clipe do Replay Buffer (entregues uma vez) |
+| `POST /detector/replay/:unlockId` | `{ ok, path?, reason? }` liga o arquivo do OBS ao desbloqueio |
+| `GET /clips/:unlockId` (fora de `/api`) | O clipe, com suporte a Range |
 
 Frames chegam em base64 (JPEG) e são salvos em `data/proofs/` ou `data/candidates/`.
 
@@ -104,6 +110,9 @@ Todos no formato `{ "type": "...", "data": { ... } }`.
 | `candidate.resolved` | Candidato aceito ou recusado | painel, hub |
 | `game.changed` | Jogo ativo mudou | overlay, hub, painel |
 | `detector.status` | `running`, `paused`, `invalid_source`, `obs_disconnected` | hub, painel |
+| `pack.created` | Pack automático criado (e ativado) | hub |
+| `pack.suggested` | Detector viu um jogo sem pack e não criou sozinho | hub |
+| `selo.clip` | Clipe do Replay Buffer ligado a um desbloqueio | hub |
 
 Payload de `selo.unlocked`:
 
@@ -116,7 +125,10 @@ Payload de `selo.unlocked`:
     "theme": "campo",
     "points": 30,
     "progress": { "got": 17, "total": 24 },
-    "source": "auto"
+    "source": "auto",
+    "review": true
   }
 }
 ```
+
+`review: true` só vem em desbloqueios pelas palavras-chave com "Confirmar depois" ligado: o painel oferece o desfazer rápido.

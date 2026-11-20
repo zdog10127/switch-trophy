@@ -34,6 +34,8 @@ import { Pairing } from './Pairing';
 import { Detector } from './Detector';
 import { Calibrar } from './Calibrar';
 import { Conta, loadAccountConfig, syncNow } from './Conta';
+import { NewAlbum, type AutoPackResult } from './NewAlbum';
+import { PlacaTeste } from './PlacaTeste';
 
 export type Route =
   | { page: 'perfil' }
@@ -41,6 +43,7 @@ export type Route =
   | { page: 'detector' }
   | { page: 'calibrar' }
   | { page: 'conta' }
+  | { page: 'placa' }
   | { page: 'album'; id: string };
 
 function parseRoute(): Route | null {
@@ -50,6 +53,7 @@ function parseRoute(): Route | null {
   if (page === 'detector') return { page: 'detector' };
   if (page === 'calibrar') return { page: 'calibrar' };
   if (page === 'conta') return { page: 'conta' };
+  if (page === 'placa') return { page: 'placa' };
   if (page === 'album' && id) return { page: 'album', id: decodeURIComponent(id) };
   return null;
 }
@@ -60,6 +64,12 @@ export function routeHref(r: Route): string {
 
 /** Bumped whenever selo data may have changed, so open pages reload. */
 export type DataVersion = { n: number; candidates: number; last?: { gameId: string; seloId: string } };
+
+const norm = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 export function App() {
   const [games, setGames] = useState<GameSummary[]>([]);
@@ -75,6 +85,7 @@ export function App() {
   const [lastSync, setLastSync] = useState<{ at: string; error?: string } | null>(null);
   const [notes, setNotes] = useState<{ id: number; ok: boolean; text: string }[]>([]);
   const [filter, setFilter] = useState('');
+  const [suggestion, setSuggestion] = useState<string | null>(null);
   const noteId = useRef(0);
   const note = useCallback((ok: boolean, text: string) => {
     const id = ++noteId.current;
@@ -210,6 +221,17 @@ export function App() {
           setVersion((v) => ({ ...v, n: v.n + 1 }));
           api<GameSummary[]>('/games').then(setGames, () => undefined);
         }
+        if (e.type === 'pack.created') {
+          playCue('candidato');
+          note(
+            true,
+            `Álbum de ${e.data.title} criado (${e.data.source === 'genérico' ? 'selos genéricos' : e.data.source})${e.data.activated ? ' e ativo na live' : ''}.`,
+          );
+          api<GameSummary[]>('/games').then(setGames, () => undefined);
+          setSuggestion((s) => (s && norm(s) === norm(e.data.title) ? null : s));
+        }
+        if (e.type === 'pack.suggested') setSuggestion(e.data.title);
+        if (e.type === 'selo.clip') setVersion((v) => ({ ...v, n: v.n + 1 }));
         if (e.type === 'detector.status') setDetector(e.data);
         if (e.type === 'preferences.changed') setArtStyle(e.data.artStyle);
         if (e.type === 'candidate.created' || e.type === 'candidate.resolved') {
@@ -229,11 +251,6 @@ export function App() {
     location.hash = routeHref(r);
   };
 
-  const norm = (t: string) =>
-    t
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
   const shownGames = filter.trim() ? games.filter((g) => norm(g.title).includes(norm(filter.trim()))) : games;
 
   const playLive = async (gameId: string) => {
@@ -310,6 +327,13 @@ export function App() {
             onClick={() => go({ page: 'calibrar' })}
           />
           <NavItem
+            icon="camera"
+            title="Teste da placa"
+            sub="Ler a placa no navegador"
+            current={route?.page === 'placa'}
+            onClick={() => go({ page: 'placa' })}
+          />
+          <NavItem
             icon="celular"
             title="Celular"
             sub="Parear o painel da live"
@@ -381,6 +405,17 @@ export function App() {
               Nenhum álbum com esse nome.
             </p>
           )}
+          <NewAlbum
+            suggestion={suggestion}
+            onDismiss={() => setSuggestion(null)}
+            onCreated={(r: AutoPackResult) => {
+              api<GameSummary[]>('/games').then(setGames, () => undefined);
+              if (r.warning) note(false, r.warning);
+              if (!r.created) note(true, `${r.title} já tinha álbum: abri ele.`);
+              go({ page: 'album', id: r.gameId });
+            }}
+            onError={(text) => note(false, text)}
+          />
         </nav>
 
         <div className="conn">
@@ -419,6 +454,7 @@ export function App() {
         {route?.page === 'celular' && <Pairing />}
         {route?.page === 'detector' && <Detector status={detector} version={version} />}
         {route?.page === 'calibrar' && <Calibrar games={games} session={session} github={github} />}
+        {route?.page === 'placa' && <PlacaTeste games={games} session={session} />}
         {route?.page === 'conta' && (
           <Conta session={github} onSession={setGithub} lastSync={lastSync} onSynced={setLastSync} />
         )}

@@ -39,10 +39,10 @@ export function Panel() {
   const armTimer = useRef<ReturnType<typeof setTimeout>>();
   const gameIdRef = useRef<string | null>(null);
 
-  const showSnack = useCallback((s: Snack) => {
+  const showSnack = useCallback((s: Snack, ms = 6000) => {
     clearTimeout(snackTimer.current);
     setSnack(s);
-    snackTimer.current = setTimeout(() => setSnack(null), 6000);
+    snackTimer.current = setTimeout(() => setSnack(null), ms);
   }, []);
 
   const fail = useCallback(
@@ -91,6 +91,12 @@ export function Panel() {
           setGameId(e.data.gameId);
           loadGame(e.data.gameId).catch(fail);
         }
+        // "Confirmar depois": a keyword unlock goes in at once; offer a quick undo for a false positive
+        if (e.type === 'selo.unlocked' && e.data.review)
+          showSnack(
+            { text: `${e.data.selo.name} colado pelas palavras-chave. Errou?`, undo: e.data.unlockId },
+            20_000,
+          );
         if (e.type === 'selo.unlocked' || e.type === 'selo.reverted') {
           if (e.data.gameId === gameIdRef.current) loadGame(e.data.gameId).catch(fail);
           api<GameSummary[]>('/games').then(setGames, fail);
@@ -112,7 +118,7 @@ export function Panel() {
       stop();
       clearInterval(tick);
     };
-  }, [loadAll, loadGame, loadCandidates, fail]);
+  }, [loadAll, loadGame, loadCandidates, fail, showSnack]);
 
   const pickGame = async (id: string) => {
     try {

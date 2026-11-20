@@ -10,12 +10,13 @@ from pathlib import Path
 from typing import Callable
 
 from .client import ServerClient, ServerError
-from .engine import Engine
+from .engine import Decision, Engine
 from .identify import GameIdentifier, Identified
 from .obs import ANALYSIS_SIZE, ObsApi, ObsError, SourceGuard
 from .packs import find_pack
 from .calibrate import CalibrationError, save_text_rule
 from .learn import FrameBuffer, propose_text_rule
+from .keywords import DEFAULT_COMPLETION_TERMS, DEFAULT_INTERVAL_S, KeywordWatcher
 from .rules import OcrReader
 
 log = logging.getLogger("trofeus.runner")
@@ -25,6 +26,8 @@ SESSION_EVERY_S = 2.0
 UNLOCKED_EVERY_S = 10.0
 HEARTBEAT_EVERY_S = 10.0
 RECONNECT_S = 5.0
+# The pop-up is part of the OBS program output: wait for it before saving the Replay Buffer.
+REPLAY_DELAY_S = 4.0
 
 
 @dataclass
@@ -79,6 +82,15 @@ class Runner:
         self.identifier: GameIdentifier | None = None
         if self.config.get("autoGame", True):
             self.identifier = GameIdentifier(packs_dir, ocr_factory, clock=clock, inline=learn_inline)
+        # full-screen keywords (docs/DETECCAO.md, "Palavras-chave na tela inteira")
+        self.keywords_enabled = bool(self.config.get("keywords", True))
+        self.keywords: KeywordWatcher | None = None
+        # Replay Buffer clips (docs/DETECCAO.md, "Clipe do selo")
+        self.replay_enabled = bool(self.config.get("autoSaveReplay", False))
+        self._replays: list[dict] = []
+        self._replayer: threading.Thread | None = None
+        self.wall_clock = wall_clock
+        self._unknown_thread: threading.Thread | None = None
 
     # ---- status ----
     def _report(self, st: Status, force: bool = False) -> None:
@@ -152,6 +164,7 @@ class Runner:
             if gid != self.game_id or changed_on_disk:
                 self.game_id = gid
                 self.engine = None
+                self.keywords = None
                 self._next["unlocked"] = 0.0
                 if gid:
                     pack = find_pack(self.packs_dir, gid)
@@ -163,17 +176,103 @@ class Runner:
                         self._pack_mtime = self._mtime(pack)
                         for p in self.engine.problems:
                             log.warning("regra ignorada: %s", p)
+                        self._make_keywords(pack)
                         log.info("jogo ativo: %s (%d selos automáticos)", pack.title, self.engine.automatic)
             if self.learn_enabled:
                 self._poll_learn()
+            if self.replay_enabled:
+                self._poll_replay()
         if self.game_id and now >= self._next["unlocked"]:
             self._next["unlocked"] = now + UNLOCKED_EVERY_S
             self.unlocked = self.server.unlocked(self.game_id)
+
+    def _make_keywords(self, pack) -> None:
+        if not self.keywords_enabled or not any(s.get("keywords") for s in pack.selos):
+            return
+        terms = tuple(self.config.get("completionTerms") or DEFAULT_COMPLETION_TERMS)
+        interval = float(self.config.get("keywordInterval") or DEFAULT_INTERVAL_S)
+        self.keywords = KeywordWatcher(
+            pack.selos, self.ocr_factory, terms=terms, interval=max(0.5, min(10.0, interval)),
+            clock=self.clock, inline=self.learn_inline,
+        )  # fmt: skip
+        log.info("palavras-chave na tela inteira: %d selos, a cada %.1f s", self.keywords.count, self.keywords.interval)
+
+    # ---- Replay Buffer ----
+    def _poll_replay(self) -> None:
+        try:
+            self._replays.extend(self.server.replay_queue())
+        except ServerError as e:
+            log.warning("fila de clipes: %s", e)
+        if not self._replays or (self._replayer is not None and self._replayer.is_alive()):
+            return
+        if self.obs is None or not hasattr(self.obs, "save_replay"):
+            return  # not connected yet: keep the requests, the server drops them after a minute
+        if self.learn_inline:
+            self._save_replays()
+        else:
+            self._replayer = threading.Thread(target=self._save_replays, daemon=True)
+            self._replayer.start()
+
+    def _save_replays(self) -> None:
+        from datetime import datetime
+
+        while self._replays:
+            item = self._replays.pop(0)
+            try:
+                at = datetime.fromisoformat(str(item["at"]).replace("Z", "+00:00")).timestamp()
+            except (KeyError, ValueError):
+                at = self.wall_clock()
+            wait = at + REPLAY_DELAY_S - self.wall_clock()
+            if wait > 0 and not self.learn_inline:
+                time.sleep(wait)
+            obs = self.obs
+            try:
+                if obs is None:
+                    raise ObsError("OBS desconectado")
+                path = obs.save_replay()  # type: ignore[attr-defined]
+            except ObsError as e:
+                log.warning("não deu para salvar o clipe do selo %s: %s", item.get("seloId"), e)
+                self._replay_result(item, False, reason=str(e))
+                continue
+            log.info("clipe do selo %s salvo em %s", item.get("seloId"), path)
+            self._replay_result(item, True, path=path)
+
+    def _replay_result(self, item: dict, ok: bool, **extra) -> None:
+        try:
+            self.server.replay_result(int(item["unlockId"]), ok, **extra)
+        except (ServerError, KeyError, ValueError) as e:
+            log.warning("não deu para avisar o servidor do clipe: %s", e)
+
+    # ---- unknown games ----
+    def _report_unknown(self) -> None:
+        if self.identifier is None or not self.config.get("autoPack", True):
+            return
+        title = self.identifier.take_unknown()
+        if not title:
+            return
+        log.info('vi "%s" num menu e não tenho pack: avisando o servidor', title)
+
+        def send() -> None:
+            try:
+                r = self.server.unknown_title(title)
+            except ServerError as e:  # a model call can outlast the timeout; the server carries on
+                log.info("pack automático de %s: %s", title, e)
+                return
+            if r.get("action") == "generated":
+                log.info("pack automático criado: %s (%s)", r.get("title"), r.get("source"))
+                self._next["session"] = 0.0
+
+        if self.learn_inline:
+            send()
+        elif self._unknown_thread is None or not self._unknown_thread.is_alive():
+            self._unknown_thread = threading.Thread(target=send, daemon=True)
+            self._unknown_thread.start()
 
     def _identify(self, frame) -> None:
         if self.identifier is None:
             return
         hit: Identified | None = self.identifier.observe(frame)
+        self._report_unknown()
         if hit is None or hit.game_id == self.game_id:
             return
         try:
@@ -294,7 +393,9 @@ class Runner:
             return
         if self.learn_enabled:
             self.buffer.add(frame)
-        if self.engine is None or self.engine.automatic == 0:
+        kw_hits = self.keywords.observe(frame, self.unlocked) if self.keywords is not None else []
+        has_rules = self.engine is not None and self.engine.automatic > 0
+        if not has_rules and self.keywords is None:
             msg = (
                 "Nenhuma regra automática ainda: cole selos à mão e eu aprendo o que aparece na tela"
                 if self.learn_enabled
@@ -304,11 +405,17 @@ class Runner:
             return
         self._report(self._guard_status)
 
-        for d in self.engine.step(frame, self.unlocked):
+        decisions = self.engine.step(frame, self.unlocked) if has_rules and self.engine is not None else []
+        decisions += [Decision(h.selo_id, "unlock", h.confidence, h.detail, via="keywords") for h in kw_hits]
+        for d in decisions:
+            if d.selo_id in self.unlocked:
+                continue  # a rule and the keywords can agree on the same frame
             try:
                 if d.kind == "unlock":
-                    self.server.unlock(self.game_id, d.selo_id, d.confidence, frame)
+                    self.server.unlock(self.game_id, d.selo_id, d.confidence, frame, via=d.via)
                     self.unlocked.add(d.selo_id)
+                    if d.via == "keywords" and self.keywords is not None:
+                        self.keywords.confirm(d.selo_id)
                     log.info("selo %s desbloqueado (%.2f, %s)", d.selo_id, d.confidence, d.detail)
                 else:
                     self.server.candidate(self.game_id, d.selo_id, d.confidence, frame)

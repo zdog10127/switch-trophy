@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import Fastify, { type FastifyRequest } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
@@ -18,6 +18,8 @@ import { createSharing } from './sharing';
 import { createLocalArt } from './localArt';
 import { createLearning } from './learning';
 import { createIdentify } from './identify';
+import { createAutoPack, providerFromEnv, type DraftProvider } from './autoPack';
+import { createReplay } from './replay';
 
 export interface AppOptions {
   packsDir: string;
@@ -32,6 +34,8 @@ export interface AppOptions {
   network?: { lan: boolean; port: number };
   /** Detector supervisor settings. Without it the hub shows the detector as not installed. */
   detector?: Omit<DetectorOptions, 'db' | 'emit' | 'now'>;
+  /** Model used by the automatic pack generator. Defaults to the environment (see autoPack.ts); null = generic. */
+  draftProvider?: DraftProvider | null;
 }
 
 /** IPv4 addresses of this machine on the local network. */
@@ -48,6 +52,8 @@ const unlockBody = z.object({
   source: z.enum(['auto', 'confirmed', 'manual']).default('manual'),
   confidence: z.number().min(0).max(1).optional(),
   proof: z.string().optional(),
+  /** "keywords" = found by the full-screen keyword reading (docs/DETECCAO.md). */
+  via: z.enum(['rule', 'keywords']).optional(),
 });
 const sessionBody = z.object({ gameId: z.string().nullable() });
 const candidateBody = z.object({
@@ -97,6 +103,12 @@ const detectorConfigBody = z.object({
   autostart: z.boolean().optional(),
   learn: z.boolean().optional(),
   autoGame: z.boolean().optional(),
+  autoPack: z.boolean().optional(),
+  keywords: z.boolean().optional(),
+  keywordInterval: z.number().min(0.5).max(10).optional(),
+  completionTerms: z.array(z.string().min(2).max(40)).max(40).optional(),
+  confirmLater: z.boolean().optional(),
+  autoSaveReplay: z.boolean().optional(),
   password: z.string().nullable().optional(),
 });
 
@@ -127,9 +139,19 @@ export async function buildApp(opts: AppOptions) {
   const sockets = new Set<WebSocket>();
   // eslint-disable-next-line prefer-const
   let learning: ReturnType<typeof createLearning> | undefined;
+  // eslint-disable-next-line prefer-const
+  let replay: ReturnType<typeof createReplay> | undefined;
   const emit = (event: ServerEvent) => {
-    if (event.type === 'selo.unlocked')
+    if (event.type === 'selo.unlocked') {
       learning?.onUnlock(event.data.gameId, event.data.selo.id, event.data.source);
+      replay?.onUnlock({
+        unlockId: event.data.unlockId,
+        gameId: event.data.gameId,
+        seloId: event.data.selo.id,
+        at: (opts.now ?? (() => new Date()))().toISOString(),
+      });
+    }
+    if (event.type === 'selo.reverted') replay?.drop(event.data.unlockId);
     const msg = JSON.stringify(event);
     for (const s of sockets) if (s.readyState === 1) s.send(msg);
   };
@@ -181,6 +203,20 @@ export async function buildApp(opts: AppOptions) {
     setSession: (id) => service.setSession(id),
   });
 
+  replay = createReplay({ enabled: () => detector.config().autoSaveReplay, now: opts.now });
+
+  const autoPack = createAutoPack({
+    db,
+    packsDir: opts.packsDir,
+    packs,
+    dirs,
+    emit,
+    provider: opts.draftProvider === undefined ? providerFromEnv() : opts.draftProvider,
+    setSession: (id) => service.setSession(id),
+    autoEnabled: () => detector.config().autoPack,
+    now: opts.now,
+  });
+
   const sharing = createSharing({
     packsDir: opts.packsDir,
     packs,
@@ -218,7 +254,8 @@ export async function buildApp(opts: AppOptions) {
         path.startsWith('/proofs') ||
         path.startsWith('/candidates') ||
         path.startsWith('/calibration') ||
-        path.startsWith('/arte')) &&
+        path.startsWith('/arte') ||
+        path.startsWith('/clips')) &&
       !authorized(req)
     ) {
       return reply.code(401).send({ error: 'token do painel inválido' });
@@ -249,7 +286,9 @@ export async function buildApp(opts: AppOptions) {
   app.get('/api/session', async () => service.getSession());
   app.post('/api/session', async (req) => service.setSession(sessionBody.parse(req.body).gameId));
   app.post('/api/unlocks', async (req, reply) => {
-    const r = service.unlock(unlockBody.parse(req.body));
+    const { via, ...body } = unlockBody.parse(req.body);
+    const review = via === 'keywords' && body.source === 'auto' && detector.config().confirmLater;
+    const r = service.unlock({ ...body, review });
     return reply.code(201).send(r);
   });
   app.post<{ Params: { id: string } }>('/api/unlocks/:id/revert', async (req) =>
@@ -344,6 +383,67 @@ export async function buildApp(opts: AppOptions) {
     const body = z.object({ gameId: z.string(), frame: z.string(), box: boxSchema }).parse(req.body);
     await calibration.saveMenuMark(body);
     return identify.view(body.gameId);
+  });
+
+  // Automatic packs (docs/DETECCAO.md, "Pack automático"): only the game name goes to the model.
+  app.post('/api/packs/auto-generate', async (req, reply) => {
+    localOnly(req);
+    const body = z
+      .object({ gameName: z.string().min(1).max(120), activate: z.boolean().default(true) })
+      .parse(req.body);
+    const r = await autoPack.generate(body.gameName, body.activate);
+    return reply.code(r.created ? 201 : 200).send(r);
+  });
+  app.post('/api/packs/unknown', async (req) => {
+    localOnly(req);
+    return autoPack.unknownTitle(z.object({ title: z.string().min(1).max(120) }).parse(req.body).title);
+  });
+
+  // Replay Buffer clips: the detector saves them in OBS and reports the file.
+  app.get('/api/detector/replay', async (req) => {
+    localOnly(req);
+    return replay!.take();
+  });
+  app.post<{ Params: { id: string } }>('/api/detector/replay/:id', async (req) => {
+    localOnly(req);
+    const body = z
+      .object({
+        ok: z.boolean(),
+        path: z.string().max(1024).optional(),
+        reason: z.string().max(300).optional(),
+      })
+      .parse(req.body);
+    if (!body.ok || !body.path) return { clip: null, reason: body.reason ?? null };
+    return service.setClip(Number(req.params.id), body.path);
+  });
+  const CLIP_TYPES: Record<string, string> = {
+    '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.mov': 'video/quicktime',
+    '.mkv': 'video/x-matroska',
+    '.flv': 'video/x-flv',
+    '.ts': 'video/mp2t',
+  };
+  app.get<{ Params: { id: string } }>('/clips/:id', async (req, reply) => {
+    const file = service.clipPath(Number(req.params.id));
+    const type = file ? CLIP_TYPES[extname(file).toLowerCase()] : undefined;
+    if (!file || !type || !existsSync(file)) throw new HttpError(404, 'clipe não encontrado');
+    const size = statSync(file).size;
+    reply.header('accept-ranges', 'bytes').header('x-content-type-options', 'nosniff').type(type);
+    // <video> seeks with Range requests
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+      const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+      if (start > end || start >= size)
+        return reply.code(416).header('content-range', `bytes */${size}`).send();
+      return reply
+        .code(206)
+        .header('content-range', `bytes ${start}-${end}/${size}`)
+        .header('content-length', end - start + 1)
+        .send(createReadStream(file, { start, end }));
+    }
+    return reply.header('content-length', size).send(createReadStream(file));
   });
 
   // Learning by marking: the detector takes the requests and reports what it learned.

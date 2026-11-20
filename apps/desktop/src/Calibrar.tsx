@@ -17,6 +17,7 @@ const DETECTION_LABEL: Record<DetectionType, string> = {
   ocr: 'texto',
   counter: 'contador',
   sequence: 'sequência',
+  keywords: 'palavras-chave',
 };
 
 /** Default search area: the reference plus a margin, so small HUD shifts still match. */

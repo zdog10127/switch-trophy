@@ -64,6 +64,9 @@ export function openDb(path: string): DB {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  // unlock.clip_path: the OBS Replay Buffer file saved at the unlock (docs/DADOS.md). Older databases lack it.
+  const cols = db.prepare('PRAGMA table_info(unlock)').all() as { name: string }[];
+  if (!cols.some((c) => c.name === 'clip_path')) db.exec('ALTER TABLE unlock ADD COLUMN clip_path TEXT');
   return db;
 }
 
