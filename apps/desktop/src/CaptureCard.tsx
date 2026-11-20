@@ -30,7 +30,7 @@ export function CaptureCard({
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    const s = pump.state === 'on' ? pumpStream() : null;
+    const s = pump.state === 'on' || pump.state === 'black' ? pumpStream() : null;
     if (v.srcObject !== s) v.srcObject = s;
     if (s) v.play().catch(() => undefined);
   }, [pump]);
@@ -136,7 +136,7 @@ export function CaptureCard({
           <Icon name="play" size={18} />
           {pump.state === 'starting'
             ? 'Abrindo a placa…'
-            : pump.state === 'on'
+            : pump.state === 'on' || pump.state === 'black'
               ? 'Trocar / religar'
               : 'Ligar a placa'}
         </button>
@@ -161,19 +161,20 @@ export function CaptureCard({
         className="cap-video"
         muted
         playsInline
-        hidden={pump.state !== 'on'}
+        hidden={pump.state !== 'on' && pump.state !== 'black'}
         aria-label="Imagem da placa que o detector está lendo"
       />
 
       <p className={`cap-status ${pump.state}`} role="status" aria-live="polite">
         {pump.state === 'on' &&
-          `Lendo ${label}: ${pump.width}×${pump.height}, mandando ${pump.fps} quadros por segundo ao detector.`}
-        {pump.state === 'starting' && `Abrindo ${label}…`}
+          `Lendo ${label} (${pump.mode}): ${pump.width}×${pump.height}, mandando ${pump.fps} quadros por segundo ao detector.`}
+        {pump.state === 'starting' &&
+          `Abrindo ${label}${pump.mode ? ` no formato ${pump.mode}` : ''}… (se a imagem vier preta, tento outro formato sozinho)`}
         {pump.state === 'off' &&
           (config?.captureDeviceId
             ? `Placa escolhida: ${label || 'sem nome'}. Clique em “Ligar a placa”.`
             : 'Nenhuma placa ligada. Procure, escolha e ligue.')}
-        {(pump.state === 'busy' || pump.state === 'error') && pump.message}
+        {(pump.state === 'busy' || pump.state === 'error' || pump.state === 'black') && pump.message}
       </p>
       {error && (
         <p className="notice bad" role="alert">

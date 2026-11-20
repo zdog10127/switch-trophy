@@ -543,7 +543,13 @@ function NowPlaying({
   const st = detector ? DETECTOR_LABEL[detector.state] : null;
   const pump = usePump();
   const cardTone =
-    pump.state === 'on' ? 'ok' : pump.state === 'busy' || pump.state === 'error' ? 'bad' : 'idle';
+    pump.state === 'on'
+      ? 'ok'
+      : pump.state === 'black'
+        ? 'warn'
+        : pump.state === 'busy' || pump.state === 'error'
+          ? 'bad'
+          : 'idle';
   return (
     <section className="now" aria-label="Jogando agora">
       <p className="now-label">Jogando agora</p>
@@ -582,18 +588,24 @@ function NowPlaying({
           type="button"
           className="status-pill"
           onClick={onOpenDetector}
-          title={pump.state === 'busy' || pump.state === 'error' ? pump.message : undefined}
+          title={
+            pump.state === 'busy' || pump.state === 'error' || pump.state === 'black'
+              ? pump.message
+              : undefined
+          }
         >
           <span className="nav-dot" style={{ background: TONE_COLOR[cardTone] }} />
           {pump.state === 'on'
             ? 'Placa ligada'
             : pump.state === 'starting'
               ? 'Abrindo placa…'
-              : pump.state === 'busy'
-                ? 'Placa em uso'
-                : pump.state === 'error'
-                  ? 'Placa com erro'
-                  : 'Placa desligada'}
+              : pump.state === 'black'
+                ? 'Placa sem imagem'
+                : pump.state === 'busy'
+                  ? 'Placa em uso'
+                  : pump.state === 'error'
+                    ? 'Placa com erro'
+                    : 'Placa desligada'}
         </button>
         {pending > 0 && (
           <button type="button" className="status-pill" onClick={onOpenDetector}>

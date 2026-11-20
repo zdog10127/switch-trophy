@@ -2353,7 +2353,8 @@ dialog.alb-dialog::backdrop {
   color: #6ee7b7;
 }
 .cap-status.busy,
-.cap-status.error {
+.cap-status.error,
+.cap-status.black {
   color: #fda4af;
   font-weight: 600;
 }

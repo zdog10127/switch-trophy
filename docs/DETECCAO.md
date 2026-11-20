@@ -8,6 +8,7 @@ O hub abre a placa direto, com `getUserMedia` (no Chrome, no Edge ou no app do h
 - **O OBS fica só com o overlay.** Quase toda placa só abre em um programa por vez no Windows: se o OBS também estiver com a fonte da placa, o hub mostra "A placa está em uso por outro programa". Tire a fonte da placa do OBS.
 - **O hub precisa ficar aberto** (pode ficar minimizado). Com `MediaStreamTrackProcessor` (Chrome, Edge e o app) os quadros continuam saindo com a janela em segundo plano; em outro navegador um timer é usado, e a aba escondida manda menos quadros.
 - Quadros de até 1920 px de largura, qualidade 0,82, no ritmo do detector + 1 por segundo. Um quadro com mais de 3 s conta como "sem imagem": o detector mostra **Sem imagem da placa** e nada é desbloqueado sozinho; o manual continua.
+- **Imagem preta:** muitas placas abrem mas só mandam preto (o OBS ainda com a fonte da placa, sem sinal HDMI, ou um formato que a placa não entrega a um segundo programa). O hub mede o brilho dos quadros; preto por 3,5 s → tenta o próximo formato (1080p 30, padrão da placa, 720p 30, 1080p 60). Preto em todos → "Placa sem imagem", com o que conferir (OBS, Switch ligado e na base, software da placa). Ele continua mandando, e volta sozinho quando a imagem aparece.
 - O **Replay Buffer** continua no OBS: com a opção ligada, o detector abre uma conexão rápida no obs-websocket só para salvá-lo (precisa do OBS configurado em "OBS (opcional)").
 
 ## Captura pelo OBS (modo antigo)
