@@ -182,6 +182,43 @@ def save_rule(
     return with_defaults(rule)
 
 
+def save_learned_image_rule(
+    packs_dir: Path,
+    game_id: str,
+    selo_id: str,
+    frame: np.ndarray,
+    ref_box: Box,
+    region: Box,
+    confidence: float = 0.88,
+) -> dict[str, Any] | None:
+    """Learning by marking, from the image: writes refs/<selo>.png (only on this PC, git-ignored) and a template
+    rule with its fingerprint (shareable). A selo that already has another rule is left alone (returns None)."""
+    import datetime
+    import tempfile
+
+    pack_file = find_pack_file(packs_dir, game_id)
+    data = json.loads(pack_file.read_text("utf-8"))
+    selo = next((s for s in data["selos"] if s["id"] == selo_id), None)
+    if selo is None:
+        raise CalibrationError(f"selo não encontrado: {selo_id}")
+    if selo["rule"].get("type") != "manual":
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "frame.png"
+        cv2.imwrite(str(path), frame)
+        rule = save_rule(packs_dir, game_id, selo_id, path, tuple(ref_box), tuple(region), confidence, False, 2, 30)
+    data = json.loads(pack_file.read_text("utf-8"))
+    selo = next(s for s in data["selos"] if s["id"] == selo_id)
+    selo["rule"]["learned"] = {
+        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "from": "imagem",
+        "confirmations": 0,
+        "rejections": 0,
+    }
+    pack_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    return {**rule, "learned": selo["rule"]["learned"]}
+
+
 def save_text_rule(
     packs_dir: Path,
     game_id: str,

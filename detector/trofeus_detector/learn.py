@@ -124,3 +124,63 @@ def propose_text_rule(
             display = max(e["texts"].items(), key=lambda kv: kv[1])[0]
             best = TextProposal(display, [px0, py0, px1 - px0, py1 - py0], e["count"], round(score, 3))
     return best
+
+
+# ---- learning from the image (when no new text explains the moment) ----
+
+@dataclass
+class ImageProposal:
+    frame: np.ndarray  # the chosen frame, at pack resolution
+    ref_box: list[int]  # [x, y, w, h] of the crop, in pack pixels
+    region: list[int]  # where to look for it later (the crop plus a margin)
+    changed: float  # share of the screen that changed
+
+
+MIN_AREA, MAX_AREA = 0.01, 0.45  # the changed part: not a speck, not a whole new scene
+IMAGE_MARGIN = 0.06  # search area around the crop, share of the screen size
+
+
+def propose_image_rule(
+    frames: list[tuple[float, np.ndarray]], unlocked_at: float, pack_res: tuple[int, int]
+) -> ImageProposal | None:
+    """The part of the screen that appeared shortly before the manual unlock and was not there earlier.
+
+    Compares the recent frames with the median of the older ones (a still background), keeps the biggest changed
+    block of a sensible size, and takes it from the recent frame where it is sharpest.
+    """
+    window = [(t, f) for t, f in frames if unlocked_at - BUFFER_SECONDS - 1 <= t <= unlocked_at + 1.5]
+    recent = [f for t, f in window if t >= unlocked_at - RECENT_S]
+    baseline = [f for t, f in window if t < unlocked_at - BASELINE_BEFORE_S]
+    if not recent or not baseline:
+        return None
+    small = (240, 135)
+
+    def gray(f: np.ndarray) -> np.ndarray:
+        return cv2.cvtColor(cv2.resize(f, small, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.int16)
+
+    base = np.median(np.stack([gray(f) for f in baseline[-5:]]), axis=0)
+    best: tuple[float, np.ndarray, tuple[int, int, int, int], float] | None = None
+    for f in recent:
+        diff = (np.abs(gray(f) - base) > 35).astype(np.uint8) * 255
+        diff = cv2.morphologyEx(diff, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        n, _labels, stats, _ = cv2.connectedComponentsWithStats(diff)
+        for i in range(1, n):
+            x, y, w, h, area = stats[i]
+            share = (w * h) / (small[0] * small[1])
+            if not MIN_AREA <= share <= MAX_AREA:
+                continue
+            crop = gray(f)[y : y + h, x : x + w].astype(np.uint8)
+            sharp = float(cv2.Laplacian(crop, cv2.CV_64F).var())
+            score = share * 2 + min(sharp, 2000) / 2000
+            if best is None or score > best[0]:
+                best = (score, f, (int(x), int(y), int(w), int(h)), share)
+    if best is None:
+        return None
+    _score, f, (x, y, w, h), share = best
+    sx, sy = pack_res[0] / small[0], pack_res[1] / small[1]
+    ref = [int(x * sx), int(y * sy), max(16, int(w * sx)), max(16, int(h * sy))]
+    mx, my = int(pack_res[0] * IMAGE_MARGIN), int(pack_res[1] * IMAGE_MARGIN)
+    rx0, ry0 = max(0, ref[0] - mx), max(0, ref[1] - my)
+    rx1, ry1 = min(pack_res[0], ref[0] + ref[2] + mx), min(pack_res[1], ref[1] + ref[3] + my)
+    full = cv2.resize(f, pack_res, interpolation=cv2.INTER_CUBIC)
+    return ImageProposal(full, ref, [rx0, ry0, rx1 - rx0, ry1 - ry0], round(share, 4))

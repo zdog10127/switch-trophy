@@ -15,7 +15,7 @@
     "emblem": "bandeira",
     "description": "Complete o álbum com todos os outros selos"
   },
-  "notes": "Lista própria do projeto. Regra de texto (rascunho) para a primeira corrida: lê o letreiro FINISH no fim da corrida, entra como candidata (confirm) e volta a manual após 3 recusas. As demais começam como manual; calibre no Calibrar (dá para usar um vídeo da live).",
+  "notes": "Lista própria do projeto, toda automática sem IA: cada selo usa um texto ou número que aparece na tela (FIM!, posição, nome da copa, PARABÉNS!, 6/6 da Eliminatória, mensagem de veículo novo com o total de moedas). Em português do Brasil. O painel continua servindo para marcar ou desfazer.",
   "identify": {
     "texts": [
       "Mario Kart World"
@@ -31,38 +31,21 @@
       "glyph": "bandeira",
       "hidden": false,
       "rule": {
-        "type": "template",
-        "ref": "refs/largada.png",
+        "type": "ocr",
         "region": [
-          0,
-          0,
-          1920,
-          1080
+          360,
+          280,
+          1200,
+          420
         ],
-        "confidence": 0.7,
-        "stableFrames": 2,
-        "cooldownSec": 30,
+        "texts": [
+          "FIM",
+          "FINISH"
+        ],
+        "confidence": 0.8,
         "confirm": false,
-        "fingerprint": {
-          "box": [
-            12,
-            16,
-            1905,
-            1064
-          ],
-          "hash": "dce191de6184ace6e099849555312070",
-          "colors": [
-            "#a49388",
-            "#aa9f87",
-            "#92887c",
-            "#9f7870",
-            "#7f645e",
-            "#745859",
-            "#7a6562",
-            "#ac9382",
-            "#8c796d"
-          ]
-        }
+        "cooldownSec": 30,
+        "stableFrames": 2
       },
       "keywords": [
         "FINISH"
@@ -71,310 +54,1000 @@
     {
       "id": "primeira-copa",
       "name": "Primeira Copa",
-      "description": "Vença uma copa",
+      "description": "Ganhe seu primeiro troféu (1º a 3º) numa copa",
       "rarity": "comum",
       "category": "historia",
       "glyph": "trofeu",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "pattern": "\\b(copa|taca) (cogumelo|flor|estrela|especial|casco|carapaca|banana|folha|raio|relampago)\\b|\\b(mushroom|flower|star|special|shell|banana|leaf|lightning) cup\\b"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "proof": "O nome de qualquer copa e depois a tela PARABÉNS! do fim da copa, com a classificação e o troféu"
     },
     {
       "id": "todas-as-copas",
       "name": "Todas as Copas",
-      "description": "Pegue troféu em todas as copas",
+      "description": "Ganhe um troféu nas 8 copas",
       "rarity": "rara",
       "category": "historia",
       "glyph": "trofeu",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "all",
+        "selos": [
+          "copa-cogumelo",
+          "copa-flor",
+          "copa-estrela",
+          "copa-especial",
+          "copa-casco",
+          "copa-banana",
+          "copa-folha",
+          "copa-raio"
+        ],
+        "cooldownSec": 30,
+        "confirm": false
       },
       "requires": [
         "primeira-copa"
-      ]
+      ],
+      "proof": "Sai sozinho quando os 8 selos de copa estiverem pegos"
     },
     {
       "id": "copa-perfeita",
       "name": "Copa Perfeita",
-      "description": "Vença todas as corridas de uma copa",
+      "description": "Vença as 4 corridas de uma copa em 1º",
       "rarity": "rara",
       "category": "historia",
       "glyph": "trofeu",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "pattern": "\\b(copa|taca) (cogumelo|flor|estrela|especial|casco|carapaca|banana|folha|raio|relampago)\\b|\\b(mushroom|flower|star|special|shell|banana|leaf|lightning) cup\\b"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          }
+        ],
+        "withinSec": 900,
+        "gaps": [
+          900,
+          8,
+          600,
+          8,
+          600,
+          8,
+          600,
+          8
+        ],
+        "cooldownSec": 30,
+        "confirm": false
       },
       "requires": [
-        "primeira-copa"
-      ]
+        "largada"
+      ],
+      "proof": "Nome da copa na escolha, depois FIM! e 1º nas quatro corridas seguidas"
     },
     {
-      "id": "volante-de-ouro",
-      "name": "Volante de Ouro",
-      "description": "Vença todas as copas na dificuldade máxima",
+      "id": "duzentas-corridas",
+      "name": "Duzentas Corridas",
+      "description": "Termine 200 corridas",
       "rarity": "lendaria",
-      "category": "historia",
+      "category": "colecao",
       "glyph": "volante",
       "hidden": false,
+      "counter": {
+        "target": 200,
+        "events": [
+          "FIM",
+          "FINISH"
+        ],
+        "gapSec": 30
+      },
       "rule": {
         "type": "manual"
       },
       "requires": [
-        "todas-as-copas"
-      ]
+        "cem-corridas"
+      ],
+      "proof": "Conta cada o letreiro FIM! no fim da corrida"
     },
     {
       "id": "rei-da-eliminacao",
       "name": "Rei da Eliminação",
-      "description": "Vença uma rodada de eliminação",
+      "description": "Vença uma rodada da Eliminatória (Knockout Tour) em 1º",
       "rarity": "lendaria",
       "category": "historia",
       "glyph": "bandeira",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              40,
+              940,
+              400,
+              130
+            ],
+            "pattern": "(^| )6 6( |$)"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          }
+        ],
+        "withinSec": 120,
+        "gaps": [
+          120,
+          8
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "proof": "O contador 6/6 da última etapa, depois FIM! e 1º logo em seguida"
     },
     {
       "id": "copa-cogumelo",
       "name": "Copa Cogumelo",
-      "description": "Vença a Mushroom Cup (Copa Cogumelo) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Cogumelo (Mushroom Cup)",
       "rarity": "comum",
       "category": "historia",
       "glyph": "trofeu",
       "hidden": false,
+      "proof": "\"Copa Cogumelo\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Cogumelo",
+              "Mushroom Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Mushroom Cup / Copa Cogumelo",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-flor",
       "name": "Copa Flor",
-      "description": "Vença a Flower Cup (Copa Flor) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Flor (Flower Cup)",
       "rarity": "comum",
       "category": "historia",
       "glyph": "flor",
       "hidden": false,
+      "proof": "\"Copa Flor\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Flor",
+              "Flower Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Flower Cup / Copa Flor",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-estrela",
       "name": "Copa Estrela",
-      "description": "Vença a Star Cup (Copa Estrela) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Estrela (Star Cup)",
       "rarity": "comum",
       "category": "historia",
       "glyph": "estrela",
       "hidden": false,
+      "proof": "\"Copa Estrela\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Estrela",
+              "Star Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Star Cup / Copa Estrela",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-especial",
       "name": "Copa Especial",
-      "description": "Vença a Special Cup (Copa Especial) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Especial (Special Cup)",
       "rarity": "comum",
       "category": "historia",
       "glyph": "medalhao",
       "hidden": false,
+      "proof": "\"Copa Especial\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Especial",
+              "Special Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Special Cup / Copa Especial",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-casco",
       "name": "Copa Casco",
-      "description": "Vença a Shell Cup (Copa Casco) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Casco (Shell Cup)",
       "rarity": "rara",
       "category": "historia",
       "glyph": "escudo",
       "hidden": false,
+      "proof": "\"Copa Casco\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Casco",
+              "Copa Carapaça",
+              "Shell Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Shell Cup / Copa Casco",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-banana",
       "name": "Copa Banana",
-      "description": "Vença a Banana Cup (Copa Banana) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Banana (Banana Cup)",
       "rarity": "rara",
       "category": "historia",
       "glyph": "moeda",
       "hidden": false,
+      "proof": "\"Copa Banana\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Banana",
+              "Banana Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Banana Cup / Copa Banana",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-folha",
       "name": "Copa Folha",
-      "description": "Vença a Leaf Cup (Copa Folha) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Folha (Leaf Cup)",
       "rarity": "rara",
       "category": "historia",
       "glyph": "folha",
       "hidden": false,
+      "proof": "\"Copa Folha\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Folha",
+              "Leaf Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
-      ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Leaf Cup / Copa Folha",
-      "rule": {
-        "type": "manual"
-      }
+      ]
     },
     {
       "id": "copa-raio",
       "name": "Copa Raio",
-      "description": "Vença a Lightning Cup (Copa Raio) em 1º lugar",
+      "description": "Ganhe um troféu (1º a 3º) na Copa Raio (Lightning Cup)",
       "rarity": "rara",
       "category": "historia",
       "glyph": "raio",
       "hidden": false,
+      "proof": "\"Copa Raio\" na escolha da copa, depois a tela PARABÉNS! do fim da copa com a classificação e o troféu",
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "texts": [
+              "Copa Raio",
+              "Copa Relâmpago",
+              "Lightning Cup"
+            ],
+            "confidence": 1.0
+          },
+          {
+            "type": "ocr",
+            "region": [
+              0,
+              0,
+              960,
+              300
+            ],
+            "texts": [
+              "PARABÉNS",
+              "Congratulations"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 1800,
+        "group": "copa",
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "requires": [
+        "largada"
+      ]
+    },
+    {
+      "id": "eliminatoria",
+      "name": "Sobrevivente",
+      "description": "Complete uma rodada da Eliminatória (Knockout Tour)",
+      "rarity": "rara",
+      "category": "historia",
+      "glyph": "bandeira",
+      "hidden": false,
+      "rule": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              40,
+              940,
+              400,
+              130
+            ],
+            "pattern": "(^| )6 6( |$)"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          }
+        ],
+        "withinSec": 120,
+        "gaps": [
+          120
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
       "requires": [
         "largada"
       ],
-      "proof": "Tela final da copa com o troféu de 1º lugar e o nome Lightning Cup / Copa Raio",
-      "rule": {
-        "type": "manual"
-      }
+      "proof": "O contador 6/6 da última etapa e depois FIM!"
     },
     {
-      "id": "mundo-aberto",
-      "name": "Mundo Aberto",
-      "description": "Explore toda a região livre",
+      "id": "cinquenta-corridas",
+      "name": "Cinquenta Corridas",
+      "description": "Termine 50 corridas",
       "rarity": "rara",
-      "category": "exploracao",
-      "glyph": "mapa",
+      "category": "colecao",
+      "glyph": "bandeira",
       "hidden": false,
+      "counter": {
+        "target": 50,
+        "events": [
+          "FIM",
+          "FINISH"
+        ],
+        "gapSec": 30
+      },
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "dez-corridas"
+      ],
+      "proof": "Conta cada o letreiro FIM! no fim da corrida"
     },
     {
-      "id": "estrada-longa",
-      "name": "Estrada Longa",
-      "description": "Dirija 500 km somados",
+      "id": "dez-corridas",
+      "name": "Dez Corridas",
+      "description": "Termine 10 corridas",
       "rarity": "comum",
-      "category": "exploracao",
-      "glyph": "volante",
+      "category": "colecao",
+      "glyph": "bandeira",
       "hidden": false,
+      "counter": {
+        "target": 10,
+        "events": [
+          "FIM",
+          "FINISH"
+        ],
+        "gapSec": 30
+      },
       "rule": {
         "type": "manual"
-      }
+      },
+      "proof": "Conta cada o letreiro FIM! no fim da corrida"
     },
     {
-      "id": "ponte-a-ponte",
-      "name": "Ponte a Ponte",
-      "description": "Atravesse todas as pistas ligadas sem parar",
-      "rarity": "rara",
-      "category": "exploracao",
-      "glyph": "mapa",
-      "hidden": false,
-      "rule": {
-        "type": "manual"
-      }
-    },
-    {
-      "id": "fora-do-asfalto",
-      "name": "Fora do Asfalto",
-      "description": "Termine uma volta fora da pista principal",
+      "id": "primeira-vitoria",
+      "name": "Primeira Vitória",
+      "description": "Vença uma corrida em 1º",
       "rarity": "comum",
-      "category": "exploracao",
-      "glyph": "montanha",
+      "category": "historia",
+      "glyph": "bandeira",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          }
+        ],
+        "withinSec": 8,
+        "gaps": [
+          8
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "requires": [
+        "largada"
+      ],
+      "proof": "FIM! e logo depois 1º no canto de baixo à direita"
     },
     {
-      "id": "na-agua",
-      "name": "Na Água",
-      "description": "Dirija 10 km sobre a água",
+      "id": "podio",
+      "name": "Pódio",
+      "description": "Termine uma corrida entre os 3 primeiros",
       "rarity": "comum",
-      "category": "exploracao",
-      "glyph": "peixe",
+      "category": "desafio",
+      "glyph": "medalhao",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )[123](o|st|nd|rd)?( |$)"
+          }
+        ],
+        "withinSec": 8,
+        "gaps": [
+          8
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "requires": [
+        "largada"
+      ],
+      "proof": "FIM! e logo depois 1º, 2º ou 3º no canto"
     },
     {
-      "id": "ceu-aberto",
-      "name": "Céu Aberto",
-      "description": "Plane por 20 segundos seguidos",
+      "id": "lanterninha",
+      "name": "Lanterninha",
+      "description": "Termine uma corrida em 24º",
       "rarity": "comum",
-      "category": "exploracao",
-      "glyph": "asa",
+      "category": "desafio",
+      "glyph": "pegada",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )24(o|st|nd|rd|th)?( |$)"
+          }
+        ],
+        "withinSec": 8,
+        "gaps": [
+          8
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "requires": [
+        "largada"
+      ],
+      "proof": "FIM! e logo depois 24º no canto"
     },
     {
       "id": "garagem",
       "name": "Garagem",
-      "description": "Desbloqueie 20 peças de kart",
+      "description": "Desbloqueie 20 veículos",
       "rarity": "comum",
-      "category": "colecao",
-      "glyph": "chave",
-      "hidden": false,
-      "rule": {
-        "type": "manual"
-      }
-    },
-    {
-      "id": "garagem-completa",
-      "name": "Garagem Completa",
-      "description": "Desbloqueie todas as peças",
-      "rarity": "lendaria",
       "category": "colecao",
       "glyph": "chave",
       "hidden": false,
       "rule": {
         "type": "manual"
       },
-      "requires": [
-        "garagem"
-      ]
+      "counter": {
+        "target": 20,
+        "events": [
+          "new vehicle",
+          "novo veículo",
+          "novo veiculo"
+        ],
+        "gapSec": 10
+      },
+      "proof": "A mensagem \"You have collected ... coins and unlocked a new vehicle!\" (um novo veículo), contada a cada vez"
     },
     {
-      "id": "pilotos",
-      "name": "Pilotos",
-      "description": "Desbloqueie 20 pilotos",
-      "rarity": "rara",
+      "id": "trinta-veiculos",
+      "name": "Colecionador de Veículos",
+      "description": "Desbloqueie 30 veículos",
+      "rarity": "lendaria",
       "category": "colecao",
-      "glyph": "chapeu",
+      "glyph": "chave",
       "hidden": false,
+      "counter": {
+        "target": 30,
+        "events": [
+          "new vehicle",
+          "novo veículo",
+          "novo veiculo"
+        ],
+        "gapSec": 10
+      },
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "garagem"
+      ],
+      "proof": "Conta cada mensagem de veículo novo"
+    },
+    {
+      "id": "dez-veiculos",
+      "name": "Garagem Cheia",
+      "description": "Desbloqueie 10 veículos",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "chave",
+      "hidden": false,
+      "counter": {
+        "target": 10,
+        "events": [
+          "new vehicle",
+          "novo veículo",
+          "novo veiculo"
+        ],
+        "gapSec": 10
+      },
+      "rule": {
+        "type": "manual"
+      },
+      "requires": [
+        "cinco-veiculos"
+      ],
+      "proof": "Conta cada mensagem de veículo novo"
     },
     {
       "id": "moedas",
@@ -385,8 +1058,20 @@
       "glyph": "moeda",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "ocr",
+        "region": [
+          200,
+          150,
+          1520,
+          700
+        ],
+        "pattern": "\\b([1-9]\\d{3,}|[1-9]\\d{0,2}( \\d{3})+) (coins|moedas)\\b",
+        "confidence": 0.8,
+        "cooldownSec": 30,
+        "confirm": false,
+        "stableFrames": 2
+      },
+      "proof": "A mensagem de veículo novo mostra o total de moedas juntadas (1000 ou mais)"
     },
     {
       "id": "dez-mil-moedas",
@@ -397,59 +1082,113 @@
       "glyph": "moeda",
       "hidden": false,
       "rule": {
-        "type": "manual"
+        "type": "ocr",
+        "region": [
+          200,
+          150,
+          1520,
+          700
+        ],
+        "pattern": "\\b([1-9]\\d{4,}|[1-9]\\d{1,2}( \\d{3})+|[1-9]( \\d{3}){2,}) (coins|moedas)\\b",
+        "confidence": 0.8,
+        "cooldownSec": 30,
+        "confirm": false,
+        "stableFrames": 2
       },
       "requires": [
         "moedas"
-      ]
+      ],
+      "proof": "A mensagem de veículo novo mostra o total de moedas juntadas (10000 ou mais)"
     },
     {
-      "id": "fotos-de-viagem",
-      "name": "Fotos de Viagem",
-      "description": "Tire uma foto em cada região",
-      "rarity": "comum",
+      "id": "primeiras-copas",
+      "name": "Primeiras Copas",
+      "description": "Ganhe troféu nas copas Cogumelo, Flor, Estrela e Casco",
+      "rarity": "rara",
       "category": "colecao",
-      "glyph": "mapa",
+      "glyph": "trofeu",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "all",
+        "selos": [
+          "copa-cogumelo",
+          "copa-flor",
+          "copa-estrela",
+          "copa-casco"
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "proof": "Sai sozinho com os 4 selos dessas copas"
     },
     {
-      "id": "turbo-perfeito",
-      "name": "Turbo Perfeito",
-      "description": "Faça 10 turbos seguidos",
+      "id": "ultimas-copas",
+      "name": "Últimas Copas",
+      "description": "Ganhe troféu nas copas Banana, Folha, Raio e Especial",
       "rarity": "rara",
-      "category": "desafio",
-      "glyph": "raio",
+      "category": "colecao",
+      "glyph": "trofeu",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "all",
+        "selos": [
+          "copa-banana",
+          "copa-folha",
+          "copa-raio",
+          "copa-especial"
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "proof": "Sai sozinho com os 4 selos dessas copas"
     },
     {
-      "id": "sem-bater",
-      "name": "Sem Bater",
-      "description": "Termine uma corrida sem colidir",
+      "id": "cem-corridas",
+      "name": "Cem Corridas",
+      "description": "Termine 100 corridas",
       "rarity": "rara",
-      "category": "desafio",
-      "glyph": "escudo",
+      "category": "colecao",
+      "glyph": "bandeira",
       "hidden": false,
+      "counter": {
+        "target": 100,
+        "events": [
+          "FIM",
+          "FINISH"
+        ],
+        "gapSec": 30
+      },
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "cinquenta-corridas"
+      ],
+      "proof": "Conta cada o letreiro FIM! no fim da corrida"
     },
     {
-      "id": "contra-o-relogio",
-      "name": "Contra o Relógio",
-      "description": "Bata um tempo-fantasma oficial",
+      "id": "quinhentas-corridas",
+      "name": "Quinhentas Corridas",
+      "description": "Termine 500 corridas",
       "rarity": "lendaria",
-      "category": "desafio",
-      "glyph": "alvo",
+      "category": "colecao",
+      "glyph": "volante",
       "hidden": false,
+      "counter": {
+        "target": 500,
+        "events": [
+          "FIM",
+          "FINISH"
+        ],
+        "gapSec": 30
+      },
       "rule": {
         "type": "manual"
-      }
+      },
+      "requires": [
+        "duzentas-corridas"
+      ],
+      "proof": "Conta cada o letreiro FIM! no fim da corrida"
     },
     {
       "id": "de-ultimo-a-primeiro",
@@ -460,32 +1199,101 @@
       "glyph": "bandeira",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )24(o|st|nd|rd|th)?( |$)"
+          },
+          {
+            "type": "ocr",
+            "region": [
+              360,
+              280,
+              1200,
+              420
+            ],
+            "texts": [
+              "FIM",
+              "FINISH"
+            ],
+            "confidence": 0.8
+          },
+          {
+            "type": "ocr",
+            "region": [
+              1500,
+              800,
+              420,
+              280
+            ],
+            "pattern": "(^| )1(o|st|nd|rd|th)?( |$)"
+          }
+        ],
+        "withinSec": 400,
+        "gaps": [
+          400,
+          8
+        ],
+        "cooldownSec": 30,
+        "confirm": false
+      },
+      "proof": "Em 24º no canto de baixo à direita, depois FIM! e 1º logo em seguida"
     },
     {
-      "id": "itens-zero",
-      "name": "Itens Zero",
-      "description": "Vença sem usar itens",
-      "rarity": "lendaria",
-      "category": "desafio",
-      "glyph": "escudo",
+      "id": "cinco-mil-moedas",
+      "name": "Cofrinho",
+      "description": "Junte 5000 moedas",
+      "rarity": "rara",
+      "category": "colecao",
+      "glyph": "moeda",
       "hidden": false,
       "rule": {
-        "type": "manual"
-      }
+        "type": "ocr",
+        "region": [
+          200,
+          150,
+          1520,
+          700
+        ],
+        "pattern": "\\b([5-9]\\d{3}|[1-9]\\d{4,}|[5-9]( \\d{3})|[1-9]\\d{1,2}( \\d{3})+|[1-9]( \\d{3}){2,}) (coins|moedas)\\b",
+        "confidence": 0.8,
+        "cooldownSec": 30,
+        "confirm": false,
+        "stableFrames": 2
+      },
+      "requires": [
+        "moedas"
+      ],
+      "proof": "A mensagem de veículo novo mostra o total de moedas (5000 ou mais)"
     },
     {
-      "id": "drift-longo",
-      "name": "Drift Longo",
-      "description": "Mantenha um drift por 5 segundos",
+      "id": "cinco-veiculos",
+      "name": "Primeiros Veículos",
+      "description": "Desbloqueie 5 veículos",
       "rarity": "comum",
-      "category": "desafio",
-      "glyph": "volante",
+      "category": "colecao",
+      "glyph": "chave",
       "hidden": false,
+      "counter": {
+        "target": 5,
+        "events": [
+          "new vehicle",
+          "novo veículo",
+          "novo veiculo"
+        ],
+        "gapSec": 10
+      },
       "rule": {
         "type": "manual"
-      }
+      },
+      "proof": "Conta cada mensagem de veículo novo"
     }
   ]
 }

@@ -15,10 +15,11 @@ from .engine import Decision, Engine
 from .identify import GameIdentifier, Identified
 from .obs import ANALYSIS_SIZE, ObsApi, ObsError, SourceGuard
 from .packs import find_pack
-from .calibrate import CalibrationError, save_text_rule
-from .learn import FrameBuffer, propose_text_rule
+from .calibrate import CalibrationError, save_learned_image_rule, save_text_rule
+from .learn import FrameBuffer, propose_image_rule, propose_text_rule
 from .keywords import BANNER_HEIGHT, DEFAULT_COMPLETION_TERMS, DEFAULT_INTERVAL_S, KeywordWatcher
 from .counters import CounterWatcher
+from .sequences import SeqHit, SequenceWatcher
 from .ai_judge import DEFAULT_INTERVAL_S as AI_INTERVAL_S, AiJudge, make_ask, make_confirmer, make_verifier
 from .frames import source_name
 from .rules import OcrReader
@@ -94,6 +95,8 @@ class Runner:
         self.ai: AiJudge | None = None
         # running totals counted from the on-screen text (docs/DETECCAO.md, "Contadores")
         self.counters: CounterWatcher | None = None
+        self.sequences: SequenceWatcher | None = None
+        self._seq_hits: list[SeqHit] = []
         self._frame_now = None
         self._ai_warned = False
         # Replay Buffer clips (docs/DETECCAO.md, "Clipe do selo")
@@ -181,6 +184,8 @@ class Runner:
                 self.keywords = None
                 self.ai = None
                 self.counters = None
+                self.sequences = None
+                self._seq_hits = []
                 self._next["unlocked"] = 0.0
                 if gid:
                     pack = find_pack(self.packs_dir, gid)
@@ -194,6 +199,7 @@ class Runner:
                             log.warning("regra ignorada: %s", p)
                         self._make_ai(pack)
                         self._make_counters(pack)
+                        self._make_sequences(pack)
                         self._make_keywords(pack)
                         log.info("jogo ativo: %s (%d selos automáticos)", pack.title, self.engine.automatic)
             if self.learn_enabled:
@@ -212,7 +218,7 @@ class Runner:
     def _make_keywords(self, pack) -> None:
         """The full-screen reading feeds three things: keywords, counters and the AI's text path."""
         has_kw = self.keywords_enabled and any(s.get("keywords") for s in pack.selos)
-        shares_text = self.ai is not None or self.counters is not None
+        shares_text = self.ai is not None or self.counters is not None or self.sequences is not None
         if not has_kw and not shares_text:
             return
         terms = tuple(self.config.get("completionTerms") or DEFAULT_COMPLETION_TERMS)
@@ -224,7 +230,7 @@ class Runner:
         log.info(
             "leitura da tela inteira: %d selos com palavras-chave, %s, a cada %.1f s",
             self.keywords.count,
-            "alimenta contadores e IA" if shares_text else "só palavras-chave",
+            "alimenta contadores, sequências e IA" if shares_text else "só palavras-chave",
             self.keywords.interval,
         )
 
@@ -234,8 +240,16 @@ class Runner:
             self.counters = w
             log.info("contadores: %d selo(s) contados pelo texto da tela", w.count)
 
+    def _make_sequences(self, pack) -> None:
+        w = SequenceWatcher(pack.selos, pack.resolution, clock=self.clock)
+        for p in w.problems:
+            log.warning("sequência ignorada: %s", p)
+        if w.count:
+            self.sequences = w
+            log.info("sequências: %d selo(s) por textos em ordem", w.count)
+
     def _on_reading(self, reading) -> None:
-        """A full-screen reading finished: counters tick and the AI gets the new text."""
+        """A full-screen reading finished: counters tick, sequences advance and the AI gets the new text."""
         lines = [t for _, t, c in reading.lines if c >= 0.5]
         if self.ai is not None:
             big = {t for (_, _, _, bh), t, c in reading.lines if c >= 0.5 and bh >= BANNER_HEIGHT * reading.height}
@@ -243,6 +257,8 @@ class Runner:
         if self.counters is not None:
             for sid in self.counters.feed(reading.text, self.unlocked):
                 self._counter_tick(sid)
+        if self.sequences is not None:
+            self._seq_hits += self.sequences.feed(reading.lines, reading.height, self.unlocked)
 
     def _counter_tick(self, selo_id: str) -> None:
         if not self.game_id:
@@ -400,8 +416,8 @@ class Runner:
 
         reader = self._reader_for_learning()
         engine = self.engine
-        if reader is None or not hasattr(reader, "read_lines") or engine is None:
-            self._learn_result(item, False, reason="OCR indisponível: rode pnpm detector:setup")
+        if engine is None:
+            self._learn_result(item, False, reason="o selo é de outro jogo que não o ativo")
             return
         try:
             at = datetime.fromisoformat(str(item["unlockedAt"]).replace("Z", "+00:00")).timestamp()
@@ -412,14 +428,14 @@ class Runner:
         if len(frames) < 3:
             self._learn_result(item, False, reason="o detector ainda não tinha imagens desse momento")
             return
-        try:
-            prop = propose_text_rule(frames, at, reader.read_lines, engine.pack.resolution)  # type: ignore[attr-defined]
-        except Exception as e:  # noqa: BLE001
-            log.warning("aprendizado falhou: %s", e)
-            self._learn_result(item, False, reason="erro ao ler a tela")
-            return
+        prop = None
+        if reader is not None and hasattr(reader, "read_lines"):  # text first; without OCR, straight to the image
+            try:
+                prop = propose_text_rule(frames, at, reader.read_lines, engine.pack.resolution)  # type: ignore[attr-defined]
+            except Exception as e:  # noqa: BLE001
+                log.warning("aprendizado pelo texto falhou: %s", e)
         if prop is None:
-            self._learn_result(item, False, reason="não achei um texto novo na tela perto desse momento")
+            self._learn_from_image(item, frames, at, engine.pack.resolution)
             return
         try:
             rule = save_text_rule(
@@ -434,6 +450,27 @@ class Runner:
             return
         log.info('aprendi o selo %s pelo texto "%s" em %s', item["seloId"], prop.text, prop.region)
         self._learn_result(item, True, text=prop.text, region=prop.region)
+
+    def _learn_from_image(self, item: dict, frames, at: float, res) -> None:
+        """No new text explains the moment: keep the part of the screen that appeared (docs/DETECCAO.md)."""
+        try:
+            img = propose_image_rule(frames, at, res)
+        except Exception as e:  # noqa: BLE001
+            log.warning("aprendizado por imagem falhou: %s", e)
+            img = None
+        if img is None:
+            self._learn_result(item, False, reason="não achei um texto nem uma imagem nova na tela perto desse momento")
+            return
+        try:
+            rule = save_learned_image_rule(self.packs_dir, item["gameId"], item["seloId"], img.frame, img.ref_box, img.region)
+        except CalibrationError as e:
+            self._learn_result(item, False, reason=str(e))
+            return
+        if rule is None:
+            self._learn_result(item, False, reason="o selo já tem uma regra feita à mão")
+            return
+        log.info("aprendi o selo %s pela imagem: recorte %s (%.0f%% da tela mudou)", item["seloId"], img.ref_box, img.changed * 100)
+        self._learn_result(item, True, text="imagem da tela", region=img.region)
 
     def _learn_result(self, item: dict, ok: bool, **extra) -> None:
         try:
@@ -481,6 +518,7 @@ class Runner:
         kw_hits = self.keywords.observe(frame, self.unlocked) if self.keywords is not None else []
         ai_hits = self.ai.observe(frame, self.unlocked) if self.ai is not None else []
         has_rules = self.engine is not None and self.engine.automatic > 0
+        seq_hits, self._seq_hits = self._seq_hits, []
         if not has_rules and self.keywords is None and self.ai is None:
             msg = (
                 "Nenhuma regra automática ainda: cole selos à mão e eu aprendo o que aparece na tela"
@@ -494,6 +532,7 @@ class Runner:
         decisions = self.engine.step(frame, self.unlocked) if has_rules and self.engine is not None else []
         decisions += [Decision(h.selo_id, "unlock", h.confidence, h.detail, via="keywords") for h in kw_hits]
         decisions += [Decision(h.selo_id, h.kind, h.confidence, h.detail, via="ai") for h in ai_hits]
+        decisions += [Decision(h.selo_id, h.kind, h.confidence, h.detail, via="sequence") for h in seq_hits]
         for d in decisions:
             if d.selo_id in self.unlocked:
                 continue  # a rule and the keywords can agree on the same frame
@@ -505,6 +544,8 @@ class Runner:
                         self.keywords.confirm(d.selo_id)
                     if d.via == "ai" and self.ai is not None:
                         self.ai.confirm(d.selo_id)
+                    if d.via == "sequence" and self.sequences is not None:
+                        self.sequences.confirm(d.selo_id)
                     log.info("selo %s desbloqueado (%.2f, %s)", d.selo_id, d.confidence, d.detail)
                 else:
                     self.server.candidate(self.game_id, d.selo_id, d.confidence, frame)

@@ -25,6 +25,7 @@ import cv2
 import numpy as np
 
 from .rules import OcrLine, OcrReader, normalize_text
+from .screens import analyze
 
 log = logging.getLogger("trofeus.keywords")
 
@@ -132,6 +133,7 @@ class KeywordWatcher:
     _ocr_tried: bool = False
     _thread: threading.Thread | None = None
     _pending: Reading | None = None
+    _band: str | None = None
     fired: set[str] = field(default_factory=set)
     muted: set[str] = field(default_factory=set)
 
@@ -231,6 +233,12 @@ class KeywordWatcher:
                 self.on_reading(reading)
         now = self.clock()
         busy = self._thread is not None and self._thread.is_alive()
+        state = analyze(frame)  # screens.py: skip blank screens, read at once when a text band appears
+        if state.blank:
+            return hits
+        if state.band and state.band != self._band:
+            self._next = now
+        self._band = state.band
         if (self._runs or self.always_read) and now >= self._next and not busy:
             self._next = now + self.interval
             if self.inline:

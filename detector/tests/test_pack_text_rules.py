@@ -31,7 +31,6 @@ def score(rule: dict, text: str) -> float:
 
 EXPECTED = {
     "metroid-dread": {"primeiro-upgrade", "bombas", "gancho-de-energia"},
-    "mario-kart-world": {"largada"},
     "donkey-kong-bananza": {"queda-no-subsolo", "primeira-transformacao", "nucleo"},
     "super-mario-odyssey": {"primeira-lua", "primeiro-reino", "partida", "volta-para-casa", "lado-oculto"},
     "zelda-tears-of-the-kingdom": {"mao-nova", "semente", "chuva-de-estrelas", "primeiro-templo"},
@@ -80,10 +79,14 @@ def test_metroid_dread_matches_the_item_message():
     assert score(r["bombas"], "BOMB") > 0.8
 
 
-def test_mario_kart_world_matches_the_finish_banner():
-    r = rules("mario-kart-world")
-    assert score(r["largada"], "FINISH!") > 0.8
-    assert score(r["largada"], "FlNISH") > 0  # one OCR mistake
+@pytest.mark.parametrize("pack,selo", [("mario-kart-world", "largada"), ("mario-kart-8-deluxe", "primeira-corrida")])
+def test_mario_kart_matches_the_finish_banner(pack, selo):
+    r = rules(pack)
+    # seen on the real PT-BR screen of both games ("FIM!"): automatic, not a draft
+    assert r[selo]["confirm"] is False and "learned" not in r[selo]
+    assert score(r[selo], "FIM!") > 0.8  # the game in Portuguese (seen in a PT-BR gameplay video)
+    assert score(r[selo], "FINISH!") > 0.8
+    assert score(r[selo], "FlNISH") > 0  # one OCR mistake
 
 
 def test_donkey_kong_bananza_matches_names_on_screen():
@@ -178,6 +181,7 @@ def test_links_awakening_matches_item_boxes_and_the_first_line():
     [
         ("metroid-dread", ["Energy 99", "Artaria", "Save Station", "Map", "Pause"]),
         ("mario-kart-world", ["1st", "Lap 3/3", "Grand Prix", "Knockout Tour", "Free Roam", "150cc"]),
+        ("mario-kart-8-deluxe", ["1st", "Lap 3/3", "Grand Prix", "Mushroom Cup", "Time Trials", "200cc"]),
         ("donkey-kong-bananza", ["Ingot Isle", "Gold 1200", "Banandium Gem", "Fossils 3", "Shop", "Map"]),
         ("super-mario-odyssey", ["Crazy Cap", "Odyssey", "Checkpoint Flag", "Coins 250", "Snapshot Mode", "Map"]),
         (

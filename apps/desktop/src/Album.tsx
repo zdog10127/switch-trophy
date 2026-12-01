@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   CATEGORIES,
   CATEGORY_LABEL,
@@ -17,6 +17,13 @@ type Status = 'todos' | 'faltando' | 'obtidos';
 type RarityFilter = Rarity | 'todas';
 
 /** Percent done of a running total (0–100, rounded down), or null when the selo has no counter. */
+/** A small, fixed tilt per selo (from its id): an obtained stamp looks glued onto the album page by hand. */
+function tilt(id: string): string {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return `${((Math.abs(h) % 7) - 3) * 0.9}deg`;
+}
+
 function percent(s: SeloView): number | null {
   return s.target ? Math.min(100, Math.floor(((s.count ?? 0) * 100) / s.target)) : null;
 }
@@ -29,9 +36,14 @@ function isAuto(s: SeloView): boolean {
 /** In plain words, how a selo is picked up and why (what one frame can or cannot prove). */
 function howText(s: SeloView): string {
   let t: string;
-  if (s.target !== undefined) t = `O detector conta sozinho (${s.count ?? 0} de ${s.target})`;
+  if (s.detection === 'playtime')
+    t = `O app conta o tempo com o jogo na tela e a placa ligada (${s.count ?? 0} de ${s.target})`;
+  else if (s.target !== undefined) t = `O detector conta sozinho (${s.count ?? 0} de ${s.target})`;
   else if (s.detection === 'keywords')
     t = 'Palavras-chave na tela' + (s.aiReads ? ', e a IA também lê a tela' : '');
+  else if (s.detection === 'all') t = 'Sai sozinho quando você pegar todos os selos da lista';
+  else if (s.detection === 'sequence')
+    t = 'Textos em ordem na tela (por exemplo, o nome da copa e depois PARABÉNS!)';
   else if (s.detection !== 'manual')
     t = 'O detector cola sozinho' + (s.aiReads ? ', e a IA também lê a tela' : '');
   else if (s.kind === 'challenge')
@@ -431,7 +443,12 @@ export function Album({
                         <button
                           type="button"
                           className={`slot is-${state} rar-${s.rarity}${just ? ' just' : ''}`}
-                          style={{ animationDelay: `${Math.min(index++, 24) * 35}ms` }}
+                          style={
+                            {
+                              animationDelay: `${Math.min(index++, 24) * 35}ms`,
+                              '--tilt': s.unlock ? tilt(s.id) : '0deg',
+                            } as CSSProperties
+                          }
                           onClick={() => setOpenId(s.id)}
                           aria-label={`${secret ? 'Selo oculto' : s.name}, ${RARITY_LABEL[s.rarity]}, ${
                             s.unlock ? 'colado' : 'faltando'
@@ -449,7 +466,7 @@ export function Album({
                               theme={game.theme}
                               state={s.unlock ? 'obtido' : secret ? 'oculto' : 'bloqueado'}
                               art={secret ? null : s.art}
-                              size={84}
+                              size={104}
                             />
                           </span>
                           <span className="slot-name">{secret ? 'Selo oculto' : s.name}</span>

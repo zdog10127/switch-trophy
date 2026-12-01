@@ -1,7 +1,7 @@
 [project]
 name = "trofeus-detector"
 version = "0.1.0"
-description = "Detector do Troféus Switch: lê a placa de captura pelo OBS e desbloqueia selos"
+description = "Detector do Constellate: lê a placa de captura pelo OBS e desbloqueia selos"
 requires-python = ">=3.11"
 dependencies = [
   "obsws-python>=1.7",

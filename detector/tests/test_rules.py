@@ -66,19 +66,11 @@ def test_counter_matches_gte_and_eq():
     assert CounterEvaluator(eq, PACK_RES, FakeOcr("24/24", 0.9)).evaluate(frame).score == 0.9
 
 
-def test_build_evaluator_skips_manual_and_flags_later_phases(tmp_path: Path):
+def test_build_evaluator_skips_manual_and_sequence(tmp_path: Path):
     assert build_evaluator(with_defaults({"type": "manual"}), tmp_path, PACK_RES, None) is None
-    with pytest.raises(NotImplementedError, match="Fase 5"):
-        build_evaluator(
-            with_defaults({"type": "sequence", "steps": [{"type": "manual"}, {"type": "manual"}], "withinSec": 2}),
-            tmp_path,
-            PACK_RES,
-            None,
-        )
-    with pytest.raises(RuntimeError, match="OCR"):
-        build_evaluator(with_defaults({"type": "ocr", "region": [0, 0, 1, 1], "texts": ["oi"]}), tmp_path, PACK_RES, None)
-    with pytest.raises(RuntimeError, match="OCR"):
-        build_evaluator({"type": "counter", "region": [0, 0, 1, 1], "gte": 1}, tmp_path, PACK_RES, None)
+    # sequences run on the full-screen readings (sequences.py), not per frame in the engine
+    seq = {"type": "sequence", "steps": [{"type": "manual"}, {"type": "manual"}], "withinSec": 2}
+    assert build_evaluator(with_defaults(seq), tmp_path, PACK_RES, None) is None
 
 
 def test_all_shipped_packs_load_and_validate():

@@ -59,7 +59,7 @@ Cada fase entrega algo usável sozinho. Só avance quando todos os critérios de
 
 ## Fase 5 — Regras restantes e polimento
 
-- Regras `ocr` (feito: frases tolerantes, modo Texto no Calibrar e aprendizado ao colar) e `sequence` (falta). Recorte robusto (bordas, escalas, ORB) e compartilhamento de regras por impressão digital via GitHub: feitos. Identificação automática do jogo pelo menu (campo `identify`): feita.
+- Regras `ocr` (feito: frases tolerantes, modo Texto no Calibrar e aprendizado ao colar) e `sequence` (feito: textos em ordem sobre a leitura da tela inteira, com grupos). Recorte robusto (bordas, escalas, ORB) e compartilhamento de regras por impressão digital via GitHub: feitos. Identificação automática do jogo pelo menu (campo `identify`): feita.
 - Regras para os 11 packs onde fizer sentido. O resto fica `manual`.
 - Atalho de teclado ou Stream Deck chamando a API.
 - Sons por raridade (originais ou livres de direitos).

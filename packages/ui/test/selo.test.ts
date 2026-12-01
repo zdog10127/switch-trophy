@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GLYPHS, THEMES } from '@trofeus/shared';
-import { EMBLEM_NAMES, GAME_ICONS, medal, Selo } from '../src';
+import { constellation, EMBLEM_NAMES, GAME_ICONS, medal, Selo } from '../src';
 import { EMBLEMS as SHARED_EMBLEMS } from '@trofeus/shared';
 
 // The reference renderer shipped with the design handoff (UMD script, loaded as-is in a sandbox).
@@ -46,9 +46,27 @@ describe('Selo matches design/medal.js', () => {
       state: 'obtido' as const,
       size: 80,
     };
-    const html = renderToStaticMarkup(createElement(Selo, props));
+    const html = renderToStaticMarkup(createElement(Selo, { ...props, artStyle: 'icones' }));
     expect(html).toContain('aria-label="Selo Lendária"');
     expect(html).toContain('<svg width="80" height="80"');
+  });
+
+  it('draws the postage stamp: perforated paper, rarity, postmark only when earned', () => {
+    const base = { tier: 'rara' as const, glyph: 'estrela', theme: 'campo', size: 96, artStyle: 'postal' as const };
+    const got = renderToStaticMarkup(createElement(Selo, { ...base, state: 'obtido' }));
+    expect(got).toContain('aria-label="Selo rara"');
+    expect(got).toContain('<mask'); // the perforations are holes cut in the paper
+    expect(got).toContain('stroke-opacity=".42"'); // postmark
+    const cover = renderToStaticMarkup(createElement(Selo, { ...base, state: 'obtido', postmark: false }));
+    expect(cover).not.toContain('stroke-opacity=".42"');
+    const locked = renderToStaticMarkup(createElement(Selo, { ...base, state: 'bloqueado' }));
+    expect(locked).toContain('aria-label="Selo rara, bloqueado"');
+    expect(locked).toContain('stroke-dasharray'); // an empty space in the album
+    expect(locked).not.toContain('stroke-opacity=".42"');
+    const hidden = renderToStaticMarkup(createElement(Selo, { ...base, state: 'oculto' }));
+    expect(hidden).toContain('>?</text>');
+    const small = renderToStaticMarkup(createElement(Selo, { ...base, size: 32 }));
+    expect(small).not.toContain('stroke-opacity=".42"'); // no postmark when too small to read
   });
 
   it('renders every crown emblem identically, obtained and locked, in every theme', () => {
@@ -61,6 +79,24 @@ describe('Selo matches design/medal.js', () => {
             expect(html).toBe(reference.medal(props));
             expect(html).toContain('Coroa (');
           }
+  });
+
+  it('draws the Constellate star by default: lit by rarity, dark until earned, one constellation per game', () => {
+    const base = { glyph: 'estrela', theme: 'campo', size: 96 };
+    const lit = renderToStaticMarkup(createElement(Selo, { ...base, tier: 'lendaria' }));
+    expect(lit).toContain('aria-label="Estrela lendária"');
+    const dark = renderToStaticMarkup(createElement(Selo, { ...base, tier: 'rara', state: 'bloqueado' }));
+    expect(dark).toContain('aria-label="Estrela rara, ainda apagada"');
+    expect(dark).toContain('stroke-dasharray');
+    const hidden = renderToStaticMarkup(createElement(Selo, { ...base, tier: 'rara', state: 'oculto' }));
+    expect(hidden).toContain('>?</text>');
+    const crown = renderToStaticMarkup(createElement(Selo, { ...base, tier: 'coroa', emblem: 'lua' }));
+    expect(crown).toContain('aria-label="Constelação"');
+    expect(constellation('lua')).toEqual(constellation('lua')); // the same game always draws the same figure
+    expect(constellation('lua')).not.toEqual(constellation('folha'));
+    const { points } = constellation('gema');
+    expect(points.length).toBeGreaterThanOrEqual(6);
+    for (const [x, y] of points) expect(Math.hypot(x - 60, y - 60)).toBeLessThan(50); // inside the disc
   });
 
   it('keeps the emblem list in sync with the pack schema', () => {

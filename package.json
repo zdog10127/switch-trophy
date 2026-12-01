@@ -18,6 +18,7 @@
     "validate:packs": "tsx scripts/validate-packs.ts",
     "art:importar": "tsx scripts/import-art.ts",
     "ia:avaliar": "node scripts/detector-run.mjs -m trofeus_detector evaluate",
+    "textos:video": "node scripts/detector-run.mjs -m trofeus_detector video-texts",
     "ia:bench": "node scripts/detector-run.mjs -m trofeus_detector bench",
     "selos:receitas": "tsx scripts/generate-proofs.ts",
     "selos:tipos": "node scripts/detector-run.mjs ../scripts/update-selo-kinds-golden.py",

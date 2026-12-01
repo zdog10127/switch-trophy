@@ -314,6 +314,23 @@ def _save_results(root: Path, rows: list[dict], meta: dict, args) -> None:
     print(f"\nresultado completo em {path}", file=sys.stderr)
 
 
+def cmd_video_texts(args: argparse.Namespace) -> int:
+    """Lists the texts that showed up in a recording, to write keywords from the real screen."""
+    from .evaluate import video_frames
+    from .video_texts import format_texts, read_video_texts
+
+    try:
+        reader = _ocr()
+    except Exception as e:  # noqa: BLE001
+        print(f"OCR indisponível ({e}): rode pnpm detector:setup", file=sys.stderr)
+        return 1
+    print(f"Lendo {args.video} (1 quadro a cada {args.every:g} s, tudo neste PC)...", file=sys.stderr)
+    items = read_video_texts(video_frames(Path(args.video), fps=max(1.0, 1 / args.every)), reader, every=args.every)
+    for line in format_texts(items, args.search):
+        print(line)
+    return 0
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     from .evaluate import format_table, load_truth, video_frames
     from .packs import find_pack
@@ -436,6 +453,12 @@ def main(argv: list[str] | None = None) -> int:
     bn.add_argument("--game", default="all", choices=["all", "la", "smo"])
     bn.add_argument("--seed", type=int, default=0)
     bn.set_defaults(fn=cmd_bench)
+
+    vt = sub.add_parser("video-texts", help="lista os textos que aparecem numa gravação (para escrever palavras-chave)")
+    vt.add_argument("video")
+    vt.add_argument("--every", type=float, default=1.0, help="segundos entre leituras")
+    vt.add_argument("--search", default="", help="mostra só os textos que contêm isto")
+    vt.set_defaults(fn=cmd_video_texts)
 
     cap = sub.add_parser("capture", help="captura um quadro da placa (calibrador)")
     cap.add_argument("--server", default="http://127.0.0.1:4777")

@@ -5,6 +5,7 @@ import {
   REVERT_WINDOW_MS,
   levelFor,
   seloKind,
+  GLOBAL_SELOS,
   type DetectionType,
   type ProfileExport,
   PROFILE_SCHEMA_ID,
@@ -72,6 +73,44 @@ export function createService({
   art = () => null,
 }: ServiceOptions) {
   const iso = () => now().toISOString();
+  const SESSION_GAP_MS = 10 * 60 * 1000;
+  const MAX_TICK_S = 30;
+  let lastTick: { gameId: string; at: number } | null = null;
+
+  function playOf(gameId: string): { seconds: number; sessions: number; lastSeen: string | null } {
+    const r = db
+      .prepare('SELECT seconds, sessions, last_seen FROM playtime WHERE game_id = ?')
+      .get(gameId) as { seconds: number; sessions: number; last_seen: string | null } | undefined;
+    return { seconds: r?.seconds ?? 0, sessions: r?.sessions ?? 0, lastSeen: r?.last_seen ?? null };
+  }
+
+  /** games played (10 min or a selo), hours of play, selos unlocked and crowns, over the whole collection. */
+  function globalMetrics(): Record<'games' | 'hours' | 'selos' | 'crowns', number> {
+    const ids = [...packs.keys()];
+    const played = new Set<string>([
+      ...(db.prepare('SELECT game_id FROM playtime WHERE seconds >= 600').all() as { game_id: string }[]).map(
+        (r) => r.game_id,
+      ),
+      ...(
+        db.prepare('SELECT DISTINCT game_id FROM unlock WHERE reverted_at IS NULL').all() as {
+          game_id: string;
+        }[]
+      ).map((r) => r.game_id),
+    ]);
+    const seconds = (db.prepare('SELECT COALESCE(SUM(seconds), 0) AS s FROM playtime').get() as { s: number })
+      .s;
+    const selos = (
+      db
+        .prepare(
+          'SELECT COUNT(*) AS n FROM unlock u JOIN selo s ON s.game_id = u.game_id AND s.id = u.selo_id WHERE u.reverted_at IS NULL AND s.active = 1',
+        )
+        .get() as { n: number }
+    ).n;
+    const crowns = (
+      db.prepare('SELECT COUNT(*) AS n FROM game WHERE crown_at IS NOT NULL').get() as { n: number }
+    ).n;
+    return { games: ids.filter((id) => played.has(id)).length, hours: seconds / 3600, selos, crowns };
+  }
 
   function pack(gameId: string): Pack {
     const p = packs.get(gameId);
@@ -119,6 +158,7 @@ export function createService({
   /** How the detector finds a selo: its rule, or the full-screen keywords when the rule is manual. */
   function detectionOf(s: Pack['selos'][number]): DetectionType {
     const type = (s.rule as { type: DetectionType }).type;
+    if (s.playtime) return 'playtime';
     if (type === 'manual' && s.counter) return 'counter';
     return type === 'manual' && s.keywords?.length ? 'keywords' : type;
   }
@@ -173,6 +213,11 @@ export function createService({
       const order = new Map(p.selos.map((s, i) => [s.id, i]));
       const detection = new Map(p.selos.map((s) => [s.id, detectionOf(s)]));
       const targets = new Map(p.selos.filter((s) => s.counter).map((s) => [s.id, s.counter!.target]));
+      const play = playOf(gameId);
+      for (const s of p.selos) {
+        if (s.playtime?.hours !== undefined) targets.set(s.id, s.playtime.hours);
+        else if (s.playtime?.sessions !== undefined) targets.set(s.id, s.playtime.sessions);
+      }
       const aiOn = getSetting(db, 'detectorAiJudge') !== '0';
       const misses = new Map(Object.entries(this.aiFeedback(gameId)));
       const kinds = new Map(p.selos.map((s) => [s.id, seloKind(s)]));
@@ -186,6 +231,12 @@ export function createService({
           }[]
         ).map((c) => [c.selo_id, c.count]),
       );
+      for (const s of p.selos) {
+        if (s.playtime?.hours !== undefined)
+          counts.set(s.id, Math.min(s.playtime.hours, Math.floor(play.seconds / 3600)));
+        else if (s.playtime?.sessions !== undefined)
+          counts.set(s.id, Math.min(s.playtime.sessions, play.sessions));
+      }
       selos.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
       return {
         ...summary(p),
@@ -211,7 +262,10 @@ export function createService({
                   })),
                 }
               : {}),
-            aiReads: aiOn && ['event', 'progress'].includes(kinds.get(s.id) ?? 'event') && (misses.get(s.id) ?? 0) < 2,
+            aiReads:
+              aiOn &&
+              ['event', 'progress'].includes(kinds.get(s.id) ?? 'event') &&
+              (misses.get(s.id) ?? 0) < 2,
             ...(misses.has(s.id) ? { aiMisses: misses.get(s.id)! } : {}),
             ...(targets.has(s.id) ? { count: counts.get(s.id) ?? 0, target: targets.get(s.id)! } : {}),
             unlock: u
@@ -254,6 +308,80 @@ export function createService({
       return { gameId };
     },
 
+    /**
+     * Play time (docs/DETECCAO.md, "Tempo de jogo"): called with every detector status report. While the detector is
+     * reading the capture card ("running") and a game is active, the time since the last report is added to it (at
+     * most 30 s, so a pause never counts); a report after 10 minutes without one starts a new session.
+     */
+    tickPlaytime(state: string) {
+      const t = now().getTime();
+      const gameId = getSetting(db, 'activeGame');
+      if (state !== 'running' || !gameId || !packs.has(gameId)) {
+        lastTick = null;
+        return;
+      }
+      const before = playOf(gameId);
+      let { seconds, sessions } = before;
+      const lastSeen = before.lastSeen ? new Date(before.lastSeen).getTime() : null;
+      if (lastSeen === null || t - lastSeen > SESSION_GAP_MS) sessions += 1;
+      if (lastTick && lastTick.gameId === gameId)
+        seconds += Math.min(MAX_TICK_S, Math.max(0, (t - lastTick.at) / 1000));
+      lastTick = { gameId, at: t };
+      db.prepare(
+        'INSERT INTO playtime (game_id, seconds, sessions, last_seen) VALUES (?, ?, ?, ?) ON CONFLICT(game_id) DO UPDATE SET seconds = excluded.seconds, sessions = excluded.sessions, last_seen = excluded.last_seen',
+      ).run(gameId, seconds, sessions, new Date(t).toISOString());
+
+      const p = pack(gameId);
+      for (const s of p.selos) {
+        if (!s.playtime) continue;
+        const target = s.playtime.hours ?? s.playtime.sessions!;
+        const value = s.playtime.hours !== undefined ? seconds / 3600 : sessions;
+        const shownBefore =
+          s.playtime.hours !== undefined ? Math.floor(before.seconds / 3600) : before.sessions;
+        const shown = Math.min(target, Math.floor(value));
+        if (shown !== Math.min(target, shownBefore))
+          emit({ type: 'counter.updated', data: { gameId, seloId: s.id, count: shown, target } });
+        if (value < target) continue;
+        const done = db
+          .prepare('SELECT 1 FROM unlock WHERE game_id = ? AND selo_id = ? AND reverted_at IS NULL')
+          .get(gameId, s.id);
+        const muted = db
+          .prepare('SELECT 1 FROM muted_selo WHERE game_id = ? AND selo_id = ?')
+          .get(gameId, s.id);
+        if (!done && !muted)
+          this.unlock({ gameId, seloId: s.id, source: 'auto', confidence: 1, via: 'playtime' });
+      }
+      this.checkGlobals();
+    },
+
+    /** Collection-wide selos: progress of each, and when it was earned. */
+    globalList(): Profile['global'] {
+      const m = globalMetrics();
+      const got = new Map(
+        (db.prepare('SELECT id, at FROM global_unlock').all() as { id: string; at: string }[]).map((r) => [
+          r.id,
+          r.at,
+        ]),
+      );
+      return GLOBAL_SELOS.map((g) => ({
+        id: g.id,
+        name: g.name,
+        description: g.description,
+        current: Math.min(g.target, Math.floor(m[g.metric])),
+        target: g.target,
+        unlockedAt: got.get(g.id) ?? null,
+      }));
+    },
+
+    /** Records the collection-wide selos just reached (they are never taken back) and announces them. */
+    checkGlobals() {
+      for (const g of this.globalList()) {
+        if (g.unlockedAt || g.current < g.target) continue;
+        db.prepare('INSERT OR IGNORE INTO global_unlock (id, at) VALUES (?, ?)').run(g.id, iso());
+        emit({ type: 'global.unlocked', data: { id: g.id, name: g.name, description: g.description } });
+      }
+    },
+
     /** Per selo: how many AI unlocks of it were undone. */
     aiFeedback(gameId: string): Record<string, number> {
       const rows = db
@@ -287,15 +415,29 @@ export function createService({
         .prepare('SELECT id FROM unlock WHERE game_id = ? AND selo_id = ? AND reverted_at IS NULL')
         .get(gameId, seloId);
       if (done) return { count: target, target, reached: false, alreadyUnlocked: true };
-      const cur = db.prepare('SELECT count FROM counter WHERE game_id = ? AND selo_id = ?').get(gameId, seloId) as
-        | { count: number }
-        | undefined;
+      const cur = db
+        .prepare('SELECT count FROM counter WHERE game_id = ? AND selo_id = ?')
+        .get(gameId, seloId) as { count: number } | undefined;
       const count = Math.min(target, (cur?.count ?? 0) + 1);
       db.prepare(
         'INSERT INTO counter (game_id, selo_id, count, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(game_id, selo_id) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at',
       ).run(gameId, seloId, count, iso());
       emit({ type: 'counter.updated', data: { gameId, seloId, count, target } });
       return { count, target, reached: count >= target, alreadyUnlocked: false };
+    },
+
+    /** Rule `all`: a selo that lists other selos of the album unlocks once all of them are unlocked. */
+    checkAll(gameId: string) {
+      const p = pack(gameId);
+      const has = (id: string) =>
+        !!db.prepare('SELECT 1 FROM unlock WHERE game_id = ? AND selo_id = ? AND reverted_at IS NULL').get(gameId, id);
+      for (const s of p.selos) {
+        const r = s.rule as { type: string; selos?: string[] };
+        if (r.type !== 'all' || has(s.id)) continue;
+        const muted = db.prepare('SELECT 1 FROM muted_selo WHERE game_id = ? AND selo_id = ?').get(gameId, s.id);
+        if (muted || !(r.selos ?? []).every(has)) continue;
+        this.unlock({ gameId, seloId: s.id, source: 'auto', confidence: 1, via: 'all' });
+      }
     },
 
     unlock(input: {
@@ -308,7 +450,7 @@ export function createService({
       proofPath?: string;
       /** Found by the full-screen keywords: with "confirmar depois" the panel offers a quick undo. */
       review?: boolean;
-      /** What found it: rule, keywords, ai or counter (kept to learn from an undo). */
+      /** What found it: rule, keywords, ai, counter, sequence, all or playtime (kept to learn from an undo). */
       via?: string;
     }) {
       const p = pack(input.gameId);
@@ -342,7 +484,15 @@ export function createService({
           .prepare(
             'INSERT INTO unlock (game_id, selo_id, unlocked_at, source, confidence, proof_path, via) VALUES (?, ?, ?, ?, ?, ?, ?)',
           )
-          .run(input.gameId, input.seloId, iso(), input.source, input.confidence ?? null, proofPath, input.via ?? null);
+          .run(
+            input.gameId,
+            input.seloId,
+            iso(),
+            input.source,
+            input.confidence ?? null,
+            proofPath,
+            input.via ?? null,
+          );
         unlockId = Number(r.lastInsertRowid);
         crowned = updateCrown(input.gameId);
       })();
@@ -369,6 +519,8 @@ export function createService({
         },
       });
       emit({ type: 'progress.updated', data: { gameId: p.id, progress: pr } });
+      this.checkGlobals();
+      this.checkAll(p.id);
       // Candidates for a selo that is now unlocked no longer need an answer.
       const stale = db
         .prepare("SELECT id FROM candidate WHERE game_id = ? AND selo_id = ? AND status = 'pending'")
@@ -417,8 +569,19 @@ export function createService({
       db.transaction(() => {
         db.prepare('UPDATE unlock SET reverted_at = ? WHERE id = ?').run(iso(), unlockId);
         // An undone AI unlock is a lesson: the detector becomes stricter about this selo (docs/DETECCAO.md).
+        // An undone play-time selo stays off: the time keeps growing and would award it again at once.
+        // The same for a selo of rule `all`: its list is still complete and would award it again at once.
+        if (u.via === 'playtime' || u.via === 'all')
+          db.prepare('INSERT OR IGNORE INTO muted_selo (game_id, selo_id) VALUES (?, ?)').run(
+            u.game_id,
+            u.selo_id,
+          );
         if (u.via === 'ai')
-          db.prepare('INSERT INTO ai_feedback (game_id, selo_id, at) VALUES (?, ?, ?)').run(u.game_id, u.selo_id, iso());
+          db.prepare('INSERT INTO ai_feedback (game_id, selo_id, at) VALUES (?, ?, ?)').run(
+            u.game_id,
+            u.selo_id,
+            iso(),
+          );
         // An undone total starts over, or the next event would unlock it again at once.
         db.prepare('DELETE FROM counter WHERE game_id = ? AND selo_id = ?').run(u.game_id, u.selo_id);
         updateCrown(u.game_id);
@@ -508,6 +671,8 @@ export function createService({
         levelNext: lv.next,
         byRarity,
         crowns,
+        playHours: Math.round(globalMetrics().hours * 10) / 10,
+        global: this.globalList(),
         recent: rows
           .filter((r) => packs.has(r.game_id))
           .slice(0, 10)

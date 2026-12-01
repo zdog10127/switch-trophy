@@ -1,4 +1,6 @@
-# Troféus Switch
+# Constellate
+
+_(antes chamado Troféus Switch e Selado)_
 
 Sistema pessoal de conquistas para jogos do Nintendo Switch e Switch 2. Ele assiste a gameplay pela placa de captura dentro do OBS, cola **selos** num **álbum** por jogo e entrega uma **coroa** quando o álbum fica completo. Tudo aparece na live como overlay e num perfil local.
 

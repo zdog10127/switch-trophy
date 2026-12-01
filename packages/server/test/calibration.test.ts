@@ -160,7 +160,10 @@ describe('calibrator', () => {
         (x: { rule: { type: string }; counter?: unknown; keywords?: unknown }) =>
           x.rule.type === 'ocr' || x.counter || x.keywords,
       ).length;
-      expect(game.automatic).toBe(drafts + 1);
+      // the play-time selos the server adds to every album are automatic as well
+      const playtime = game.selos.filter((x: { detection: string }) => x.detection === 'playtime').length;
+      expect(playtime).toBe(5);
+      expect(game.automatic).toBe(drafts + playtime + 1);
       expect(game.selos.find((x: { id: string }) => x.id === 'escalador').detection).toBe('template');
     },
     60_000,

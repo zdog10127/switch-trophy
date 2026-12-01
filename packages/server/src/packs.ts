@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { packSchema, type Pack } from '@trofeus/shared';
+import { packSchema, withPlaytimeSelos, type Pack } from '@trofeus/shared';
 import type { DB } from './db';
 
 export interface LoadedPacks {
@@ -32,7 +32,7 @@ export function loadPacks(packsDir: string): LoadedPacks {
       } else if (packs.has(parsed.data.id)) {
         errors.push({ dir: d.name, message: `id repetido: ${parsed.data.id}` });
       } else {
-        packs.set(parsed.data.id, parsed.data);
+        packs.set(parsed.data.id, withPlaytimeSelos(parsed.data));
         dirs.set(parsed.data.id, d.name);
       }
     } catch (e) {

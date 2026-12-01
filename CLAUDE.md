@@ -1,10 +1,10 @@
-# CLAUDE.md — Troféus Switch
+# CLAUDE.md — Constellate (antes Troféus Switch)
 
 Leia isto antes de qualquer tarefa. Os detalhes estão em `docs/`.
 
 ## O produto em uma frase
 
-App local que lê a gameplay do Switch direto da placa de captura (aberta pelo hub), desbloqueia selos próprios em tempo real, mostra o pop-up na live pelo overlay do OBS e guarda tudo num álbum por jogo, com uma coroa para quem completa o álbum.
+Constellate: app local que lê a gameplay do Switch direto da placa de captura (aberta pelo hub), acende estrelas próprias em tempo real (os "selos" no código), mostra o pop-up na live pelo overlay do OBS e guarda tudo no céu de cada jogo (o álbum), com a constelação (a coroa) para quem completa o céu.
 
 ## Stack
 
@@ -39,7 +39,7 @@ packs/              um diretório por jogo (já existem 11)
 3. **Manual sempre existe.** Todo selo pode ser marcado ou desfeito pelo painel do celular.
 4. **Motor genérico.** O motor não conhece nenhum jogo. Tudo que é específico vive em `packs/<id>/`.
 5. **Arte original, sem assets dos jogos.** O repositório não inclui logos, sprites, ícones, capas ou qualquer arte da Nintendo ou dos jogos. Os selos usam os símbolos de `design/medal.js`. As imagens de referência para template matching (`packs/<id>/refs/`) são geradas pelo próprio usuário com o calibrador, ficam no `.gitignore` e nunca são distribuídas.
-6. **Vocabulário próprio.** Selo, álbum, raridade (comum, rara, lendária) e coroa. Não usar "troféu de platina/ouro/prata/bronze".
+6. **Vocabulário próprio.** Na interface: **estrela** (cada conquista), **céu** (o álbum de um jogo), raridade (comum, rara, lendária) e **constelação** (a coroa, ao completar o céu). No código os nomes antigos continuam (`selo`, `album`, `crown`). Não usar "troféu de platina/ouro/prata/bronze".
 7. **Sem servidor próprio na nuvem.** A única conta é o login com GitHub para publicar o perfil num Gist do usuário (ver `docs/CONTAS.md`). A única peça na nuvem é o login (funções da Vercel em `apps/site/api`, ou o Worker opcional em `workers/github-oauth`, mesmo código), que só troca o código pelo token e não guarda nada. Nada de banco de dados, senhas próprias ou dados de outras pessoas guardados pelo projeto.
 
 ## Como trabalhar

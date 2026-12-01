@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nova identidade — propostas</title>
+<style>
+  :root {
+    --bg: #0d0f17; --panel: #161a26; --line: #262c3d; --ink: #eef1f8; --sub: #9aa3b8;
+    --a: #ffd36e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .intro { color: var(--sub); max-width: 760px; margin: 0 0 28px; }
+  .dir { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; margin: 0 0 26px; }
+  .dir-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .dir-head .meta { flex: 1; min-width: 240px; }
+  .dir-head h2 { margin: 0; font-size: 24px; letter-spacing: .01em; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+  .rec { color: #0d0f17; background: var(--a); border-radius: 999px; padding: 2px 10px; margin-left: 8px; }
+  .why { color: var(--sub); margin: 4px 0 0; }
+  .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .row { grid-template-columns: 1fr; } }
+  .box { border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
+  .box h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+  .tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center; font-size: 12px; color: var(--sub); }
+  .tiers figure { margin: 0; }
+  .tiers svg { width: 100%; max-width: 110px; height: auto; display: block; margin: 0 auto 4px; }
+  .mock { position: relative; border-radius: 12px; overflow: hidden; min-height: 300px; }
+  .vocab { margin: 12px 0 0; font-size: 13px; color: var(--sub); }
+  .vocab b { color: var(--ink); }
+  ul.notes { margin: 8px 0 0; padding-left: 18px; color: var(--sub); font-size: 13px; }
+  /* toasts */
+  .toast { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 12px; min-width: 250px; }
+  .toast .k { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .toast .n { font-size: 17px; font-weight: 800; }
+  .toast .d { font-size: 12px; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nova identidade do projeto: três direções</h1>
+  <p class="intro">
+    Cada direção traz um nome em inglês, a logo, o colecionável no lugar do "selo" (nas quatro raridades e bloqueado),
+    um pedaço do álbum e o pop-up da live. Tudo é arte própria, sem nada dos jogos. A interface continua em português do
+    Brasil; muda só o nome do produto e o objeto que se coleciona.
+  </p>
+
+  <!-- ===================== A: CONSTELLATE ===================== -->
+  <section class="dir" style="background: radial-gradient(120% 120% at 100% 0%, #1b2350 0%, #0b1026 55%); border-color:#28305c">
+    <div class="dir-head">
+      <svg width="74" height="74" viewBox="0 0 100 100" aria-label="Logo Constellate">
+        <defs><radialGradient id="la" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="50" cy="50" r="46" fill="#0b1026" stroke="#3b4580" stroke-width="2"/>
+        <g stroke="#8fa2ff" stroke-width="2" stroke-opacity=".7" fill="none">
+          <path d="M28 66 L40 40 L60 34 L72 56 L56 70"/>
+        </g>
+        <g fill="#cfd8ff"><circle cx="28" cy="66" r="3"/><circle cx="40" cy="40" r="3.4"/><circle cx="72" cy="56" r="3"/><circle cx="56" cy="70" r="2.6"/></g>
+        <circle cx="60" cy="34" r="12" fill="url(#la)"/>
+        <path d="M60 22 L63 31 L72 34 L63 37 L60 46 L57 37 L48 34 L57 31Z" fill="#fff6d6"/>
+      </svg>
+      <div class="meta">
+        <span class="tag">Direção A</span><span class="tag rec">Recomendada</span>
+        <h2 style="font-family: 'Trebuchet MS', system-ui; letter-spacing:.04em">Constellate</h2>
+        <p class="why">Cada jogo é um céu, e cada conquista é uma estrela que acende ao vivo. Completar o álbum liga as estrelas e desenha a constelação do jogo (a coroa). Ninguém usa isso em app de conquistas, e o "acender" funciona muito bem na live.</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="box" style="background:#0b1026; border-color:#28305c">
+        <h3>A estrela nas raridades</h3>
+        <div class="tiers">
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#8fb4ff" opacity=".18"/><path d="M50 26 L55 45 L74 50 L55 55 L50 74 L45 55 L26 50 L45 45Z" fill="#e8efff"/></svg>
+            Comum
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#5ee1ff" opacity=".16"/><circle cx="50" cy="50" r="26" fill="none" stroke="#5ee1ff" stroke-opacity=".6" stroke-width="1.5"/><path d="M50 18 L55 43 L80 38 L58 50 L80 62 L55 57 L50 82 L45 57 L20 62 L42 50 L20 38 L45 43Z" fill="#dffaff"/></svg>
+            Rara
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><defs><radialGradient id="ag" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7da"/><stop offset=".35" stop-color="#ffd36e" stop-opacity=".7"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#ag)"/><path d="M50 6 L52 48 L94 50 L52 52 L50 94 L48 52 L6 50 L48 48Z" fill="#fff3c4" opacity=".9"/><path d="M50 26 L56 44 L74 50 L56 56 L50 74 L44 56 L26 50 L44 44Z" fill="#fff"/></svg>
+            Lendária
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#121a44" stroke="#ffd36e" stroke-width="2"/><g stroke="#ffd36e" stroke-width="1.6" fill="none" stroke-opacity=".85"><path d="M24 64 L36 38 L52 30 L66 42 L76 66 L52 74 Z M52 30 L52 74"/></g><g fill="#fff3c4"><circle cx="24" cy="64" r="3"/><circle cx="36" cy="38" r="3"/><circle cx="52" cy="30" r="4"/><circle cx="66" cy="42" r="3"/><circle cx="76" cy="66" r="3"/><circle cx="52" cy="74" r="3"/></g><path d="M38 20 l4 -8 4 6 4 -8 4 8 4 -6 4 8z" fill="#ffd36e"/></svg>
+            Coroa (constelação)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="4" fill="#3b4580"/><circle cx="50" cy="50" r="14" fill="none" stroke="#3b4580" stroke-dasharray="3 4"/></svg>
+            Ainda não
+          </figure>
+        </div>
+        <p class="vocab">Vocabulário: <b>estrela</b> (no lugar de selo), <b>céu</b> ou <b>constelação</b> (álbum), <b>coroa</b> vira <b>constelação completa</b>. Raridade continua comum, rara e lendária.</p>
+      </div>
+      <div class="box mock" style="background: radial-gradient(90% 80% at 30% 20%, #1d2a6b 0%, #0b1026 60%, #070a1a 100%); border-color:#28305c">
+        <h3 style="position:relative">Álbum: o céu de Mario Kart</h3>
+        <svg viewBox="0 0 520 250" style="width:100%;height:auto;position:relative">
+          <g fill="#ffffff" opacity=".35"><circle cx="20" cy="30" r="1"/><circle cx="90" cy="200" r="1.2"/><circle cx="160" cy="40" r=".8"/><circle cx="300" cy="18" r="1"/><circle cx="470" cy="70" r="1"/><circle cx="420" cy="220" r=".9"/><circle cx="240" cy="230" r="1.1"/><circle cx="500" cy="160" r=".8"/></g>
+          <g fill="none" stroke="#8fa2ff" stroke-opacity=".65" stroke-width="1.6"><path d="M70 170 L130 110 L210 90 L280 120"/></g>
+          <g fill="none" stroke="#3b4580" stroke-width="1.2" stroke-dasharray="4 5"><path d="M280 120 L350 80 L430 110 L400 180 L320 190 L280 120"/></g>
+          <g><circle cx="70" cy="170" r="14" fill="#8fb4ff" opacity=".18"/><path d="M70 160 L73 167 L80 170 L73 173 L70 180 L67 173 L60 170 L67 167Z" fill="#e8efff"/>
+             <circle cx="130" cy="110" r="16" fill="#5ee1ff" opacity=".18"/><path d="M130 98 L133 107 L142 110 L133 113 L130 122 L127 113 L118 110 L127 107Z" fill="#dffaff"/>
+             <circle cx="210" cy="90" r="22" fill="#ffd36e" opacity=".22"/><path d="M210 74 L214 86 L226 90 L214 94 L210 106 L206 94 L194 90 L206 86Z" fill="#fff"/>
+             <circle cx="280" cy="120" r="14" fill="#8fb4ff" opacity=".18"/><path d="M280 110 L283 117 L290 120 L283 123 L280 130 L277 123 L270 120 L277 117Z" fill="#e8efff"/></g>
+          <g fill="#3b4580"><circle cx="350" cy="80" r="3.5"/><circle cx="430" cy="110" r="3.5"/><circle cx="400" cy="180" r="3.5"/><circle cx="320" cy="190" r="3.5"/></g>
+          <g font-family="Inter, system-ui" font-size="11" fill="#cfd8ff"><text x="58" y="198">Primeira Corrida</text><text x="150" y="70">Taça Perfeita</text><text x="292" y="145">Pódio</text></g>
+          <text x="24" y="238" font-family="Inter, system-ui" font-size="12" fill="#9aa3b8">4 de 8 estrelas · a constelação aparece quando você acender todas</text>
+        </svg>
+        <div class="toast" style="background: rgba(10,14,40,.92); border:1px solid #3b4580; color:#eef1f8; box-shadow:0 0 30px rgba(255,211,110,.25)">
+          <svg width="54" height="54" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#ag)"/><path d="M50 26 L56 44 L74 50 L56 56 L50 74 L44 56 L26 50 L44 44Z" fill="#fff"/></svg>
+          <div><div class="k" style="color:#ffd36e">Estrela lendária acesa!</div><div class="n">Taça Perfeita</div><div class="d">Vença as 4 corridas de uma taça</div></div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Na live: a estrela "nasce" com um brilho e um traço de luz até a constelação; ao completar, as linhas se desenham e a figura do jogo aparece.</li>
+      <li>Cada jogo ganha uma constelação própria (forma e cores do tema), feita por nós, sem nada dos jogos.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== B: PINNED ===================== -->
+  <section class="dir" style="background: linear-gradient(160deg, #2a1e1a 0%, #17110f 70%); border-color:#3d2c26">
+    <div class="dir-head">
+      <svg width="74" height="74" viewBox="0 0 100 100" aria-label="Logo Pinned">
+        <circle cx="50" cy="52" r="40" fill="#d9d4cc"/><circle cx="50" cy="52" r="34" fill="#e8463a"/>
+        <path d="M38 72 V34 h14 a12 12 0 0 1 0 24 h-14" fill="none" stroke="#fff6ea" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="74" cy="26" r="7" fill="#c8c2b8" stroke="#8d867b" stroke-width="2"/>
+      </svg>
+      <div class="meta">
+        <span class="tag">Direção B</span>
+        <h2 style="font-family: Georgia, serif">Pinned</h2>
+        <p class="why">Cada conquista é um broche esmaltado, preso num painel de feltro por jogo. É um colecionável de verdade, que a cultura de stream adora, e a raridade aparece no acabamento: esmalte fosco, com glitter ou holográfico.</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="box" style="background:#1d1513; border-color:#3d2c26">
+        <h3>O broche nas raridades</h3>
+        <div class="tiers">
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#cfc8bd"/><circle cx="50" cy="52" r="29" fill="#3f9d6b"/><path d="M38 60 l12 -22 12 22z" fill="#f3eee6"/><ellipse cx="42" cy="40" rx="9" ry="4" fill="#fff" opacity=".25"/></svg>
+            Comum (fosco)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><defs><pattern id="gl" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#fff" opacity=".7"/><circle cx="4" cy="4" r=".6" fill="#bfe8ff" opacity=".8"/></pattern></defs><path d="M50 16 L82 34 V68 L50 86 L18 68 V34Z" fill="#cfc8bd"/><path d="M50 22 L76 37 V65 L50 80 L24 65 V37Z" fill="#3a6fe0"/><path d="M50 22 L76 37 V65 L50 80 L24 65 V37Z" fill="url(#gl)"/><path d="M50 36 l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1z" fill="#f3eee6"/></svg>
+            Rara (glitter)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><defs><linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#9ae7ff"/><stop offset=".55" stop-color="#c7ff9a"/><stop offset=".8" stop-color="#ffd59a"/><stop offset="1" stop-color="#d59aff"/></linearGradient></defs><path d="M50 10 L61 37 L90 39 L67 57 L75 86 L50 70 L25 86 L33 57 L10 39 L39 37Z" fill="#cfc8bd"/><path d="M50 18 L58 40 L81 42 L63 56 L69 79 L50 66 L31 79 L37 56 L19 42 L42 40Z" fill="url(#holo)"/><path d="M40 30 L60 70" stroke="#fff" stroke-width="5" opacity=".35"/></svg>
+            Lendária (holo)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><path d="M20 26 h60 v34 c0 16-14 26-30 32 c-16-6-30-16-30-32z" fill="#cfc8bd"/><path d="M26 31 h48 v28 c0 12-11 20-24 25 c-13-5-24-13-24-25z" fill="#2a2140"/><path d="M34 54 l4 -16 8 9 4 -12 4 12 8 -9 4 16z" fill="url(#holo)"/><rect x="34" y="56" width="32" height="5" rx="2" fill="url(#holo)"/></svg>
+            Coroa (brasão)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="32" fill="none" stroke="#5a463e" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="52" r="3" fill="#5a463e"/></svg>
+            Ainda não (furinho)
+          </figure>
+        </div>
+        <p class="vocab">Vocabulário: <b>broche</b> (no lugar de selo), <b>painel</b> (álbum), <b>coroa</b> vira <b>brasão</b>.</p>
+      </div>
+      <div class="box mock" style="background: #3a2a24; background-image: radial-gradient(#4a372f 1px, transparent 1px); background-size: 7px 7px; border-color:#3d2c26">
+        <h3 style="position:relative">Álbum: o painel de feltro</h3>
+        <svg viewBox="0 0 520 220" style="width:100%;height:auto">
+          <g transform="translate(40 30) rotate(-6)"><circle r="30" fill="#cfc8bd"/><circle r="25" fill="#3f9d6b"/><path d="M-10 8 l10-18 10 18z" fill="#f3eee6"/></g>
+          <g transform="translate(140 70) rotate(5)"><path d="M0 -34 L29 -17 V17 L0 34 L-29 17 V-17Z" fill="#cfc8bd"/><path d="M0 -28 L24 -14 V14 L0 28 L-24 14 V-14Z" fill="#3a6fe0"/><path d="M0 -28 L24 -14 V14 L0 28 L-24 14 V-14Z" fill="url(#gl)"/></g>
+          <g transform="translate(250 40) rotate(-3)"><path d="M0 -36 L11 -9 L40 -7 L17 11 L25 40 L0 24 L-25 40 L-17 11 L-40 -7 L-11 -9Z" fill="#cfc8bd"/><path d="M0 -28 L8 -6 L31 -4 L13 10 L19 33 L0 20 L-19 33 L-13 10 L-31 -4 L-8 -6Z" fill="url(#holo)"/></g>
+          <g fill="none" stroke="#6b5348" stroke-width="2" stroke-dasharray="4 4"><circle cx="360" cy="80" r="28"/><circle cx="460" cy="40" r="28"/><circle cx="90" cy="170" r="28"/><circle cx="200" cy="170" r="28"/></g>
+          <g fill="#6b5348"><circle cx="360" cy="80" r="3"/><circle cx="460" cy="40" r="3"/><circle cx="90" cy="170" r="3"/><circle cx="200" cy="170" r="3"/></g>
+        </svg>
+        <div class="toast" style="background:#f6efe4; color:#2a1e1a; box-shadow:0 10px 30px rgba(0,0,0,.4)">
+          <svg width="54" height="54" viewBox="0 0 100 100"><path d="M50 10 L61 37 L90 39 L67 57 L75 86 L50 70 L25 86 L33 57 L10 39 L39 37Z" fill="#cfc8bd"/><path d="M50 18 L58 40 L81 42 L63 56 L69 79 L50 66 L31 79 L37 56 L19 42 L42 40Z" fill="url(#holo)"/></svg>
+          <div><div class="k" style="color:#c2410c">Broche lendário!</div><div class="n">Taça Perfeita</div><div class="d">Vença as 4 corridas de uma taça</div></div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Na live: o broche cai e é espetado no painel com um "tic" metálico; o holográfico brilha quando a luz passa.</li>
+      <li>Formatos recortados (escudo, estrela, hexágono) ajudam a reconhecer a raridade de longe.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== C: PATCHED ===================== -->
+  <section class="dir" style="background: linear-gradient(160deg, #13261f 0%, #0d1714 70%); border-color:#22392f">
+    <div class="dir-head">
+      <svg width="74" height="74" viewBox="0 0 100 100" aria-label="Logo Patched">
+        <rect x="12" y="12" width="76" height="76" rx="18" fill="#1f6b52"/>
+        <rect x="18" y="18" width="64" height="64" rx="14" fill="none" stroke="#e9f5ec" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <path d="M36 70 V32 h14 a11 11 0 0 1 0 22 h-14" fill="none" stroke="#f6d365" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="meta">
+        <span class="tag">Direção C</span>
+        <h2 style="font-family: 'Arial Rounded MT Bold', system-ui">Patched</h2>
+        <p class="why">Cada conquista é um patch bordado, costurado numa jaqueta de aventureiro por jogo. Tem um visual quente, de fã-clube, e a raridade aparece na linha: comum, com linha metálica e com linha que brilha.</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="box" style="background:#10201a; border-color:#22392f">
+        <h3>O patch nas raridades</h3>
+        <div class="tiers">
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#2f7a5d"/><circle cx="50" cy="50" r="31" fill="none" stroke="#e9f5ec" stroke-width="2" stroke-dasharray="3 3"/><path d="M38 58 l12 -22 12 22z" fill="#e9f5ec"/></svg>
+            Comum
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><rect x="16" y="20" width="68" height="60" rx="10" fill="#28457e"/><rect x="20" y="24" width="60" height="52" rx="8" fill="none" stroke="#c9d3e6" stroke-width="2.2" stroke-dasharray="3 2.5"/><path d="M50 34 l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1z" fill="#c9d3e6"/></svg>
+            Rara (linha metálica)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><path d="M50 12 L84 32 V68 L50 88 L16 68 V32Z" fill="#3b1f5c"/><path d="M50 18 L79 35 V65 L50 82 L21 65 V35Z" fill="none" stroke="#f6d365" stroke-width="2.4" stroke-dasharray="3 2.5"/><path d="M50 30 l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#b8ffda"/><circle cx="50" cy="50" r="30" fill="#b8ffda" opacity=".12"/></svg>
+            Lendária (brilha)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><path d="M10 50 C10 26 28 12 50 12 C72 12 90 26 90 50 C90 74 72 88 50 88 C28 88 10 74 10 50Z" fill="#7a1f2b"/><path d="M16 50 C16 30 31 18 50 18 C69 18 84 30 84 50 C84 70 69 82 50 82 C31 82 16 70 16 50Z" fill="none" stroke="#f6d365" stroke-width="2.4" stroke-dasharray="3 2.5"/><path d="M32 58 l4 -18 9 10 5 -14 5 14 9 -10 4 18z" fill="#f6d365"/></svg>
+            Coroa (patch das costas)
+          </figure>
+          <figure>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="33" fill="none" stroke="#2e4a3f" stroke-width="2" stroke-dasharray="3 3"/></svg>
+            Ainda não (contorno)
+          </figure>
+        </div>
+        <p class="vocab">Vocabulário: <b>patch</b> (no lugar de selo), <b>jaqueta</b> (álbum), <b>coroa</b> vira <b>patch das costas</b>.</p>
+      </div>
+      <div class="box mock" style="background: linear-gradient(180deg,#24384f,#1a2a3c); border-color:#22392f">
+        <h3 style="position:relative">Álbum: a jaqueta</h3>
+        <svg viewBox="0 0 520 220" style="width:100%;height:auto">
+          <path d="M150 20 L210 10 L260 40 L310 10 L370 20 L430 80 L400 110 L370 90 V210 H150 V90 L120 110 L90 80Z" fill="#2c4a6b" stroke="#16273a" stroke-width="3"/>
+          <path d="M260 40 V210" stroke="#16273a" stroke-width="2" stroke-dasharray="6 4"/>
+          <g transform="translate(205 90)"><circle r="24" fill="#2f7a5d"/><circle r="20" fill="none" stroke="#e9f5ec" stroke-dasharray="3 3"/></g>
+          <g transform="translate(320 85) rotate(6)"><rect x="-24" y="-20" width="48" height="40" rx="8" fill="#28457e"/><rect x="-20" y="-16" width="40" height="32" rx="6" fill="none" stroke="#c9d3e6" stroke-dasharray="3 2.5"/></g>
+          <g transform="translate(215 160) rotate(-5)"><path d="M0 -26 L22 -13 V13 L0 26 L-22 13 V-13Z" fill="#3b1f5c"/><path d="M0 -21 L18 -10 V10 L0 21 L-18 10 V-10Z" fill="none" stroke="#f6d365" stroke-dasharray="3 2.5"/></g>
+          <g fill="none" stroke="#5f7d9b" stroke-width="2" stroke-dasharray="3 3"><circle cx="310" cy="160" r="22"/></g>
+        </svg>
+        <div class="toast" style="background:#f3efe6; color:#13261f; box-shadow:0 10px 30px rgba(0,0,0,.4)">
+          <svg width="54" height="54" viewBox="0 0 100 100"><path d="M50 12 L84 32 V68 L50 88 L16 68 V32Z" fill="#3b1f5c"/><path d="M50 30 l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#b8ffda"/></svg>
+          <div><div class="k" style="color:#1f6b52">Patch lendário!</div><div class="n">Taça Perfeita</div><div class="d">Vença as 4 corridas de uma taça</div></div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Na live: o patch é "costurado" com um ponto correndo pela borda até fechar.</li>
+      <li>Textura de tecido e borda de pesponto dão um ar artesanal e quente.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

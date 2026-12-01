@@ -54,7 +54,7 @@ const unlockBody = z.object({
   confidence: z.number().min(0).max(1).optional(),
   proof: z.string().optional(),
   /** "keywords" = found by the full-screen keyword reading (docs/DETECCAO.md). */
-  via: z.enum(['rule', 'keywords', 'ai']).optional(),
+  via: z.enum(['rule', 'keywords', 'ai', 'sequence']).optional(),
 });
 const sessionBody = z.object({ gameId: z.string().nullable() });
 const candidateBody = z.object({
@@ -102,7 +102,7 @@ const calSaveBody = z.object({
   stableFrames: z.number().int().min(1).max(10).default(2),
   cooldownSec: z.number().int().min(0).max(3600).default(30),
 });
-const preferencesBody = z.object({ artStyle: z.enum(['icones', 'vetor', 'pixel']).optional() });
+const preferencesBody = z.object({ artStyle: z.enum(['estrela', 'postal', 'icones', 'vetor', 'pixel']).optional() });
 const detectorConfigBody = z.object({
   frameSource: z.enum(['browser', 'obs']).optional(),
   captureDeviceId: z.string().max(200).optional(),
@@ -348,7 +348,7 @@ export async function buildApp(opts: AppOptions) {
   // Display preferences shared by hub, overlay and panel.
   const preferences = (): Preferences => ({
     artStyle:
-      (['icones', 'vetor', 'pixel'] as const).find((s) => s === getSetting(db, 'artStyle')) ?? 'icones',
+      (['estrela', 'postal', 'icones', 'vetor', 'pixel'] as const).find((s) => s === getSetting(db, 'artStyle')) ?? 'estrela',
   });
   app.get('/api/preferences', async () => preferences());
   app.put('/api/preferences', async (req) => {
@@ -555,7 +555,9 @@ export async function buildApp(opts: AppOptions) {
   app.get('/api/detector/status', async () => detector.status());
   app.post('/api/detector/status', async (req) => {
     localOnly(req);
-    return detector.report(detectorReport.parse(req.body));
+    const body = detectorReport.parse(req.body);
+    service.tickPlaytime(body.state); // play time: the detector reports every few seconds while it reads the card
+    return detector.report(body);
   });
   app.get('/api/detector/config', async (req) => {
     localOnly(req);

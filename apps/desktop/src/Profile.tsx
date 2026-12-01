@@ -100,7 +100,60 @@ export function Profile({
           </span>
           <span className="muted">Uma por álbum completo</span>
         </div>
+        <div className="card">
+          <h2>Tempo de jogo</h2>
+          <span className="big">
+            {p.playHours.toLocaleString('pt-BR')}
+            <span className="big-sub"> h</span>
+          </span>
+          <span className="muted">Com o jogo na tela e a placa ligada</span>
+        </div>
       </div>
+
+      <section className="card">
+        <h2>Selos da coleção</h2>
+        <p className="muted" style={{ margin: 0 }}>
+          Valem para todos os álbuns juntos: jogos jogados, horas, selos colados e coroas.
+        </p>
+        <ul className="global-list">
+          {p.global.map((g) => {
+            const pct = Math.min(100, Math.floor((g.current * 100) / g.target));
+            return (
+              <li key={g.id} className={g.unlockedAt ? 'is-got' : ''}>
+                <span className="global-medal" aria-hidden="true">
+                  <Selo
+                    tier={g.unlockedAt ? 'lendaria' : 'comum'}
+                    glyph="trofeu"
+                    state={g.unlockedAt ? 'obtido' : 'bloqueado'}
+                    size={44}
+                  />
+                </span>
+                <span className="global-text">
+                  <strong>{g.name}</strong>
+                  <span className="muted">{g.description}</span>
+                  {g.unlockedAt ? (
+                    <span className="global-when">Conquistado em {fmtDate(g.unlockedAt)}</span>
+                  ) : (
+                    <span
+                      className="prog"
+                      role="progressbar"
+                      aria-label={`${g.current} de ${g.target}`}
+                      aria-valuemin={0}
+                      aria-valuemax={g.target}
+                      aria-valuenow={g.current}
+                    >
+                      <span style={{ width: `${pct}%` }} />
+                    </span>
+                  )}
+                </span>
+                <span className="global-count">
+                  {g.current}/{g.target}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <div className="cards wide">
         <section className="card">
@@ -129,28 +182,39 @@ export function Profile({
         </section>
 
         <section className="card">
-          <h2>Coroas conquistadas</h2>
-          {p.crowns.length === 0 && <p className="muted">Complete um álbum para ganhar a primeira coroa.</p>}
-          <div className="list">
-            {p.crowns.map((c) => (
-              <button key={c.gameId} type="button" className="list-item" onClick={() => onOpen(c.gameId)}>
-                <Selo
-                  tier="coroa"
-                  glyph="trofeu"
-                  theme={games.find((g) => g.id === c.gameId)?.theme}
-                  emblem={games.find((g) => g.id === c.gameId)?.crown.emblem}
-                  art={games.find((g) => g.id === c.gameId)?.crownArt}
-                  size={48}
-                />
-                <span className="t">
-                  <span className="name">{c.name}</span>
-                  <span className="muted">
-                    {c.title} · {fmtDate(c.at)}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <h2>Estante de coroas</h2>
+          <p className="muted">
+            {p.crowns.length === 0
+              ? 'Uma coroa por álbum completo. Os espaços vazios esperam a sua.'
+              : `${p.crowns.length} de ${games.length} coroas. Os espaços vazios esperam as próximas.`}
+          </p>
+          <ul className="crown-shelf">
+            {[...games]
+              .sort((a, b) => Number(!!b.crownAt) - Number(!!a.crownAt) || b.got / b.total - a.got / a.total)
+              .map((g) => (
+                <li key={g.id}>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(g.id)}
+                    aria-label={`${g.title}: ${g.crownAt ? 'coroa conquistada' : `${g.got} de ${g.total} selos`}`}
+                  >
+                    <Selo
+                      tier="coroa"
+                      glyph="trofeu"
+                      theme={g.theme}
+                      emblem={g.crown.emblem}
+                      art={g.crownArt}
+                      state={g.crownAt ? 'obtido' : 'bloqueado'}
+                      size={72}
+                    />
+                    <span className="crown-shelf-name">{g.title}</span>
+                    <span className="crown-shelf-sub">
+                      {g.crownAt ? fmtDate(g.crownAt) : `${Math.round((100 * g.got) / g.total)}%`}
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
 
           <h2 style={{ marginTop: 10 }}>Álbuns em andamento</h2>
           {started.length === 0 && <p className="muted">Nenhum álbum começado.</p>}

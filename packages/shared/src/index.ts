@@ -6,3 +6,5 @@ export * from './profileExport';
 export * from './sharedRules';
 export * from './autoPack';
 export * from './seloKind';
+export * from './playtime';
+export * from './brand';

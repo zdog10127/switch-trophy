@@ -2,7 +2,7 @@ import type { Category, Emblem, Glyph, Rarity, Theme } from './pack';
 import type { SeloKind } from './seloKind';
 
 /** 'keywords' = no rule of its own, found by the full-screen keyword reading (docs/DETECCAO.md). */
-export type DetectionType = 'manual' | 'template' | 'ocr' | 'counter' | 'sequence' | 'keywords';
+export type DetectionType = 'manual' | 'template' | 'ocr' | 'counter' | 'sequence' | 'all' | 'keywords' | 'playtime';
 
 export type UnlockSource = 'auto' | 'confirmed' | 'manual';
 
@@ -75,6 +75,10 @@ export interface Profile {
   levelNext: number;
   byRarity: Record<Rarity, number>;
   crowns: { gameId: string; title: string; name: string; at: string }[];
+  /** Total time the app saw any game on screen, in hours. */
+  playHours: number;
+  /** Collection-wide selos (GLOBAL_SELOS) with progress. */
+  global: { id: string; name: string; description: string; current: number; target: number; unlockedAt: string | null }[];
   recent: {
     gameId: string;
     seloId: string;
@@ -127,6 +131,7 @@ export type ServerEvent =
     }
   | { type: 'progress.updated'; data: { gameId: string; progress: Progress } }
   | { type: 'counter.updated'; data: { gameId: string; seloId: string; count: number; target: number } }
+  | { type: 'global.unlocked'; data: { id: string; name: string; description: string } }
   | { type: 'game.changed'; data: { gameId: string | null } }
   | {
       /** The detector recognised the game's menu and switched the active game. */
@@ -167,7 +172,7 @@ export type ServerEvent =
 
 export interface Preferences {
   /** How built-in selos are drawn everywhere (hub, overlay, panel). */
-  artStyle: 'icones' | 'vetor' | 'pixel';
+  artStyle: 'estrela' | 'postal' | 'icones' | 'vetor' | 'pixel';
 }
 
 export type CandidateStatus = 'pending' | 'accepted' | 'rejected' | 'expired';

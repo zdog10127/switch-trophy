@@ -1,4 +1,5 @@
 export { Selo, type SeloProps } from './Selo';
+export { Logo, LOGO_SVG } from './Logo';
 export {
   Celebration,
   useCelebrationQueue,
@@ -21,6 +22,8 @@ export {
   type SoundCue,
 } from './sound';
 export { pixelMedal } from './pixel.js';
+export { stampSvg } from './stamp';
+export { starSvg, constellation } from './star';
 export { getArtStyle, setArtStyle, useArtStyle, type ArtStyle } from './artStyle';
 export { GAME_ICONS } from './game-icons-data.js';
 export {

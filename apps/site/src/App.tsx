@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { profileExportSchema, type ProfileExport } from '@trofeus/shared';
+import { APP_NAME, profileExportSchema, type ProfileExport } from '@trofeus/shared';
 import {
   fetchUser,
   findProfileGist,
@@ -8,6 +8,7 @@ import {
   loadProfileByUser,
   loadSession,
   loginUrl,
+  Logo,
   saveSession,
   Selo,
   takeTokenFromUrl,
@@ -103,7 +104,7 @@ export function App() {
   const openFile = async (file: File) => {
     try {
       const parsed = profileExportSchema.safeParse(JSON.parse(await file.text()));
-      if (!parsed.success) throw new Error('Esse arquivo não é um perfil do Troféus Switch.');
+      if (!parsed.success) throw new Error(`Esse arquivo não é um perfil do ${APP_NAME}.`);
       setView({ kind: 'profile', profile: parsed.data, share: null, mine: false });
     } catch (e) {
       setView({
@@ -123,8 +124,8 @@ export function App() {
     <div className="site">
       <header className="topbar">
         <a className="brand" href={siteBase()}>
-          <Selo tier="coroa" glyph="trofeu" size={32} />
-          <span>Troféus Switch</span>
+          <Logo size={32} />
+          <span>{APP_NAME}</span>
         </a>
         <form className="lookup" onSubmit={goLookup} role="search">
           <label htmlFor="lookup" className="sr-only">
@@ -169,7 +170,7 @@ export function App() {
             </div>
             <h1>Seus troféus do Switch, num perfil só seu</h1>
             <p className="lead">
-              O hub do Troféus Switch cola selos enquanto você joga na live. Aqui você vê tudo o que
+              O hub do {APP_NAME} cola selos enquanto você joga na live. Aqui você vê tudo o que
               conquistou, com álbuns, coroas e gráficos. Os dados ficam num Gist da sua conta do GitHub.
             </p>
             <div className="row center-row">
@@ -203,7 +204,7 @@ export function App() {
           <section className="landing">
             <h1>Ainda não há perfil publicado</h1>
             <p className="lead">
-              Abra o hub do Troféus Switch, vá em <strong>Conta</strong>, entre com o GitHub e clique em{' '}
+              Abra o hub do {APP_NAME}, vá em <strong>Conta</strong>, entre com o GitHub e clique em{' '}
               <strong>Enviar troféus agora</strong>.
             </p>
           </section>

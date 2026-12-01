@@ -29,7 +29,7 @@ class Pack:
 def prereqs_met(selo: dict[str, Any], unlocked: set[str] | frozenset[str]) -> bool:
     """Story order (`requires` in the pack): the earlier selos must be unlocked before the detector awards this one.
     Selos with a `counter` ignore it: a running total counts from the start."""
-    if selo.get("counter"):
+    if selo.get("counter") or selo.get("playtime"):
         return True
     return all(r in unlocked for r in selo.get("requires") or [])
 

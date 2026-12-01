@@ -51,6 +51,79 @@
     transform: scale(1) rotate(0);
   }
 }
+/* Constellate: the dark star flares up and settles into the lit one (lands where stampin did, at 26%) */
+@keyframes ignite {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(0.35);
+    filter: brightness(2.4);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(1.18);
+    filter: brightness(2);
+  }
+  32% {
+    transform: scale(0.96);
+    filter: brightness(1.2);
+  }
+  40%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+  }
+}
+@keyframes flare {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes streak {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+  28% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1.2);
+  }
+}
+/* "Selo postal": the postmark slams on the corner just after the stamp lands (stampin ends at 38%). */
+@keyframes postmark {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-28deg);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-14deg);
+  }
+  48%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-16deg);
+  }
+}
 @keyframes ink {
   0%,
   24% {

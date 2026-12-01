@@ -1,5 +1,5 @@
 /*
- * Troféus Switch hub — design system (ui-ux-pro-max: gaming / collection, dark).
+ * Constellate hub — design system (ui-ux-pro-max: gaming / collection, dark).
  * Tokens first; components below only use tokens. Album pages keep their own game theme
  * (themeVars: --bg, --ink, --accent…), the hub chrome around them uses the --c-* tokens.
  */
@@ -1337,7 +1337,16 @@ code {
 .slot-art {
   display: grid;
   place-items: center;
-  height: 92px;
+  height: 108px;
+}
+/* an obtained stamp sits a little crooked, glued on by hand (static: no motion) */
+.slot.is-got .slot-art > span {
+  transform: rotate(var(--tilt, 0deg));
+}
+/* an empty space waits quietly */
+.slot.is-missing .slot-art,
+.slot.is-secret .slot-art {
+  opacity: 0.8;
 }
 .slot-art svg,
 .slot-art img {

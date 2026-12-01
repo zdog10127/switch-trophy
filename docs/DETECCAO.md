@@ -46,7 +46,8 @@ Limite conhecido: um PC ligado por HDMI na placa passa na checagem. Para uso pes
 | `template` | Procura um recorte de imagem numa região (casamento robusto, ver abaixo); sem o recorte no PC, usa a impressão digital | `ref` e/ou `fingerprint`, `region`, `confidence`, `learned` |
 | `ocr` | Lê texto numa região (rapidocr local) e compara com frases esperadas, tolerando erros de leitura, ou com uma expressão regular | `region`, `texts` ou `pattern`, `confidence`, `learned` |
 | `counter` | Lê um número numa região e dispara ao atingir um valor | `region`, `gte` ou `eq` |
-| `sequence` | Duas ou mais regras em ordem dentro de uma janela de tempo | `steps`, `withinSec` |
+| `sequence` | Dois ou mais textos em ordem dentro de uma janela de tempo (ver "Sequências") | `steps` (regras `ocr`), `withinSec`, `group` |
+| `all` | Sai sozinho quando todos os selos listados do álbum estão pegos (quem roda é o servidor; desfeito, não volta sozinho) | `selos` |
 | `manual` | Sem detecção, só pelo painel | — |
 
 Campos comuns a todas: `cooldownSec` (padrão 30), `confirm` (padrão `false`), `stableFrames` (quantos frames seguidos a condição precisa durar, padrão 2).
@@ -95,12 +96,22 @@ Um pack pode trazer regras de texto prontas, escritas sem imagem do jogo, marcad
 
 ## Aprender colando
 
-Com o detector rodando e a opção "Aprender sozinho" ligada (padrão), marcar um selo manual à mão faz o detector aprender:
+Com o detector rodando e a opção "Aprender sozinho" ligada (vem desligada; tela Detector), marcar um selo manual à mão faz o detector aprender:
 
 1. O detector guarda os últimos ~13 s de quadros (960×540, em memória).
 2. O servidor põe o selo numa fila (`GET /api/detector/learn`); o detector compara os quadros dos últimos 9 s com os anteriores e procura um texto novo (≥ 4 caracteres, com letras) que apareceu só perto do momento em que o selo foi colado. Texto fixo de HUD é descartado.
 3. Achou: grava no pack uma regra `ocr` com `learned`, `confirm: true` e confiança 0,7, e avisa o hub (`rule.learned`). Não achou: avisa e nada muda.
 4. Da próxima vez que o texto aparecer, o selo vira candidato no painel. Após **2 aceites** a regra passa a desbloquear sozinha (`confirm: false`); após **3 recusas** ela volta a `manual`.
+5. **Sem texto novo (ou sem OCR), aprende pela imagem.** O detector compara os quadros perto do momento com a mediana dos quadros de antes e pega o maior pedaço da tela que apareceu (1% a 45% da tela, com detalhe). Grava uma regra `template` com `learned.from = "imagem"`, confiança 0,88, 2 quadros seguidos e `confirm: false`: da próxima vez que **a mesma tela** aparecer, o selo sai sozinho. O recorte fica em `packs/<id>/refs/` (no `.gitignore`, só neste PC; regra 5) e a regra leva a impressão digital, que pode ser compartilhada sem o recorte.
+
+Limite honesto: aprender só ajuda **da segunda vez** (zerar o álbum, rejogar, desfazer e refazer, ou outra pessoa usando a regra). A primeira vez de cada selo continua dependendo da IA, das palavras-chave ou do painel.
+
+## Detectores de tela (sem IA, em todo jogo)
+
+`detector/trofeus_detector/screens.py` olha cada quadro em 320×180 cinza, em menos de 1 ms:
+
+- **Tela em branco:** quase sem variação (desvio < 7) e escura (< 22) ou clara (> 233), como loading, fade e corte de cena. Esses quadros não são lidos pelas palavras-chave nem mandados para a IA, e não entram no buffer da IA.
+- **Faixa de texto:** a maior sequência de linhas com muitas bordas (Canny), com no máximo 45% da altura. No meio da tela vira `banner` (letreiro de item, lua, reino), embaixo vira `dialog` (caixa de fala). Quando uma faixa nova aparece, as palavras-chave leem na hora (sem esperar o intervalo) e a IA olha 0,3 s depois, sem esperar a próxima rodada.
 
 ## Recorte robusto
 
@@ -144,6 +155,45 @@ Se você escolhe outro jogo à mão enquanto o menu ainda está na tela, a sua e
 
 Ao compartilhar regras, o arquivo leva os nomes e as impressões digitais das marcas, nunca o recorte. Na importação, as marcas de outra pessoa só entram se este PC ainda não tem marcas próprias.
 
+## Sequências (textos em ordem)
+
+Para o que nenhum texto prova sozinho. No Mario Kart, a tela do fim da copa ("PARABÉNS!") não diz qual copa foi, e o nome da copa também aparece no menu antes de correr. Juntos, em ordem, eles provam: "viu a Taça Cogumelo, depois viu PARABÉNS!".
+
+- Cada passo é uma regra `ocr` (`texts` ou `pattern`). A `region` do passo só aceita as linhas lidas com o centro dentro dela. `confidence: 1.0` exige o nome exato, o que separa nomes parecidos como "Taça Estrela" e "Taça Especial".
+- Roda nas leituras da tela inteira que o detector já faz (sem OCR a mais), em `detector/trofeus_detector/sequences.py`.
+- `withinSec` é a janela entre um passo e o próximo; `gaps` (opcional) dá uma janela para cada passo (uma corrida inteira entre "12º" e "FIM!", mas só 8 s entre "FIM!" e a posição).
+- Ver o primeiro passo de novo (o nome da taça aparece na apresentação de cada pista) recomeça a janela.
+- Sequências com o mesmo `group` competem: quando o primeiro passo de uma aparece, as outras do grupo perdem o progresso. No Mario Kart World a copa só aparece na tela de escolha, então vale a última copa vista no menu.
+- Respeita `requires`, `confirm` e `cooldownSec`; desfeita depois de disparar, fica muda até o detector reiniciar. O desbloqueio vai com `via = "sequence"`.
+
+Os dois Mario Kart usam isso nas 8 copas e na "Primeira Copa" (qualquer copa, por `pattern`, sem grupo: dispara junto com a copa daquele troféu). Os textos vieram de vídeos de gameplay em português, só assistidos no navegador:
+
+| Jogo | Fim da corrida | Nome da copa | Fim da copa |
+| --- | --- | --- | --- |
+| Mario Kart 8 Deluxe | "FIM!" no centro | "Taça Cogumelo" (português de Portugal: Taça Carapaça, Taça Relâmpago), na apresentação de cada pista e no resumo da MKTV | "PARABÉNS!" no alto à esquerda, com a classificação e o troféu |
+| Mario Kart World | "FIM!" no centro, por cerca de 1,5 s | "Copa Flor" etc., só na escolha da copa | "PARABÉNS!" no alto à esquerda |
+
+No Mario Kart 8 Deluxe também saem por sequência o **pódio** ("FIM!" e, até 8 s depois, a posição 1º, 2º ou 3º no canto de baixo à direita) e o **200cc** (nome da copa, o número "200" no alto da tela PARABÉNS! e o PARABÉNS!). Não está confirmado que o OCR lê o número pequeno do selo de cilindrada. "Todas as Copas" usa a regra `all` com as 8 copas.
+
+Mais selos do Mario Kart vieram de vídeos em inglês, com os textos traduzidos (português de Portugal no MK8 Deluxe, do Brasil no World) e o inglês mantido junto. Os números da tela (posição, contador de voltas, cronómetro) valem em qualquer idioma:
+
+| Selo | Jogo | Como sai |
+| --- | --- | --- |
+| Primeira moeda | MK8 Deluxe | regra `counter` no contador de moedas (canto de baixo à esquerda) ≥ 1 |
+| De último a primeiro | os dois | 12º (MK8 Deluxe) ou 24º (World) no canto, "FIM!" e 1º até 8 s depois |
+| Contra o relógio | MK8 Deluxe | cronómetro com milésimos no alto à direita (só existe no contra-relógio) e "YOU WIN!" ao vencer o fantasma; em português ainda não visto, vão "GANHASTE", "VENCESTE" e "VITÓRIA" |
+| Rei da eliminação | World | contador de voltas "6/6" (última etapa da Eliminatória; o Grand Prix mostra 3/3), "FIM!" e 1º |
+| Garagem (20 veículos) | World | contador que soma cada "unlocked a new vehicle!" / "novo veículo" |
+| 1000 e 10000 moedas | World | a mesma mensagem mostra o total ("You have collected 2300 coins…"), lido com `pattern` |
+
+Ficaram de fora porque nada aparece escrito: batalha (o fim da rodada só mostra a tabela e "Next Round"), três estrelas (as estrelas são desenho), multijogador local e online (os nomes estão no menu principal o tempo todo), e os desafios ("sem bater", "turbo perfeito", drift, distâncias, fotos). As mensagens de piloto e peça novos do MK8 Deluxe ainda não foram vistas num vídeo.
+
+**Álbuns 100% automáticos.** Nos dois Mario Kart, os selos que nada na tela prova ("sem bater", "turbo perfeito", drift, distâncias, fotos, planador, antigravidade, batalha, online, multijogador, três estrelas, peças e pilotos novos, contra-relógio do World) foram trocados por selos que a tela prova: vitória, 2º, 3º e último lugar (FIM! e a posição), Taça/Copa Perfeita (4 vitórias seguidas na mesma copa, sequência de 9 passos), 10/20/50/100/200/500 corridas (contador de FIM!), grupos de 4 copas (regra `all`), 10 moedas numa corrida (MK8 Deluxe), 5 e 10 fantasmas (contador de YOU WIN!, MK8 Deluxe), Eliminatória completa, 5/10/30 veículos e 5000 moedas (World). Nenhum selo desses álbuns é só manual; o painel continua para marcar e desfazer.
+
+Numa sequência, ver o primeiro passo de novo só recomeça a janela enquanto ela ainda está no primeiro passo: depois disso, o progresso não volta (o nome da taça aparece em cada pista, no meio das 4 vitórias).
+
+Não está confirmado se o "PARABÉNS!" aparece também para 2º e 3º lugar (o troféu vai para os três primeiros), por isso as copas dizem "Ganhe um troféu (1º a 3º)".
+
 ## Palavras-chave na tela inteira
 
 Um selo pode trazer `keywords` (palavras ou frases em PT-BR/EN que o jogo escreve em qualquer lugar da tela quando o objetivo é concluído) e `minKeywordsMatch` (quantas delas no mesmo quadro, padrão 1). Com isso o selo é automático **sem recorte e sem Calibrar**: o modo roda em paralelo às regras calibradas e o álbum mostra "Palavras-chave na tela".
@@ -154,6 +204,17 @@ Um selo pode trazer `keywords` (palavras ou frases em PT-BR/EN que o jogo escrev
 - Cooldown de 60 s por selo; selos já gravados no SQLite são ignorados. Um selo colado pelas palavras-chave e depois desfeito fica mudo até o detector reiniciar.
 - O selo entra **já colado** (`source = auto`), com som, pop-up e prova. Com **"Confirmar depois"** ligado (padrão), o painel do celular mostra por 20 s um aviso discreto "colado pelas palavras-chave. Errou? Desfazer".
 - A garantia de fonte vale igual: fonte que não é placa de captura não tem OCR nem desbloqueio.
+
+
+### Tirar as palavras-chave de uma gravação
+
+Para não escrever palavra-chave de memória, leia uma gravação sua (do OBS, por exemplo) e veja o texto que o jogo mostra de verdade:
+
+```
+pnpm textos:video C:\caminho\gravacao.mp4 --search cup
+```
+
+Lê 1 quadro por segundo (`--every`), pula telas em branco e lista cada texto com as vezes em que apareceu e se era um letreiro (texto grande, o que as palavras-chave mais confiam). Tudo roda neste PC; nada é salvo. Bom para achar um texto que aparece **só** quando o objetivo acontece: o nome da copa, por exemplo, também aparece no menu, então sozinho ele não serve.
 
 ## IA assiste (modelo com visão olhando a placa)
 
@@ -189,6 +250,18 @@ Dois comandos rodam a IA **fora do jogo**, num relógio que acompanha o vídeo (
 - **Medição (bench sintético, GPU livre, 9 eventos de Link's Awakening e Odyssey):** `qwen3-vl:4b` pegou 9 de 9 sem nenhum erro (100% de precisão e de recall), em ~15 s por chamada; `qwen2.5vl:7b` pegou 7 de 9 com 2 erros (~6,5 s); `qwen2.5vl:3b` pegou 5 de 9 com 2 erros (~4 s). Depois das correções de "frase repetida" e "citação do pedido" (abaixo), o Link's Awakening foi remedido: 3b e 7b passaram a **4 de 4 sem erros**; o Odyssey não foi remedido (o 3b continua perdendo os letreiros de reino lá). O `qwen3-vl:4b` precisa de um limite de resposta maior porque "pensa" antes de responder (800 tokens contra 160 dos outros; com 160 ele marcou 0 de 9). Os tempos só valem com a GPU livre: com outro programa usando a placa, as olhadas com imagem foram de 4 s para 53 s.
 - O bench achou erros que viraram correções: o mesmo letreiro valendo para dois selos (na mesma resposta, e em olhadas seguidas: uma frase que completou um selo não vale para outro por 30 s), a citação copiada da descrição ou da receita do selo ("Obtenha as bombas"; um trecho do `proof` só vale se estiver mesmo na tela) e o modelo devolvendo a linha inteira do pedido ("Partida: Chegue ao Sand Kingdom…") no lugar do nome, que fazia perder o selo.
 - Modelos que não estão instalados são pulados com o aviso do `ollama pull` que falta.
+
+## Tempo de jogo (todo álbum)
+
+O app mede o tempo de cada jogo sozinho: enquanto o detector está lendo a placa (estado "running") e há um jogo ativo, cada relatório de status do detector (a cada ~10 s) soma o tempo desde o anterior, no máximo 30 s (uma pausa não conta). Um relatório depois de 10 minutos sem nenhum conta como **sessão nova**. Nada sai do PC; não usa IA nem regra. Fica na tabela `playtime` do SQLite.
+
+- **Todo álbum** ganha 5 selos de tempo (no capítulo Desafio), inclusive os criados automaticamente: Primeira Partida (1 sessão), Uma Hora, Frequente (10 sessões), Dez Horas e Vinte e Cinco Horas. Eles entram na hora de carregar o pack (`withPlaytimeSelos`), sem mexer no `pack.json`; um pack que tenha selos com `playtime: { hours }` ou `{ sessions }` usa os seus no lugar destes.
+- O selo mostra o progresso como os de contador ("3/10 · 30%"). Desfazer um selo de tempo o deixa desligado para sempre (tabela `muted_selo`), porque o tempo continuaria subindo e o colaria de novo.
+- Ideia do TrophyNX (que lê as estatísticas de jogo do console desbloqueado); aqui o tempo vem da placa.
+
+## Selos da coleção (Perfil)
+
+Selos que valem para todos os álbuns juntos (`GLOBAL_SELOS` em `packages/shared/src/playtime.ts`): jogar 3, 5 e 10 jogos (10 minutos ou um selo em cada), somar 10, 50, 100 e 500 horas, colar 10, 50, 100 e 250 selos, e completar 1 e 3 álbuns. São conferidos a cada desbloqueio e a cada relatório do detector, gravados em `global_unlock` (nunca são tirados) e anunciados no hub (evento `global.unlocked`). O Perfil mostra cada um com barra de progresso e o total de horas jogadas.
 
 ## Selos da história (lugares, masmorras, copas, insígnias)
 

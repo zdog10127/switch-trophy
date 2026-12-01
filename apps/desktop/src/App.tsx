@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  APP_NAME,
+  APP_TAGLINE,
   DETECTOR_LABEL,
   TONE_COLOR,
   type CandidateView,
@@ -13,6 +15,7 @@ import {
   api,
   Celebration,
   Icon,
+  Logo,
   playCue,
   primeAudioOnGesture,
   Selo,
@@ -214,7 +217,9 @@ export function App() {
             playCue('candidato');
             note(
               true,
-              `Aprendi “${d.seloName}” pelo texto “${d.text ?? ''}”. Nas próximas vezes peço confirmação no painel.`,
+              d.text === 'imagem da tela'
+                ? `Aprendi “${d.seloName}” pela imagem da tela. Se a mesma tela aparecer de novo, o selo sai sozinho.`
+                : `Aprendi “${d.seloName}” pelo texto “${d.text ?? ''}”. Nas próximas vezes peço confirmação no painel.`,
             );
           } else if (d.change === 'failed')
             note(false, `Não consegui aprender “${d.seloName}”: ${d.reason ?? 'sem detalhes'}.`);
@@ -234,6 +239,11 @@ export function App() {
           setSuggestion((s) => (s && norm(s) === norm(e.data.title) ? null : s));
         }
         if (e.type === 'pack.suggested') setSuggestion(e.data.title);
+        if (e.type === 'global.unlocked') {
+          playCue('lendaria');
+          note(true, `Selo da coleção: ${e.data.name}. ${e.data.description}.`);
+          setVersion((v) => ({ ...v, n: v.n + 1 }));
+        }
         if (e.type === 'selo.clip' || e.type === 'counter.updated') setVersion((v) => ({ ...v, n: v.n + 1 }));
         if (e.type === 'detector.status') setDetector(e.data);
         if (e.type === 'preferences.changed') setArtStyle(e.data.artStyle);
@@ -275,25 +285,51 @@ export function App() {
       </a>
       <header className="topbar">
         <div className="topbar-in">
-          <button type="button" className="brand" onClick={() => go({ page: 'albuns' })} aria-label="Troféus Switch, início">
-            <Selo tier="coroa" glyph="trofeu" size={36} />
+          <button
+            type="button"
+            className="brand"
+            onClick={() => go({ page: 'albuns' })}
+            aria-label={`${APP_NAME}, início`}
+          >
+            <Logo size={36} />
             <span className="word">
-              <strong>Troféus</strong>
-              <small>Switch</small>
+              <strong>{APP_NAME}</strong>
+              <small>{APP_TAGLINE}</small>
             </span>
           </button>
 
           <nav aria-label="Navegação" className="tabs">
-            <Tab icon="grade" title="Álbuns" current={route?.page === 'albuns' || route?.page === 'album'} onClick={() => go({ page: 'albuns' })} />
-            <Tab icon="perfil" title="Perfil" current={route?.page === 'perfil'} onClick={() => go({ page: 'perfil' })} />
-            <Tab icon="detector" title="Detector" current={route?.page === 'detector'} onClick={() => go({ page: 'detector' })} badge={pending}>
+            <Tab
+              icon="grade"
+              title="Álbuns"
+              current={route?.page === 'albuns' || route?.page === 'album'}
+              onClick={() => go({ page: 'albuns' })}
+            />
+            <Tab
+              icon="perfil"
+              title="Perfil"
+              current={route?.page === 'perfil'}
+              onClick={() => go({ page: 'perfil' })}
+            />
+            <Tab
+              icon="detector"
+              title="Detector"
+              current={route?.page === 'detector'}
+              onClick={() => go({ page: 'detector' })}
+              badge={pending}
+            >
               <span
                 className="nav-dot"
                 aria-hidden="true"
                 style={{ background: detector ? TONE_COLOR[DETECTOR_LABEL[detector.state].tone] : undefined }}
               />
             </Tab>
-            <Tab icon="celular" title="Celular" current={route?.page === 'celular'} onClick={() => go({ page: 'celular' })} />
+            <Tab
+              icon="celular"
+              title="Celular"
+              current={route?.page === 'celular'}
+              onClick={() => go({ page: 'celular' })}
+            />
             <Tab
               icon="upload"
               title={github ? `@${github.login}` : 'Conta'}
@@ -303,7 +339,11 @@ export function App() {
           </nav>
 
           <div className="top-actions">
-            <StatusPills game={live} onOpenGame={(id) => go({ page: 'album', id })} onOpenDetector={() => go({ page: 'detector' })} />
+            <StatusPills
+              game={live}
+              onOpenGame={(id) => go({ page: 'album', id })}
+              onOpenDetector={() => go({ page: 'detector' })}
+            />
             <details className="settings">
               <summary aria-label="Preferências">
                 <Icon name="som" size={18} />
@@ -425,7 +465,13 @@ function StatusPills({
 }) {
   const pump = usePump();
   const cardTone =
-    pump.state === 'on' ? 'ok' : pump.state === 'black' ? 'warn' : pump.state === 'busy' || pump.state === 'error' ? 'bad' : 'idle';
+    pump.state === 'on'
+      ? 'ok'
+      : pump.state === 'black'
+        ? 'warn'
+        : pump.state === 'busy' || pump.state === 'error'
+          ? 'bad'
+          : 'idle';
   const cardLabel =
     pump.state === 'on'
       ? 'Placa ligada'
@@ -441,7 +487,12 @@ function StatusPills({
   return (
     <div className="pills">
       {game && (
-        <button type="button" className="pill pill-game" onClick={() => onOpenGame(game.id)} title={`Abrir o álbum de ${game.title}`}>
+        <button
+          type="button"
+          className="pill pill-game"
+          onClick={() => onOpenGame(game.id)}
+          title={`Abrir o álbum de ${game.title}`}
+        >
           <span className="pulse" aria-hidden="true" />
           <span className="pill-title">{game.title}</span>
           <span className="pill-sub">
@@ -454,7 +505,9 @@ function StatusPills({
         type="button"
         className="pill"
         onClick={onOpenDetector}
-        title={pump.state === 'busy' || pump.state === 'error' || pump.state === 'black' ? pump.message : undefined}
+        title={
+          pump.state === 'busy' || pump.state === 'error' || pump.state === 'black' ? pump.message : undefined
+        }
       >
         <span className="nav-dot" style={{ background: TONE_COLOR[cardTone] }} />
         {cardLabel}
@@ -513,10 +566,10 @@ function SoundControl() {
   );
 }
 
-/** Icons (game-icons.net, CC BY 3.0) or the original hand-drawn symbols. Applies to hub, overlay and panel. */
+/** Postage stamp (default), sticker with icons (game-icons.net, CC BY 3.0) or the original symbols. Applies to hub, overlay and panel. */
 function ArtStyleControl() {
   const style = useArtStyle();
-  const choose = (artStyle: 'icones' | 'vetor') => {
+  const choose = (artStyle: 'estrela' | 'postal' | 'icones' | 'vetor') => {
     setArtStyle(artStyle);
     api('/preferences', { method: 'PUT', body: { artStyle } }).catch(() => undefined);
   };
@@ -524,7 +577,9 @@ function ArtStyleControl() {
     <div className="art-style" role="group" aria-label="Estilo dos selos">
       {(
         [
-          ['icones', 'Ícones'],
+          ['estrela', 'Estrela'],
+          ['postal', 'Selo postal'],
+          ['icones', 'Adesivo'],
           ['vetor', 'Clássico'],
         ] as const
       ).map(([value, label]) => (

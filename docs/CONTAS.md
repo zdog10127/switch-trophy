@@ -31,7 +31,7 @@ O token tem permissão **gist** apenas: lê e grava os gists da conta, nada alé
 
 GitHub → Settings → Developer settings → **OAuth Apps** → New OAuth App:
 
-- **Application name:** Troféus Switch
+- **Application name:** Constellate (um app OAuth já criado com o nome antigo continua funcionando; o nome só aparece na tela de login do GitHub)
 - **Homepage URL:** `https://trofeus-switch.vercel.app`
 - **Authorization callback URL:** `https://trofeus-switch.vercel.app/api/callback`
 

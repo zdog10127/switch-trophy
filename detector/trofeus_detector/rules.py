@@ -264,9 +264,10 @@ def build_evaluator(
     ocr: OcrReader | None,
     cache: OcrCache | None = None,
 ) -> Evaluator | None:
-    """Returns None for rules the detector does not run (manual, or sequence, which arrives in Phase 5)."""
+    """Returns None for rules the engine does not run per frame: manual, sequence (sequences.py runs those on the
+    full-screen readings) and all (the server awards it when the listed selos are unlocked)."""
     kind = rule["type"]
-    if kind == "manual":
+    if kind in ("manual", "sequence", "all"):
         return None
     if kind == "template":
         # The reference crop lives only on the PC that calibrated it; elsewhere the fingerprint stands in.

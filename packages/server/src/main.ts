@@ -1,5 +1,6 @@
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_NAME } from '@trofeus/shared';
 import { buildApp, lanAddresses } from './app';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -39,7 +40,7 @@ await app.listen({ port, host });
 const { packErrors, panelToken, service } = app.trofeus;
 const lanIp = lanAddresses()[0];
 
-console.log(`\nTroféus Switch rodando`);
+console.log(`\n${APP_NAME} rodando`);
 console.log(`  Packs carregados: ${service.listGames().length}`);
 for (const e of packErrors) console.log(`  ⚠ pack ${e.dir}: ${e.message}`);
 console.log(`  Hub (perfil e álbuns):                  http://127.0.0.1:${port}/hub/`);

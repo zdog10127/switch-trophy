@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
-import {
+import { withPlaytimeSelos,
   buildAutoPack,
   draftPrompt,
   genericDraft,
@@ -198,7 +198,7 @@ export function createAutoPack(o: AutoPackOptions) {
     writeFileSync(join(o.packsDir, dir, 'pack.json'), JSON.stringify(file, null, 2) + '\n', 'utf8');
 
     // live in this server right away: every module shares these maps, the detector reads the file
-    const pack = packSchema.parse(file);
+    const pack = withPlaytimeSelos(packSchema.parse(file));
     o.packs.set(pack.id, pack);
     o.dirs.set(pack.id, dir);
     syncPacks(o.db, new Map([[pack.id, pack]]));

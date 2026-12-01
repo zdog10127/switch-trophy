@@ -1,6 +1,6 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import type { GameSummary } from '@trofeus/shared';
-import { Icon, Selo, THEME_UI } from '@trofeus/ui';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import type { GameDetail, GameSummary, SeloView } from '@trofeus/shared';
+import { api, Icon, Selo, THEME_UI } from '@trofeus/ui';
 
 type Filter = 'todos' | 'andamento' | 'completos' | 'novos';
 
@@ -63,6 +63,26 @@ export function Albuns({
   const [filter, setFilter] = useState<Filter>('todos');
   const crowns = games.filter((g) => g.crownAt).length;
   const live = games.find((g) => g.id === session) ?? null;
+  // the last stamps glued in the game being played, shown on its card
+  const [recent, setRecent] = useState<SeloView[]>([]);
+  useEffect(() => {
+    if (!live) {
+      setRecent([]);
+      return;
+    }
+    let off = false;
+    api<GameDetail>(`/games/${live.id}`)
+      .then((g) => {
+        if (off) return;
+        const got = g.selos.filter((s) => s.unlock && !s.hidden);
+        got.sort((a, b) => b.unlock!.unlockedAt.localeCompare(a.unlock!.unlockedAt));
+        setRecent(got.slice(0, 5));
+      })
+      .catch(() => undefined);
+    return () => {
+      off = true;
+    };
+  }, [live?.id, live?.got]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = useMemo(() => {
     const q = norm(query.trim());
@@ -94,6 +114,26 @@ export function Albuns({
               {live.got} de {live.total} selos
               {live.crownAt ? ' · coroa conquistada' : ` · faltam ${live.total - live.got}`}
             </p>
+            <span
+              className="hero-meter"
+              role="progressbar"
+              aria-label="Progresso do álbum"
+              aria-valuemin={0}
+              aria-valuemax={live.total}
+              aria-valuenow={live.got}
+            >
+              <span style={{ width: `${live.total ? (100 * live.got) / live.total : 0}%` }} />
+            </span>
+            {recent.length > 0 && (
+              <ul className="hero-recent" aria-label="Colados por último">
+                {recent.map((s) => (
+                  <li key={s.id} title={s.name}>
+                    <Selo tier={s.rarity} glyph={s.glyph} theme={live.theme} art={s.art} size={52} />
+                    <span className="sr-only">{s.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <button type="button" className="btn hero-btn" onClick={() => onOpen(live.id)}>
               Abrir álbum
               <Icon name="seta" size={16} />
@@ -107,6 +147,7 @@ export function Albuns({
               emblem={live.crown.emblem}
               art={live.crownArt}
               state="obtido"
+              postmark={!!live.crownAt}
               size={168}
             />
           </div>
@@ -167,6 +208,7 @@ export function Albuns({
                   emblem={g.crown.emblem}
                   art={g.crownArt}
                   state="obtido"
+                  postmark={!!g.crownAt}
                   size={104}
                 />
                 {session === g.id && <span className="badge-live">AO VIVO</span>}

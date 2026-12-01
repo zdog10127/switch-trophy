@@ -32,7 +32,7 @@ describe('games and session', () => {
     expect(games).toHaveLength(16);
     expect(games.find((g: { id: string }) => g.id === 'botw')).toMatchObject({
       got: 0,
-      total: 35,
+      total: 40, // 35 in the pack + 5 play-time selos
       theme: 'campo',
     });
   });
@@ -49,7 +49,7 @@ describe('unlocks', () => {
   it('unlocks once and rejects duplicates', async () => {
     const r = await post('/api/unlocks', { gameId: 'botw', seloId: 'despertar' });
     expect(r.statusCode).toBe(201);
-    expect(r.json().progress).toEqual({ got: 1, total: 35 });
+    expect(r.json().progress).toEqual({ got: 1, total: 40 });
     expect((await post('/api/unlocks', { gameId: 'botw', seloId: 'despertar' })).statusCode).toBe(409);
     expect((await post('/api/unlocks', { gameId: 'botw', seloId: 'nao-existe' })).statusCode).toBe(404);
   });
@@ -157,8 +157,8 @@ describe('panel token', () => {
 });
 
 describe('preferences', () => {
-  it('defaults to icons, can switch style from this PC only', async () => {
-    expect((await app.inject('/api/preferences')).json()).toEqual({ artStyle: 'icones' });
+  it('defaults to the star, can switch style from this PC only', async () => {
+    expect((await app.inject('/api/preferences')).json()).toEqual({ artStyle: 'estrela' });
     const r = await app.inject({ method: 'PUT', url: '/api/preferences', payload: { artStyle: 'vetor' } });
     expect(r.json()).toEqual({ artStyle: 'vetor' });
     expect((await app.inject('/api/preferences')).json()).toEqual({ artStyle: 'vetor' });
@@ -303,6 +303,29 @@ describe('story order (requires)', () => {
   });
 });
 
+describe('a selo of rule all (every listed selo unlocked)', () => {
+  const cups = ['copa-cogumelo', 'copa-flor', 'copa-estrela', 'copa-especial', 'copa-casco', 'copa-banana', 'copa-folha', 'copa-raio'];
+  const todas = async () =>
+    (await app.inject('/api/games/mkw')).json().selos.find((s: { id: string }) => s.id === 'todas-as-copas');
+
+  it('unlocks by itself with the last cup, says how it works, and an undo keeps it off', async () => {
+    expect((await todas()).detection).toBe('all');
+    await post('/api/unlocks', { gameId: 'mkw', seloId: 'largada', source: 'manual' });
+    await post('/api/unlocks', { gameId: 'mkw', seloId: 'primeira-copa', source: 'manual' }); // todas-as-copas requires it
+    for (const c of cups.slice(0, 7)) await post('/api/unlocks', { gameId: 'mkw', seloId: c, source: 'manual' });
+    expect((await todas()).unlock).toBeFalsy(); // 7 of 8
+    expect((await post('/api/unlocks', { gameId: 'mkw', seloId: 'copa-raio', source: 'auto', confidence: 0.9, via: 'sequence' })).statusCode).toBe(201);
+    const t = await todas();
+    expect(t.unlock).toBeTruthy();
+
+    expect((await post(`/api/unlocks/${t.unlock.id}/revert`)).statusCode).toBe(200);
+    const raio = (await app.inject('/api/games/mkw')).json().selos.find((s: { id: string }) => s.id === 'copa-raio');
+    await post(`/api/unlocks/${raio.unlock.id}/revert`);
+    await post('/api/unlocks', { gameId: 'mkw', seloId: 'copa-raio', source: 'manual' });
+    expect((await todas()).unlock).toBeFalsy(); // undone once: not awarded again by itself
+  });
+});
+
 describe('adjusting a running total by hand', () => {
   const put = (gameId: string, seloId: string, count: number) =>
     app.inject({ method: 'PUT', url: `/api/counters/${gameId}/${seloId}`, payload: { count } });
@@ -319,5 +342,66 @@ describe('adjusting a running total by hand', () => {
     expect((await put('smo', 'cem-luas', 100)).statusCode).toBe(422);
     expect((await put('smo', 'cem-luas', -1)).statusCode).toBe(400);
     expect((await put('smo', 'primeira-lua', 3)).statusCode).toBe(404);
+  });
+});
+
+describe('play time and the collection-wide selos', () => {
+  const report = (state = 'running') => post('/api/detector/status', { state, message: 'ok' });
+  const advance = (seconds: number) => {
+    clock = new Date(clock.getTime() + seconds * 1000);
+  };
+  const play = async (minutes: number) => {
+    for (let i = 0; i < minutes * 3; i++) {
+      advance(20);
+      await report();
+    }
+  };
+  const selo = async (gameId: string, id: string) =>
+    (await app.inject(`/api/games/${gameId}`)).json().selos.find((s: { id: string }) => s.id === id);
+
+  it('every album gets the play-time selos, counted while the detector reads the card', async () => {
+    await post('/api/session', { gameId: 'kfl' });
+    expect(await selo('kfl', 'tempo-1h')).toMatchObject({ detection: 'playtime', count: 0, target: 1, kind: 'counted' });
+    await report();
+    expect((await selo('kfl', 'tempo-primeira-sessao')).unlock).toMatchObject({ source: 'auto' });
+
+    await play(59);
+    expect((await selo('kfl', 'tempo-1h')).unlock).toBeNull();
+    await play(2);
+    expect((await selo('kfl', 'tempo-1h')).unlock).toMatchObject({ source: 'auto' });
+  });
+
+  it('does not count time while paused, and a long gap starts a new session', async () => {
+    await post('/api/session', { gameId: 'mdr' });
+    await report();
+    advance(300);
+    await report('no_frames'); // no image from the card for five minutes: nothing counts
+    advance(20);
+    await report();
+    advance(20 * 60); // twenty minutes away: a new session
+    await report();
+    const s = await selo('mdr', 'tempo-10-sessoes');
+    expect(s.count).toBe(2);
+    expect((await selo('mdr', 'tempo-1h')).count).toBe(0);
+  });
+
+  it('an undone play-time selo is not awarded again by itself', async () => {
+    await post('/api/session', { gameId: 'hw' });
+    await report();
+    const first = await selo('hw', 'tempo-primeira-sessao');
+    await post(`/api/unlocks/${first.unlock.id}/revert`);
+    await play(1);
+    expect((await selo('hw', 'tempo-primeira-sessao')).unlock).toBeNull();
+  });
+
+  it('the profile shows the collection-wide selos and awards them once', async () => {
+    const before = (await app.inject('/api/profile')).json();
+    expect(before.global.find((g: { id: string }) => g.id === 'selos-10')).toMatchObject({ current: 0, target: 10, unlockedAt: null });
+    const ids: string[] = (await app.inject('/api/games/smo')).json().selos.slice(0, 10).map((s: { id: string }) => s.id);
+    for (const id of ids) await post('/api/unlocks', { gameId: 'smo', seloId: id, source: 'manual' });
+    const after = (await app.inject('/api/profile')).json();
+    expect(after.global.find((g: { id: string }) => g.id === 'selos-10')).toMatchObject({ current: 10 });
+    expect(after.global.find((g: { id: string }) => g.id === 'selos-10').unlockedAt).not.toBeNull();
+    expect(after.playHours).toBe(0);
   });
 });

@@ -6,6 +6,7 @@
  * Token scope is "gist": it can read and write the user's gists, nothing else.
  */
 import {
+  APP_NAME,
   PROFILE_FILE,
   RULES_FILE_PREFIX,
   profileExportSchema,
@@ -18,7 +19,7 @@ import {
 const API = 'https://api.github.com';
 const SESSION_KEY = 'trofeus.github';
 const STATE_KEY = 'trofeus.github.state';
-const GIST_DESCRIPTION = 'Troféus Switch — perfil de conquistas';
+const GIST_DESCRIPTION = `${APP_NAME} — perfil de conquistas`;
 
 export interface GithubSession {
   token: string;
@@ -205,7 +206,7 @@ export async function deleteProfile(session: GithubSession): Promise<boolean> {
 
 async function readProfile(g: Gist): Promise<ProfileExport> {
   const file = g.files[PROFILE_FILE];
-  if (!file) throw new GithubError(404, 'Esse gist não tem um perfil do Troféus Switch.');
+  if (!file) throw new GithubError(404, `Esse gist não tem um perfil do ${APP_NAME}.`);
   let text = file.content;
   if (!text || file.truncated) {
     if (!file.raw_url || !/^https:\/\/gist\.githubusercontent\.com\//.test(file.raw_url))
@@ -246,7 +247,7 @@ export async function loadProfileByUser(login: string, token: string | null = nu
 
 // ---------- shared detection rules ----------
 
-const RULES_DESCRIPTION = 'Troféus Switch — regras de detecção (sem imagens dos jogos)';
+const RULES_DESCRIPTION = `${APP_NAME} — regras de detecção (sem imagens dos jogos)`;
 const isRulesGist = (g: Gist) => Object.keys(g.files).some((f) => f.startsWith(RULES_FILE_PREFIX));
 
 /**
@@ -282,7 +283,7 @@ function parseRules(text: string, gameId: string, owner?: string): SharedRules {
     throw new GithubError(422, 'O arquivo de regras não é um JSON válido.');
   }
   const parsed = sharedRulesSchema.safeParse(json);
-  if (!parsed.success) throw new GithubError(422, 'O arquivo não é um arquivo de regras do Troféus Switch.');
+  if (!parsed.success) throw new GithubError(422, `O arquivo não é um arquivo de regras do ${APP_NAME}.`);
   if (parsed.data.gameId !== gameId)
     throw new GithubError(422, `Essas regras são de outro jogo (${parsed.data.gameId}).`);
   return { ...parsed.data, owner: owner ?? parsed.data.owner };

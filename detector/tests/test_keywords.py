@@ -130,7 +130,7 @@ def test_undone_selo_is_muted():
     ocr = LinesOcr()
     w = KeywordWatcher([kw_selo("ganon", ["Ganon"])], lambda: ocr, clock=lambda: t[0], inline=True, cooldown=0)
     ocr.lines = [line("Ganon defeated")]
-    frame = np.zeros((H, 1280, 3), np.uint8)
+    frame = np.full((H, 1280, 3), 90, np.uint8)  # not a black (blank) screen
     unlocked: set[str] = set()
     assert w.observe(frame, unlocked) == []  # reads
     t[0] += 2
@@ -158,7 +158,7 @@ def test_frames_are_read_at_most_720p_and_on_the_interval():
 
     ocr = SizeOcr()
     w = KeywordWatcher([kw_selo("a", ["Alpha"])], lambda: ocr, clock=lambda: t[0], inline=True, interval=1.5)
-    big = np.zeros((1080, 1920, 3), np.uint8)
+    big = np.full((1080, 1920, 3), 90, np.uint8)
     for _ in range(6):  # 6 frames over 1.5 s → readings at 0 and 1.5
         w.observe(big, set())
         t[0] += 0.3

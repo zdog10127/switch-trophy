@@ -47,7 +47,7 @@ def judge(model, t, **kw) -> AiJudge:
 
 def other(seed: int) -> np.ndarray:
     """A flat frame whose brightness differs a lot from the neighbouring seeds."""
-    return np.full((720, 1280, 3), (seed * 50) % 250, np.uint8)
+    return np.full((720, 1280, 3), 30 + (seed * 50) % 200, np.uint8)  # never black or white (blank)
 
 
 def test_parse_events_filters_unknown_ids_and_low_confidence():

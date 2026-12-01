@@ -31,6 +31,7 @@ import numpy as np
 
 from .keywords import keyword_score
 from .packs import prereqs_met
+from .screens import analyze
 
 log = logging.getLogger("trofeus.ai")
 
@@ -89,8 +90,8 @@ def selo_kind(selo: dict[str, Any]) -> str:
     """"challenge": a condition over time or a missing event ("sem dano", "em menos de"): one frame cannot prove it,
     so the AI never awards it. "counted": the detector counts its events itself (counters.py). "progress": a
     running total ("todas as moedas", "50 luas"): needs proof on screen. "event": a single moment."""
-    if selo.get("counter"):
-        return "counted"
+    if selo.get("counter") or selo.get("playtime"):
+        return "counted"  # counted by the detector, or play time measured by the app
     text = f'{selo.get("name", "")}. {selo.get("description", "")}'
     if CHALLENGE_RE.search(text):
         return "challenge"
@@ -533,6 +534,8 @@ class AiJudge:
     _prev_thumb: np.ndarray | None = None
     _burst_at: float | None = None
     _last_look: float = float("-inf")
+    _band: str | None = None
+    _blank: bool = False
     confirm_hit: Callable[[bytes, dict[str, Any], str], bool | None] | None = None
 
     def __post_init__(self) -> None:
@@ -592,6 +595,15 @@ class AiJudge:
         if self._prev_thumb is not None and float(np.abs(thumb - self._prev_thumb).mean()) >= CUT_MEAN:
             self._burst_at = now + SETTLE_S
         self._prev_thumb = thumb
+        # screen detectors (screens.py): a blank screen is never looked at; a text band that just appeared
+        # (a banner, a dialog box) asks for a look right away
+        state = analyze(frame)
+        self._blank = state.blank
+        if state.band and state.band != self._band:
+            self._burst_at = now + 0.3
+        self._band = state.band
+        if self._blank:
+            return
         if not self._buf or now - self._buf[-1][0] >= BUFFER_EVERY_S:
             self._buf.append((now, frame))
         self._buf = [(t, f) for t, f in self._buf if now - t <= BUFFER_S]
@@ -797,6 +809,8 @@ class AiJudge:
                 self._thread = threading.Thread(target=self._judge_text, args=(new, lines, locked, shot), daemon=True)
                 self._thread.start()
             return hits
+        if self._blank:
+            return hits  # loading or a fade: nothing to see
         # Image look: on its interval, or sooner when something happened (a scene cut, a banner).
         burst = self._burst_at is not None and now >= self._burst_at and now - self._last_look >= BURST_GAP_S
         if not burst and now < self._next:

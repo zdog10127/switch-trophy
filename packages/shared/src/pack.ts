@@ -126,10 +126,21 @@ const counterRule = z
   })
   .strict();
 
+/** Unlocks by itself when every listed selo of the album is unlocked (e.g. "all cups"). Run by the server. */
+const allRule = z
+  .object({
+    type: z.literal('all'),
+    selos: z.array(id).min(2).max(60),
+    ...common,
+  })
+  .strict();
+
 type SequenceRuleInput = {
   type: 'sequence';
   steps: RuleInput[];
   withinSec: number;
+  gaps?: number[];
+  group?: string;
   cooldownSec?: number;
   confirm?: boolean;
   stableFrames?: number;
@@ -139,6 +150,7 @@ type RuleInput =
   | z.input<typeof templateRule>
   | z.input<typeof ocrRule>
   | z.input<typeof counterRule>
+  | z.input<typeof allRule>
   | SequenceRuleInput;
 
 export const ruleSchema: z.ZodType<unknown, z.ZodTypeDef, RuleInput> = z.lazy(() =>
@@ -147,11 +159,16 @@ export const ruleSchema: z.ZodType<unknown, z.ZodTypeDef, RuleInput> = z.lazy(()
     templateRule,
     ocrRule,
     counterRule,
+    allRule,
     z
       .object({
         type: z.literal('sequence'),
         steps: z.array(ruleSchema).min(2),
         withinSec: z.number().min(0.5),
+        /** Longest wait before each step after the first (seconds); missing ones use withinSec. */
+        gaps: z.array(z.number().min(0.5)).min(1).max(9).optional(),
+        /** Sequences of the same group compete: the newest first step wins (e.g. the last cup seen in the menu). */
+        group: z.string().min(1).max(40).optional(),
         ...common,
       })
       .strict(),
@@ -179,6 +196,15 @@ export const seloSchema = z
     requires: z.array(id).min(1).max(6).optional(),
     /** What shows on screen when the goal is done (texts in EN/PT or the kind of scene): a hint for the AI. */
     proof: z.string().min(5).max(240).optional(),
+    /**
+     * Play time measured by the app (the game on screen with the capture card reading it): unlocks at `hours` of
+     * play or at `sessions` separate sessions. Every album gets a default set (see playtime.ts) unless it has its own.
+     */
+    playtime: z
+      .object({ hours: z.number().min(0.1).max(10000).optional(), sessions: z.number().int().min(1).max(10000).optional() })
+      .strict()
+      .refine((p) => (p.hours === undefined) !== (p.sessions === undefined), 'use hours ou sessions, um dos dois')
+      .optional(),
     /**
      * A running total counted by the detector: each time one of `events` shows up on screen (full-screen
      * OCR, once per `gapSec`), the count goes up; at `target` the selo unlocks by itself.
@@ -253,6 +279,20 @@ export const packSchema = z
         });
       }
       seen.add(s.id);
+    });
+    // rule `all`: known ids and never itself
+    pack.selos.forEach((s, i) => {
+      const r = s.rule as { type?: string; selos?: string[] };
+      if (r.type !== 'all') return;
+      for (const x of r.selos ?? []) {
+        if (x === s.id || !pack.selos.some((o) => o.id === x)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['selos', i, 'rule', 'selos'],
+            message: x === s.id ? `${s.id} lista a si mesmo` : `regra all aponta para um selo que não existe: ${x}`,
+          });
+        }
+      }
     });
     // `requires`: known ids, never itself, no cycles (a selo that waits for itself could never unlock)
     const needs = new Map(pack.selos.map((s) => [s.id, s.requires ?? []]));

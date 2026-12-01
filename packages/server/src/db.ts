@@ -64,6 +64,20 @@ CREATE TABLE IF NOT EXISTS counter (
   PRIMARY KEY (game_id, selo_id)
 );
 
+-- Time the app saw each game on screen (docs/DETECCAO.md, "Tempo de jogo").
+CREATE TABLE IF NOT EXISTS playtime (
+  game_id TEXT PRIMARY KEY,
+  seconds REAL NOT NULL DEFAULT 0,
+  sessions INTEGER NOT NULL DEFAULT 0,
+  last_seen TEXT
+);
+
+-- Collection-wide selos (profile) and when they were earned.
+CREATE TABLE IF NOT EXISTS global_unlock (id TEXT PRIMARY KEY, at TEXT NOT NULL);
+
+-- Selos the player undid that the app must not award again by itself (play time keeps growing).
+CREATE TABLE IF NOT EXISTS muted_selo (game_id TEXT NOT NULL, selo_id TEXT NOT NULL, PRIMARY KEY (game_id, selo_id));
+
 -- An AI unlock that was undone: the detector reads these to be stricter (or silent) about that selo.
 CREATE TABLE IF NOT EXISTS ai_feedback (
   id INTEGER PRIMARY KEY,
@@ -83,7 +97,7 @@ export function openDb(path: string): DB {
   // unlock.clip_path: the OBS Replay Buffer file saved at the unlock (docs/DADOS.md). Older databases lack it.
   const cols = db.prepare('PRAGMA table_info(unlock)').all() as { name: string }[];
   if (!cols.some((c) => c.name === 'clip_path')) db.exec('ALTER TABLE unlock ADD COLUMN clip_path TEXT');
-  // unlock.via: what found it (rule, keywords, ai, counter); older databases lack it.
+  // unlock.via: what found it (rule, keywords, ai, counter, sequence, playtime); older databases lack it.
   if (!cols.some((c) => c.name === 'via')) db.exec('ALTER TABLE unlock ADD COLUMN via TEXT');
   return db;
 }
